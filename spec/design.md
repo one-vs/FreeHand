@@ -1,0 +1,153 @@
+# design.md — архитектура Freehand на Go + Wails
+
+## 1. Отвергнутые альтернативы
+
+### A. Только заменить Electron на Wails, Python-бэкенд оставить сайдкаром
+*Соблазн:* минимальный объём работы, агент не трогаем.
+*Почему нет:*
+- Остаётся главная проблема — PyInstaller-бандл весит ~100+ МБ, а handshake «stdout-JSON + web.json + пинги + рестарт с сохранением черновиков» (`main.js:94-418`) просто переезжает из JS в Go.
+- Windows всё равно не заработает: `fcntl`, `killpg`, `os.openpty`, AF_UNIX зашиты в Python-код.
+- Цели §2 (≤ 60 МБ, ≤ 50 мс старта) недостижимы.
+
+### B. Переписать и веб-UI: Wails-биндинги вместо HTTP, фронтенд на Svelte или React
+*Соблазн:* «нативный» путь Wails, типизированные вызовы Go↔JS.
+*Почему нет:*
+- Это переписывание ~460 КБ рабочего JS (`app.js` 297 КБ, `workbench.js` 167 КБ) и ~60 HTTP-маршрутов.
+- Объём задачи удваивается, и пропадает главный инструмент проверки — существующий browser-сьют (A6), который бьёт по HTTP.
+- CLI-режим `freehand web` (UI в обычном браузере) всё равно требует HTTP-сервер, то есть получаем два транспорта вместо одного.
+
+### C. Построчный порт «модуль в модуль», те же 40 файлов и те же потоки
+*Соблазн:* проще сверять с оригиналом.
+*Почему нет:*
+- Python-код держится на общем мутабельном состоянии под GIL (`Controller` + поток на ход + dict-события). В Go это прямой путь к data race, которые `-race` поймает поздно.
+- Провайдеры используют SDK `anthropic`, которого 1:1 в Go нет.
+- Портировать надо **контракты** (форматы на диске, HTTP, SSE, wire-протоколы провайдеров), а не структуру кода.
+
+### D. Wails v3 (alpha)
+*Почему нет:* API ещё меняется. Нужные нам вещи — несколько окон, прозрачное окно уведомлений, single-instance — есть и в v2. Берём **Wails v2** (стабильный); на v3 мигрируем отдельной задачей.
+
+## 2. Выбранное решение
+
+Один Go-модуль. Веб-UI встраивается как есть. HTTP-сервер — единственный транспорт для UI. Wails-оболочка запускает сервер **в своём процессе** (goroutine), а не дочерним процессом.
+
+```
+freehand-go/
+  cmd/freehand/          CLI (cobra): -p, --resume, login, sessions, mcp, acp, web, doctor, gc…
+  cmd/freehand-desktop/  Wails v2 app
+  internal/
+    home/        раскладка $FREEHAND_HOME, атомарная запись, 0600, файловые блокировки (flock / LockFileEx)
+    config/      config.json, сервисные пресеты (session.py:57-115), connections
+    transcript/  Items = []json.RawMessage (нативный формат!), sha256, last_good, repair
+    provider/    интерфейс + openai_responses (SSE + WS), openai_chat, anthropic (raw HTTP), vertex
+    agent/       run_turn, status-line, compaction (opt-in), journal, meta
+    tool/        bash: запуск, kill-tree, усечение вывода, фильтр env, хуки
+    proc/        posix.go / windows.go: process group | Job Object; PTY | ConPTY
+    session/     хранилище сессий, trust, trash, workspaces, context_block
+    control/     Controller: актор на сессию, шина событий с seq
+    server/      net/http маршруты, auth middleware, SSE, embed web/
+    preview/     второй loopback-сервер для HTML-превью
+    workbench/   files/git/terminals/scripts, SQLite (modernc.org/sqlite, без CGO)
+    snapshots/   приватный git-репозиторий с alternates (git CLI)
+    mcp/ acp/ auth/ calltrace/ hooks/ usercommands/ export/ gitflow/
+  web/           копия src/freehand/web (go:embed)
+  testdata/      фикстуры fake-провайдера + сессии, записанные Python 0.1.3
+```
+
+### 2.1 Ключевые структуры
+
+```go
+// transcript: НЕ типизируем items — храним сырой JSON провайдера.
+type Transcript struct {
+    Items []json.RawMessage `json:"items"`
+}
+
+type Provider interface {
+    Call(ctx context.Context, req Request, sink func(Event)) (Response, error) // стрим
+    Digest(resp Response) (items []json.RawMessage, calls []ToolCall, reply string)
+    Steer(ctx context.Context, text string) error // только WS-режим Responses, иначе ErrUnsupported
+}
+
+type Session struct {        // актор: всё состояние меняет только его goroutine
+    inbox  chan Command        // message/steer/interrupt/rewind/config…
+    events *EventLog           // кольцевой буфер + seq, подписчики SSE
+}
+```
+
+### 2.2 Поток управления хода (зеркало `agent.py:1680-1852`)
+
+1. Проверить лимиты `max_turns` и `max_cost_usd`.
+2. `reloadIfEdited()`: сравнить sha256 файла с `meta.transcript_sha`.
+3. Сбросить заметки харнесса и доставить очередь сообщений пользователя.
+4. Если `compaction.enabled` — выполнить компакцию.
+5. `provider.Call` со стримом. События стрима уходят в `EventLog` и в SSE.
+6. При ошибке восстановиться:
+   - откат на `last_good`, если API отверг правку модели;
+   - починка непарных tool calls;
+   - удаление картинок и reasoning-блоков;
+   - `context_full`.
+7. `Digest` → вызвать tool calls **последовательно**. Каждый вызов — `tool.Bash(ctx)` с отменой.
+8. Снова `reloadIfEdited(midTurn)`: items, добавленные в этом ходе, дописываются после отредактированных.
+9. Добавить status-line, атомарно сохранить transcript и meta, затем обновить `last_good`.
+10. Нет вызовов → `done` или `replied`.
+
+### 2.3 Инварианты
+
+- **I1.** `transcript.json` на диске всегда валидный JSON: запись только через tmp + `fsync` + rename.
+- **I2.** Состояние сессии меняет ровно одна goroutine — её актор. HTTP-хендлеры только шлют `Command` и читают снапшоты.
+- **I3.** `seq` событий монотонно растёт. SSE-клиент с `Last-Event-ID` получает недостающие события из буфера, а если они уже вытеснены — `hello` с полным состоянием, как сейчас делает `server.py:1015-1046`.
+- **I4.** Каждый запущенный bash-процесс принадлежит группе (POSIX) или Job (Windows), которая убивается при отмене, таймауте или выходе сервера.
+- **I5.** Items провайдера никогда не проходят unmarshal → marshal в типизированные структуры. Нужные поля читаем через `gjson`, патчим через `sjson`, поэтому неизвестные поля сохраняются.
+- **I6.** Каждый HTTP-запрос проходит auth middleware. Исключение одно — `GET /` с `?token=`, который выставляет cookie и делает redirect.
+
+### 2.4 Wails-оболочка
+
+- `OnStartup`: `server.Start(127.0.0.1:0)` в этом же процессе, затем `window.Navigate(url?token=…)`.
+  - В Wails v2 assets раздаёт встроенный AssetServer. Поэтому делаем **проксирующий AssetHandler** на свой `http.Handler`: origin получается `wails://` / `http://wails.localhost`.
+  - Auth-проверку Host и Origin в desktop-режиме расширяем на этот origin — это единственное изменение политики безопасности.
+- `window.freehandDesktop`: shim-скрипт `desktop-bridge.js` инжектится в страницу и проксирует 13 методов в Wails-биндинги:
+  - invoke: `pick-folder`, `last-folder`, `set-shortcuts`, `save-as`, `restart-service`, `check-updates`, `save-ui-state`, `ack-ui-state`, `file-thumbnail`;
+  - send: `folder`, `attention`, `focus`, `notify`;
+  - событие `command` идёт через `runtime.EventsEmit`.
+- `restart-service` превращается в перезапуск горутины сервера. Recovery черновиков упрощается: процесс тот же, но write-ahead файл `draft-recovery.json` сохраняем на случай краша.
+- **Уведомления:** нативные — `UserNotifications` на macOS, toast на Windows, libnotify на Linux. Кастомное окно `notice.html` существовало потому, что неподписанное Electron-приложение на macOS не получает уведомлений. Если на неподписанной macOS-сборке нативные не работают — fallback на второе frameless-окно (риск R7).
+- **Single-instance:** `options.SingleInstanceLock`.
+- **Меню:** `menu.NewMenu` с теми же акселераторами и пользовательскими shortcut'ами.
+- **Автообновление:** свой модуль `updates/`:
+  - GitHub Releases API: stable → `/releases/latest`, preview → `?per_page=100`;
+  - загрузка артефакта и проверка sha512 из манифеста релиза;
+  - установка только при `busy:false`;
+  - на неподписанной macOS и Linux rpm — ручное скачивание, как сейчас.
+
+### 2.5 Кросс-платформенный слой (`internal/proc`)
+
+| Функция | POSIX | Windows |
+|---|---|---|
+| kill-tree | `Setpgid` + `kill(-pgid, SIGKILL)` | `CreateJobObject` + `KILL_ON_JOB_CLOSE` |
+| file lock | `flock` | `LockFileEx` |
+| PTY для терминалов | `creack/pty` | ConPTY (`UserExistsError/conpty`) |
+| MCP persistent sockets | AF_UNIX 0600 | AF_UNIX (Win10 1803+), ACL владельца |
+| bash | `bash` или `sh -lc` | Git Bash `bash.exe -lc` → WSL `wsl.exe bash -lc` → ошибка |
+
+## 3. Карта рисков и точек отказа
+
+| # | Риск | Где проявится | Перехват |
+|---|---|---|---|
+| R1 | Потеря неизвестных полей items при round-trip (например, `encrypted_content` reasoning у OpenAI) → API отвергнет следующий запрос | provider/transcript | I5 (`RawMessage`) + golden-тест A3, побайтово сравнивающий items с записанными ответами |
+| R2 | Python пишет JSON иначе, чем Go (порядок ключей, `ensure_ascii`, разделители) → sha256 расходится, ложная «правка модели» | transcript reload | sha256 считаем только от **файла, который сами записали**, и храним в meta. Формат не канонизируем. Тест: Python-файл → Go читает → правки не обнаружено |
+| R3 | Anthropic SDK скрывал детали: ретраи, заголовки `anthropic-version`, beta-флаги, SSE `ping`/`error` | provider/anthropic | Выписать из `providers.py:1129-1400` все заголовки и параметры в чек-лист. Контрактный тест против записанного SSE |
+| R4 | Самописный WebSocket-клиент (`wsclient.py`) с прокси | provider/openai_responses | `coder/websocket` + `http.ProxyFromEnvironment`. Fallback на SSE уже предусмотрен дизайном оригинала |
+| R5 | Windows: bash отсутствует, CRLF в выводе, пути `C:\` vs `/c/` в `FREEHAND_SESSION` | tool | Проверка `doctor` при старте. В env передаём путь в POSIX-форме для Git Bash. CRLF не трогаем (модель видит как есть) |
+| R6 | Data race между SSE-подписчиками и актором | control | I2. Буфер событий под `sync.RWMutex`. `go test -race` в CI обязателен |
+| R7 | Нативные уведомления недоступны неподписанному macOS-приложению | desktop | Fallback-окно (порт `notice.js`) за флагом. Проверка вручную на macOS |
+| R8 | Wails AssetServer меняет origin → ломаются cookie-auth и Origin-check | server/desktop | Режим `desktop` в middleware с явным allowlist origin'а. Тест A10 в обоих режимах |
+| R9 | SQLite без CGO медленнее; конкурентная запись из Python и Go | workbench | `modernc.org/sqlite` + WAL + `busy_timeout`. Объём данных — UI-стейт, некритично |
+| R10 | Snapshots с git alternates: поведение зависит от версии git | snapshots | Использовать те же команды git CLI, что `snapshots.py`. Тест на временном репозитории |
+| R11 | Ход занимает часы: утечки горутин и дескрипторов при reconnect SSE | server | `context` на каждого подписчика, `goleak` в тестах |
+| R12 | Огромный вывод bash (ГБ) | tool | Пишем в файл потоково. В память читаем head+tail ≤ 4 МБ, как в оригинале |
+| R13 | Расхождение с upstream: Python-проект продолжает развиваться | весь проект | Фиксируем базу: commit SHA клона в `spec/UPSTREAM`. Синхронизация — отдельной задачей |
+
+## 4. Стратегия проверки
+
+1. **Fake-провайдеры.** Порт `tests/fake_providers.py` на Go (`httptest.Server`, скрипт ответов). Через Python-харнесс записываем golden-фикстуры: запрос → ответ → итоговые файлы.
+2. **Контракт HTTP.** Существующий Python browser-сьют направляем на Go-бинарник. Это главный регрессионный щит для UI.
+3. **Совместимость.** Каталог `testdata/py013/` с реальными сессиями и конфигами, созданными Python-версией.

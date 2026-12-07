@@ -1,0 +1,93 @@
+# task.md — атомарный план
+
+Протокол для каждого шага:
+- **До правки:** гипотеза в 2–3 строки (что меняется и почему смежные модули не ломаются). Пишется в `spec/log.md`.
+- **После прогона:** если результат расходится с ожиданием, сначала пишем RCA в `spec/log.md` (ожидалось → произошло → причина в коде), потом фикс.
+
+Обозначения: **V** — верификация, **R** — критерий отката.
+
+## Фаза 0. Каркас
+
+| # | Что меняем | V | R |
+|---|---|---|---|
+| 0.1 | `go mod init`, структура `cmd/` и `internal/`, Makefile, CI (vet, staticcheck, test -race; матрица linux, macos, windows). Записать SHA upstream в `spec/UPSTREAM` | `make check` зелёный на 3 ОС | — |
+| 0.2 | Записать golden-фикстуры: прогнать Python-харнесс с `tests/fake_providers.py` по 10 сценариям (простой ответ, bash, таймаут, правка transcript, ошибка API → last_good, картинка, steer, compaction, context_full, interrupt). Сохранить в `testdata/golden/` | файлы есть, сценарии воспроизводимы дважды подряд с одинаковым результатом (после нормализации) | сценарий недетерминирован → нормализовать или исключить, зафиксировать в log.md |
+| 0.3 | Скопировать `src/freehand/web` в `web/`, встроить через `go:embed` | `go test ./web` — все файлы на месте, sha совпадают | — |
+
+## Фаза 1. Фундамент
+
+| # | Что меняем | V | R |
+|---|---|---|---|
+| 1.1 | `internal/home`: пути, `FREEHAND_HOME`, атомарная запись, 0600, lock (flock/LockFileEx) | `go test ./internal/home` — гонка двух процессов за lock; kill во время записи не оставляет битый файл | — |
+| 1.2 | `internal/config`: `config.json`, сервисные пресеты, connections | чтение конфигов из `testdata/py013` → запись → `diff` семантически пуст | расхождение формата → стоп, RCA |
+| 1.3 | `internal/transcript`: `RawMessage` items, sha, last_good, repair непарных вызовов | round-trip `testdata` побайтово равен исходнику (R1/R2) | неравенство → пересмотреть I5 в design |
+| 1.4 | `internal/proc`: kill-tree POSIX/Windows, поиск bash | **A5** на 3 ОС | Job Object не убивает внуков → `taskkill /T` fallback, обновить design §2.5 |
+| 1.5 | `internal/tool`: bash, усечение 40000, head/tail при выводе > 4 МБ, фильтр env, хуки pre/post | табличные тесты; вывод 1 ГБ не поднимает RSS > 50 МБ | — |
+
+## Фаза 2. Провайдеры (только fake-сервер, без реальных API)
+
+| # | Что меняем | V | R |
+|---|---|---|---|
+| 2.1 | Интерфейс `Provider` + SSE-парсер + ретраи и idle-timeout | тесты: обрыв стрима, 429/5xx, idle 300 с (с виртуальными часами) | — |
+| 2.2 | `openai_chat` с host-ветками (DeepSeek, Moonshot, Z.ai, Mistral, OpenRouter) | golden-запросы совпадают с записанными Python (JSON-эквивалентность) | — |
+| 2.3 | `openai_responses` SSE | golden | — |
+| 2.4 | `openai_responses` WebSocket + `steer` + fallback на SSE | тест с fake WS (порт `fake_ws.py`) | WS нестабилен → отключить по умолчанию, оставить за флагом |
+| 2.5 | `anthropic` raw HTTP + Vertex URL + cache breakpoints (чек-лист R3) | golden | — |
+| 2.6 | `auth`: OAuth PKCE ChatGPT (callback 127.0.0.1:1455), refresh, `auth.json`, Google ADC | тест с fake OAuth-сервером | — |
+
+## Фаза 3. Агентный цикл
+
+| # | Что меняем | V | R |
+|---|---|---|---|
+| 3.1 | `internal/agent`: run_turn, status-line, journal, meta, лимиты | **A3** по 10 сценариям | расхождение → RCA по конкретному item, не подгонять нормализацией |
+| 3.2 | Правка transcript (pre-turn и mid-turn) | **A4** | — |
+| 3.3 | Восстановление после ошибок (last_good, strip images/reasoning, context_full) | golden-сценарии ошибок | — |
+| 3.4 | Compaction (opt-in) | golden | — |
+| 3.5 | `calltrace` (blobs и requests jsonl) | формат совпадает с `calltrace.py:4-26` | — |
+
+## Фаза 4. Сессии и CLI
+
+| # | Что меняем | V | R |
+|---|---|---|---|
+| 4.1 | `internal/session`: хранилище, trust, trash, workspaces, `context_block` (AGENTS.md, CLAUDE.md, skills) | **A7** | — |
+| 4.2 | `cmd/freehand`: `-p/--print`, `--json`, `-c`, `--resume`, `--fork`, `--model`, `--effort`, `login`, `logout`, `status`, `models`, `sessions`, `doctor`, `gc` | e2e: `freehand -p "..."` против fake-провайдера; `--help` совпадает по набору флагов с Python | — |
+| 4.3 | Line-mode REPL (`!cmd`, slash-команды из `usercommands`) | e2e через pipe stdin | — |
+| 4.4 | `snapshots` + `/undo` + rewind | тест на временном git-репозитории (R10) | — |
+
+## Фаза 5. Сервер
+
+| # | Что меняем | V | R |
+|---|---|---|---|
+| 5.1 | `internal/control`: актор сессии, EventLog с seq | `go test -race`, `goleak` | — |
+| 5.2 | `internal/server`: auth middleware | **A10** | — |
+| 5.3 | Маршруты GET/POST сессий + SSE (hello, Last-Event-ID) | порт `tests/test_server*.py` на Go httptest | — |
+| 5.4 | `workbench`: files, git, scripts, terminals (PTY/ConPTY), SQLite | тесты workbench + терминал echo на 3 ОС | ConPTY нестабилен → терминалы на Windows за флагом |
+| 5.5 | `html_preview`, export, gitflow, mcp (stdio и HTTP, unix-sockets), acp | порт соответствующих тестов | — |
+| 5.6 | `freehand web` (`--background`, `web.json`, idle 600 с, замена при смене build) | e2e | — |
+| 5.7 | **A6**: Python browser-сьют против Go | `FREEHAND_BIN=... pytest --suite=browser --require-browser` | падение → RCA по маршруту, фикс на стороне Go (JS не трогаем) |
+
+## Фаза 6. Wails-десктоп
+
+| # | Что меняем | V | R |
+|---|---|---|---|
+| 6.1 | Каркас Wails v2, сервер in-process, проксирующий AssetHandler, desktop-origin в auth (R8) | окно открывает UI, A10 в desktop-режиме | AssetHandler ломает SSE → навигация на `http://127.0.0.1:port` напрямую |
+| 6.2 | `desktop-bridge.js`: 13 методов + событие `command` | **A8** (smoke) | — |
+| 6.3 | Меню, shortcuts, single-instance, bounds, last folder | ручной чек-лист + unit на валидацию accelerator | — |
+| 6.4 | Уведомления (нативные; fallback-окно) | ручная проверка на 3 ОС | R7 → fallback-окно по умолчанию на macOS |
+| 6.5 | Автообновление через GitHub Releases, sha512, busy-guard | тест с fake GitHub API | — |
+| 6.6 | Пакеты: dmg/zip, AppImage/deb, NSIS для Windows; CI `desktop-release` | артефакты собираются, A9 по размерам | — |
+
+## Фаза 7. Приёмка
+
+| # | Что меняем | V |
+|---|---|---|
+| 7.1 | `scripts/bench.sh`: размер, старт, RSS | **A9** |
+| 7.2 | Прогон A1–A10, итоговый отчёт в `spec/log.md`: что сработало с первого раза, где пришлось менять дизайн | все Go |
+| 7.3 | (Отложено, non-goals) Bubble Tea TUI, limits/stats/suggestions, Harbor, Copilot | отдельные задачи |
+
+## Выполнение агентами
+
+- Фазы 1 и 2 параллелятся по пакетам: у каждого агента свой каталог `internal/<pkg>`, общих файлов нет.
+- Фаза 3 требует 1 и 2; фазы 4 и 5 требуют 3.
+- Фаза 6 стартует после 5.2.
+- Каждый агент — Opus 5.5, получает: этот файл, `design.md`, свой шаг, протокол гипотеза → RCA.

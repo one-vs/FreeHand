@@ -1,0 +1,7 @@
+{
+  "description": "The model appends an input_image part to transcript.json; the next request carries it.",
+  "result": {
+    "mode": "headless",
+    "exit_code": 0
+  }
+}

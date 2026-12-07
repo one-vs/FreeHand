@@ -1,0 +1,5 @@
+{"ts": "<ts>", "turn": 0, "kind": "user", "text": "write a poem", "images": 0}
+{"ts": "<ts>", "turn": 1, "kind": "model_call", "request": 1, "model": "fake", "request_model": "fake", "status": "completed", "input_tokens": 100, "cached_tokens": 0, "cache_write_tokens": 0, "output_tokens": 5, "reasoning_tokens": 0, "cost_usd": 0.00125, "latency_s": "<latency_s>", "incomplete": null}
+{"ts": "<ts>", "turn": 1, "kind": "user", "text": "stop, say steered", "queued": true, "steered": true}
+{"ts": "<ts>", "turn": 1, "kind": "model_call", "request": 1, "model": "fake", "request_model": "fake", "status": "completed", "input_tokens": 120, "cached_tokens": 0, "cache_write_tokens": 0, "output_tokens": 3, "reasoning_tokens": 0, "cost_usd": 0.00135, "latency_s": "<latency_s>", "incomplete": null}
+{"ts": "<ts>", "turn": 1, "kind": "assistant", "text": "Half a poem.Steered."}

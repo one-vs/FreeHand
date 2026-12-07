@@ -1,0 +1,7 @@
+{
+  "description": "Headless run; one bash call, then a final reply (anthropic).",
+  "result": {
+    "mode": "headless",
+    "exit_code": 0
+  }
+}

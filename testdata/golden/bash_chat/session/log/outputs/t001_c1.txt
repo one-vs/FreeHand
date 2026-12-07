@@ -1,0 +1,2 @@
+$ echo hello > hello.txt && cat hello.txt
+hello

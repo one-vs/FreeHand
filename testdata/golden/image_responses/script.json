@@ -1,0 +1,26 @@
+[
+  [
+    {
+      "type": "function_call",
+      "id": "fc_bash_1",
+      "call_id": "call_bash_1",
+      "name": "bash",
+      "arguments": "{\"command\": \"python3 - <<'PY'\\nimport base64, json, os\\nfrom pathlib import Path\\np = Path(os.environ['FREEHAND_SESSION']) / 'transcript.json'\\nt = json.loads(p.read_text())\\ndata = base64.b64encode(Path('img.png').read_bytes()).decode()\\nt['items'].append({'type': 'message', 'role': 'user', 'content': [\\n    {'type': 'input_image', 'image_url': 'data:image/png;base64,' + data}]})\\np.write_text(json.dumps(t))\\nPY\"}"
+    }
+  ],
+  [
+    {
+      "type": "message",
+      "id": "msg1",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "seen",
+          "annotations": []
+        }
+      ]
+    }
+  ]
+]

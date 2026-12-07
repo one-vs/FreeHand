@@ -1,0 +1,9 @@
+{
+  "description": "Opt-in compaction (threshold 2000 tokens): summary call, then the continuation (anthropic).",
+  "result": {
+    "mode": "run_turn",
+    "seeded_history": "old user request + x*12000, old progress + y*6000, recent request + z*1200",
+    "status": "replied",
+    "reply": "finished"
+  }
+}

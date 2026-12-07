@@ -1,0 +1,77 @@
+[
+  {
+    "if_input_has_call_id_orphan": [
+      "error",
+      400,
+      {
+        "error": {
+          "code": "validation_error",
+          "message": "No tool call found for function call output with call_id orphan."
+        }
+      }
+    ],
+    "else": [
+      {
+        "type": "function_call",
+        "id": "fc_bash_1",
+        "call_id": "call_bash_1",
+        "name": "bash",
+        "arguments": "{\"command\": \"python3 - <<'PY'\\nimport json, os\\nfrom pathlib import Path\\np = Path(os.environ['FREEHAND_SESSION']) / 'transcript.json'\\nt = json.loads(p.read_text())\\nt['items'] = t['items'][:1] + [{'type': 'function_call_output', 'call_id': 'orphan', 'output': 'invalid edit'}]\\np.write_text(json.dumps(t))\\nPY\"}"
+      }
+    ]
+  },
+  {
+    "if_input_has_call_id_orphan": [
+      "error",
+      400,
+      {
+        "error": {
+          "code": "validation_error",
+          "message": "No tool call found for function call output with call_id orphan."
+        }
+      }
+    ],
+    "else": [
+      {
+        "type": "message",
+        "id": "msg1",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "recovered",
+            "annotations": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "if_input_has_call_id_orphan": [
+      "error",
+      400,
+      {
+        "error": {
+          "code": "validation_error",
+          "message": "No tool call found for function call output with call_id orphan."
+        }
+      }
+    ],
+    "else": [
+      {
+        "type": "message",
+        "id": "msg1",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "recovered",
+            "annotations": []
+          }
+        ]
+      }
+    ]
+  }
+]

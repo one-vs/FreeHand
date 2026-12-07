@@ -1,0 +1,13 @@
+{
+  "description": "HTTP 400 context_length_exceeded ends the interactive turn as context_full.",
+  "result": {
+    "mode": "interactive",
+    "submits": [
+      [
+        "hello",
+        "context_full",
+        "the context no longer fits the model's window of 272,000 tokens (last request: 0 tokens before this turn)"
+      ]
+    ]
+  }
+}

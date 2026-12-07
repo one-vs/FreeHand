@@ -1,0 +1,62 @@
+{
+ "items": [
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "text",
+     "text": "hi"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "x",
+     "signature": "sig"
+    },
+    {
+     "type": "tool_use",
+     "id": "u1",
+     "name": "bash",
+     "input": {
+      "command": "ls"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "u2",
+     "name": "bash",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "u1",
+     "content": "out"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "u3",
+     "name": "bash",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": "plain text continues"
+  }
+ ]
+}

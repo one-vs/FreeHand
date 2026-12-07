@@ -1,0 +1,114 @@
+{
+  "status": 200,
+  "content_type": "text/event-stream",
+  "sse": [
+    {
+      "event": "response.created",
+      "data": {
+        "type": "response.created",
+        "response": {
+          "id": "resp1",
+          "status": "in_progress",
+          "output": []
+        }
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 0,
+        "item": {
+          "type": "reasoning",
+          "id": "rs1",
+          "summary": [],
+          "encrypted_content": "enc1",
+          "status": "in_progress"
+        }
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 0,
+        "item": {
+          "type": "reasoning",
+          "id": "rs1",
+          "summary": [],
+          "encrypted_content": "enc1"
+        }
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 1,
+        "item": {
+          "type": "message",
+          "id": "msg1",
+          "role": "assistant",
+          "status": "in_progress",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "ok",
+              "annotations": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": "response.output_text.delta",
+      "data": {
+        "type": "response.output_text.delta",
+        "output_index": 1,
+        "delta": "ok"
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 1,
+        "item": {
+          "type": "message",
+          "id": "msg1",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "ok",
+              "annotations": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": "response.completed",
+      "data": {
+        "type": "response.completed",
+        "response": {
+          "id": "resp1",
+          "status": "completed",
+          "model": "fake",
+          "output": [],
+          "usage": {
+            "input_tokens": 1001,
+            "input_tokens_details": {
+              "cached_tokens": 900
+            },
+            "output_tokens": 50,
+            "output_tokens_details": {
+              "reasoning_tokens": 20
+            }
+          }
+        }
+      }
+    }
+  ]
+}

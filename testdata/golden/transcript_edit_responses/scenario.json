@@ -1,0 +1,7 @@
+{
+  "description": "The model edits transcript.json via bash; the next request carries the edit.",
+  "result": {
+    "mode": "headless",
+    "exit_code": 0
+  }
+}

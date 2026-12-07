@@ -1,0 +1,27 @@
+{
+ "model": "gpt-6.1-sol",
+ "reasoning_effort": "xhigh",
+ "theme": "dark",
+ "unknown_future_key": {
+  "nested": [
+   1,
+   2.5,
+   "ü"
+  ]
+ },
+ "compaction": {
+  "enabled": false
+ },
+ "provider": "openai-responses",
+ "connections": {
+  "current": {
+   "name": "OpenAI",
+   "config": {
+    "provider": "openai-responses",
+    "reasoning_effort": "xhigh",
+    "model": "gpt-6.1-sol"
+   }
+  }
+ },
+ "active_connection": "current"
+}

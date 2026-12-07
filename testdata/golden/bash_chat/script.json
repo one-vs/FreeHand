@@ -1,0 +1,19 @@
+[
+  {
+    "reasoning": "let me look",
+    "content": "Let me create the file.",
+    "tool_calls": [
+      {
+        "tuple": [
+          "bash",
+          {
+            "command": "echo hello > hello.txt && cat hello.txt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "content": "hello.txt written"
+  }
+]

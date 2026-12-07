@@ -1,0 +1,17 @@
+[
+  [
+    {
+      "type": "message",
+      "id": "msg1",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Hello! Nothing to do.",
+          "annotations": []
+        }
+      ]
+    }
+  ]
+]

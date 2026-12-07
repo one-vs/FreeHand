@@ -1,0 +1,4 @@
+{"ts": "<ts>", "turn": 1, "kind": "model_call", "request": 1, "model": "fake", "request_model": "fake", "purpose": "compaction", "status": "completed", "input_tokens": 1000, "cached_tokens": 900, "cache_write_tokens": 0, "output_tokens": 50, "reasoning_tokens": 20, "cost_usd": 0.0044, "latency_s": "<latency_s>", "incomplete": null}
+{"ts": "<ts>", "turn": 1, "kind": "compaction", "tokens_before": 5488, "estimated_tokens_after": 1001, "old_items": 3, "new_items": 2, "archive": "<SESSION>/log/outputs/compaction-0001-<RAND8>.json", "reason": "threshold"}
+{"ts": "<ts>", "turn": 1, "kind": "model_call", "request": 2, "model": "fake", "request_model": "fake", "status": "completed", "input_tokens": 1001, "cached_tokens": 900, "cache_write_tokens": 0, "output_tokens": 50, "reasoning_tokens": 20, "cost_usd": 0.00441, "latency_s": "<latency_s>", "incomplete": null}
+{"ts": "<ts>", "turn": 1, "kind": "assistant", "text": "finished"}

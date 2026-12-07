@@ -1,0 +1,32 @@
+[
+  [
+    {
+      "type": "message",
+      "id": "msg1",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "checkpoint",
+          "annotations": []
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "type": "message",
+      "id": "msg1",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "finished",
+          "annotations": []
+        }
+      ]
+    }
+  ]
+]

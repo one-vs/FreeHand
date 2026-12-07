@@ -1,0 +1,90 @@
+{
+  "items": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "Create hello.txt containing hello.\n"
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_image",
+          "image_url": "data:image/png;base64,iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ]
+    },
+    {
+      "type": "reasoning",
+      "id": "rs0",
+      "summary": [],
+      "encrypted_content": "enc0"
+    },
+    {
+      "type": "function_call",
+      "id": "fc_bash_1",
+      "call_id": "call_bash_1",
+      "name": "bash",
+      "arguments": "{\"command\": \"python3 - <<'PY'\\nimport base64, json, os\\nfrom pathlib import Path\\np = Path(os.environ['FREEHAND_SESSION']) / 'transcript.json'\\nt = json.loads(p.read_text())\\ndata = base64.b64encode(Path('img.png').read_bytes()).decode()\\nt['items'].append({'type': 'message', 'role': 'user', 'content': [\\n    {'type': 'input_image', 'image_url': 'data:image/png;base64,' + data}]})\\np.write_text(json.dumps(t))\\nPY\"}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "call_bash_1",
+      "output": "[exit 0, <DUR>s]"
+    },
+    {
+      "type": "message",
+      "role": "developer",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "[harness] loaded your edited transcript.json (1 -> 2 items; the 3 items of the current turn were appended after them)."
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "role": "developer",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "[harness] turn 1 | context 1,000 tokens | total in 1,000 (cached 900) out 50 | $0.00 | <ELAPSED> min elapsed"
+        }
+      ]
+    },
+    {
+      "type": "reasoning",
+      "id": "rs1",
+      "summary": [],
+      "encrypted_content": "enc1"
+    },
+    {
+      "type": "message",
+      "role": "assistant",
+      "id": "msg1",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "seen",
+          "annotations": []
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "role": "developer",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "[harness] turn 2 | context 1,001 tokens | total in 2,001 (cached 1,800) out 100 | $0.01 | <ELAPSED> min elapsed"
+        }
+      ]
+    }
+  ]
+}

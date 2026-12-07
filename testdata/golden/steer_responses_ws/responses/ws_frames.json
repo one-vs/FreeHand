@@ -1,0 +1,129 @@
+[
+  {
+    "type": "response.created",
+    "response": {
+      "id": "resp1",
+      "status": "in_progress",
+      "output": []
+    }
+  },
+  {
+    "type": "response.output_item.added",
+    "output_index": 0,
+    "item": {
+      "type": "message",
+      "id": "msg1",
+      "role": "assistant",
+      "status": "in_progress",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Half a poem.",
+          "annotations": []
+        }
+      ]
+    }
+  },
+  {
+    "type": "response.output_text.delta",
+    "output_index": 0,
+    "delta": "Half a poem."
+  },
+  {
+    "type": "response.output_item.done",
+    "output_index": 0,
+    "item": {
+      "type": "message",
+      "id": "msg1",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Half a poem.",
+          "annotations": []
+        }
+      ]
+    }
+  },
+  {
+    "type": "response.steer.accepted",
+    "steer": {
+      "id": "steer1",
+      "previous_response_id": "resp1"
+    }
+  },
+  {
+    "type": "response.completed",
+    "response": {
+      "id": "resp1",
+      "status": "completed",
+      "model": "fake",
+      "output": [],
+      "usage": {
+        "input_tokens": 100,
+        "output_tokens": 5
+      }
+    }
+  },
+  {
+    "type": "response.created",
+    "response": {
+      "id": "resp2",
+      "status": "in_progress",
+      "output": []
+    }
+  },
+  {
+    "type": "response.output_item.added",
+    "output_index": 0,
+    "item": {
+      "type": "message",
+      "id": "msg1",
+      "role": "assistant",
+      "status": "in_progress",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Steered.",
+          "annotations": []
+        }
+      ]
+    }
+  },
+  {
+    "type": "response.output_text.delta",
+    "output_index": 0,
+    "delta": "Steered."
+  },
+  {
+    "type": "response.output_item.done",
+    "output_index": 0,
+    "item": {
+      "type": "message",
+      "id": "msg1",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Steered.",
+          "annotations": []
+        }
+      ]
+    }
+  },
+  {
+    "type": "response.completed",
+    "response": {
+      "id": "resp2",
+      "status": "completed",
+      "model": "fake",
+      "output": [],
+      "usage": {
+        "input_tokens": 120,
+        "output_tokens": 3
+      }
+    }
+  }
+]

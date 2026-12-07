@@ -1,0 +1,33 @@
+[
+  [
+    {
+      "type": "function_call",
+      "id": "fc_bash_1",
+      "call_id": "call_bash_1",
+      "name": "bash",
+      "arguments": "{\"command\": \"echo one\"}"
+    },
+    {
+      "type": "function_call",
+      "id": "fc_bash_2",
+      "call_id": "call_bash_2",
+      "name": "bash",
+      "arguments": "{\"command\": \"echo two\"}"
+    }
+  ],
+  [
+    {
+      "type": "message",
+      "id": "msg1",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "ok",
+          "annotations": []
+        }
+      ]
+    }
+  ]
+]

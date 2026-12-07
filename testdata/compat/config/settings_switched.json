@@ -1,0 +1,37 @@
+{
+ "theme": "dark",
+ "unknown_future_key": {
+  "nested": [
+   1,
+   2.5,
+   "ü"
+  ]
+ },
+ "compaction": {
+  "enabled": false
+ },
+ "connections": {
+  "current": {
+   "name": "OpenAI",
+   "config": {
+    "provider": "openai-responses",
+    "reasoning_effort": "xhigh",
+    "model": "gpt-6.1-sol"
+   }
+  },
+  "b42788e1c54e": {
+   "name": "DeepSeek",
+   "config": {
+    "provider": "openai-chat",
+    "api_base": "https://api.deepseek.com/v1",
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "model": "deepseek-v4-pro"
+   }
+  }
+ },
+ "active_connection": "b42788e1c54e",
+ "provider": "openai-chat",
+ "api_base": "https://api.deepseek.com/v1",
+ "api_key_env": "DEEPSEEK_API_KEY",
+ "model": "deepseek-v4-pro"
+}

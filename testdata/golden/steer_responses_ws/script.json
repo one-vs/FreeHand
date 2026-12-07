@@ -1,0 +1,35 @@
+[
+  {
+    "output": [
+      {
+        "type": "message",
+        "id": "msg1",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "Half a poem.",
+            "annotations": []
+          }
+        ]
+      }
+    ],
+    "hold": true,
+    "continue": [
+      {
+        "type": "message",
+        "id": "msg1",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "Steered.",
+            "annotations": []
+          }
+        ]
+      }
+    ]
+  }
+]

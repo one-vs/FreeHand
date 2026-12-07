@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "role": "user",
+      "content": "Create hello.txt containing hello.\n"
+    },
+    {
+      "role": "assistant",
+      "content": "Let me create the file.",
+      "tool_calls": [
+        {
+          "id": "call_0_0",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\": \"echo hello > hello.txt && cat hello.txt\"}"
+          }
+        }
+      ],
+      "reasoning_content": "let me look"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_0_0",
+      "content": "hello\n[exit 0, <DUR>s]"
+    },
+    {
+      "role": "user",
+      "content": "[harness] turn 1 | context 1,000 tokens | total in 1,000 (cached 800) out 30 | <ELAPSED> min elapsed"
+    },
+    {
+      "role": "assistant",
+      "content": "hello.txt written"
+    },
+    {
+      "role": "user",
+      "content": "[harness] turn 2 | context 1,001 tokens | total in 2,001 (cached 1,600) out 60 | <ELAPSED> min elapsed"
+    }
+  ]
+}

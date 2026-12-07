@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "content_type": "application/json",
+  "body": {
+    "error": {
+      "code": "validation_error",
+      "message": "No tool call found for function call output with call_id orphan."
+    }
+  }
+}

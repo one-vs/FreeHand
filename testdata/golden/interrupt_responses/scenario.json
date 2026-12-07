@@ -1,0 +1,18 @@
+{
+  "description": "Ctrl-C at the second of two tool calls; interrupted() closes the open call; the next submit tells the model.",
+  "result": {
+    "mode": "interactive",
+    "interrupt_on": "tool_start of the second call (echo two)",
+    "submits": [
+      [
+        "run two commands",
+        "KeyboardInterrupt"
+      ],
+      [
+        "never mind",
+        "replied",
+        "ok"
+      ]
+    ]
+  }
+}

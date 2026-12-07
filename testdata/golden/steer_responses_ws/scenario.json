@@ -1,0 +1,14 @@
+{
+  "description": "Responses WebSocket mode: a message queued while the response is held is sent as response.steer; the response is continued.",
+  "result": {
+    "mode": "interactive",
+    "submits": [
+      [
+        "write a poem",
+        "replied",
+        "Half a poem.Steered."
+      ]
+    ],
+    "steered_message": "stop, say steered"
+  }
+}

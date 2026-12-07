@@ -1,0 +1,7 @@
+{
+  "description": "bash call with timeout_s=1 on `sleep 30`; the process group is killed.",
+  "result": {
+    "mode": "headless",
+    "exit_code": 0
+  }
+}

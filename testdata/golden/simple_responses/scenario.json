@@ -1,0 +1,7 @@
+{
+  "description": "Headless run; the model replies without a tool call (openai-responses).",
+  "result": {
+    "mode": "headless",
+    "exit_code": 0
+  }
+}

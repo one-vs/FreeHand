@@ -1,0 +1,70 @@
+{
+ "items": [
+  {
+   "type": "message",
+   "role": "user",
+   "content": [
+    {
+     "type": "input_text",
+     "text": "hi ü 😀"
+    }
+   ]
+  },
+  {
+   "type": "reasoning",
+   "id": "rs_1",
+   "summary": [],
+   "encrypted_content": "gAAA==",
+   "future_field": {
+    "k": 1.0
+   }
+  },
+  {
+   "type": "function_call",
+   "id": "fc_1",
+   "call_id": "c1",
+   "name": "bash",
+   "arguments": "{\"command\":\"ls\"}"
+  },
+  {
+   "type": "function_call",
+   "id": "fc_2",
+   "call_id": "c2",
+   "name": "bash",
+   "arguments": "{}"
+  },
+  {
+   "type": "function_call_output",
+   "call_id": "c1",
+   "output": "a\nb"
+  },
+  {
+   "type": "function_call_output",
+   "call_id": "c2",
+   "output": "[harness] this tool call has no result: the agent process stopped before it returned"
+  },
+  {
+   "type": "message",
+   "role": "assistant",
+   "id": "m1",
+   "content": [
+    {
+     "type": "output_text",
+     "text": "ok"
+    }
+   ]
+  },
+  {
+   "type": "function_call",
+   "id": "fc_3",
+   "call_id": "c3",
+   "name": "bash",
+   "arguments": "{}"
+  },
+  {
+   "type": "function_call_output",
+   "call_id": "c3",
+   "output": "[harness] this tool call has no result: the agent process stopped before it returned"
+  }
+ ]
+}

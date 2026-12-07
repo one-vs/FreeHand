@@ -1,0 +1,8 @@
+$ python3 - <<'PY'
+import json, os
+from pathlib import Path
+p = Path(os.environ['FREEHAND_SESSION']) / 'transcript.json'
+t = json.loads(p.read_text())
+t['items'] = t['items'][:1] + [{'type': 'function_call_output', 'call_id': 'orphan', 'output': 'invalid edit'}]
+p.write_text(json.dumps(t))
+PY

@@ -1,0 +1,5 @@
+{
+  "type": "response.steer",
+  "previous_response_id": "resp1",
+  "input": "stop, say steered"
+}

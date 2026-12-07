@@ -1,0 +1,7 @@
+{
+  "path": "/v1/responses",
+  "headers": {
+    "content-type": "application/json",
+    "user-agent": "freehand/0.1.3"
+  }
+}

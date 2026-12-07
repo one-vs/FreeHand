@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "content_type": "text/event-stream",
+  "sse": [
+    {
+      "event": null,
+      "data": {
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "role": "assistant",
+              "content": "finished"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": null,
+      "data": {
+        "choices": [
+          {
+            "index": 0,
+            "delta": {},
+            "finish_reason": "stop"
+          }
+        ]
+      }
+    },
+    {
+      "event": null,
+      "data": {
+        "choices": [],
+        "usage": {
+          "prompt_tokens": 1001,
+          "completion_tokens": 30,
+          "prompt_tokens_details": {
+            "cached_tokens": 800
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 5
+          }
+        },
+        "model": "fake"
+      }
+    },
+    {
+      "event": null,
+      "data": "[DONE]"
+    }
+  ]
+}

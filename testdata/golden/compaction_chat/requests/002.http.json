@@ -1,0 +1,8 @@
+{
+  "path": "/chat/completions",
+  "headers": {
+    "content-type": "application/json",
+    "authorization": "Bearer <KEY:-key>",
+    "user-agent": "freehand/0.1.3"
+  }
+}

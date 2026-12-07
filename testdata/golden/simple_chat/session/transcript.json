@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "role": "user",
+      "content": "Say hello.\n"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! Nothing to do."
+    },
+    {
+      "role": "user",
+      "content": "[harness] turn 1 | context 1,000 tokens | total in 1,000 (cached 800) out 30 | <ELAPSED> min elapsed"
+    }
+  ]
+}

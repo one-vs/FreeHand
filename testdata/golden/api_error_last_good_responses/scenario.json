@@ -1,0 +1,7 @@
+{
+  "description": "The model's transcript edit leaves an orphan tool result; the API rejects it with HTTP 400; the harness restores transcript.last_good.json and retries.",
+  "result": {
+    "mode": "headless",
+    "exit_code": 0
+  }
+}

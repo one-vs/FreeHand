@@ -1,0 +1,114 @@
+{
+  "status": 200,
+  "content_type": "text/event-stream",
+  "sse": [
+    {
+      "event": "response.created",
+      "data": {
+        "type": "response.created",
+        "response": {
+          "id": "resp2",
+          "status": "in_progress",
+          "output": []
+        }
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 0,
+        "item": {
+          "type": "reasoning",
+          "id": "rs2",
+          "summary": [],
+          "encrypted_content": "enc2",
+          "status": "in_progress"
+        }
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 0,
+        "item": {
+          "type": "reasoning",
+          "id": "rs2",
+          "summary": [],
+          "encrypted_content": "enc2"
+        }
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 1,
+        "item": {
+          "type": "message",
+          "id": "msg1",
+          "role": "assistant",
+          "status": "in_progress",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "recovered",
+              "annotations": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": "response.output_text.delta",
+      "data": {
+        "type": "response.output_text.delta",
+        "output_index": 1,
+        "delta": "recovered"
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 1,
+        "item": {
+          "type": "message",
+          "id": "msg1",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "recovered",
+              "annotations": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": "response.completed",
+      "data": {
+        "type": "response.completed",
+        "response": {
+          "id": "resp2",
+          "status": "completed",
+          "model": "fake",
+          "output": [],
+          "usage": {
+            "input_tokens": 1002,
+            "input_tokens_details": {
+              "cached_tokens": 900
+            },
+            "output_tokens": 50,
+            "output_tokens_details": {
+              "reasoning_tokens": 20
+            }
+          }
+        }
+      }
+    }
+  ]
+}

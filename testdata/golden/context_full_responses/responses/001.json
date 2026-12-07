@@ -1,0 +1,11 @@
+{
+  "status": 400,
+  "content_type": "application/json",
+  "body": {
+    "error": {
+      "code": "context_length_exceeded",
+      "type": "invalid_request_error",
+      "message": "Your input exceeds the context window of this model."
+    }
+  }
+}

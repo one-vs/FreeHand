@@ -1,0 +1,64 @@
+{
+ "items": [
+  {
+   "role": "user",
+   "content": "hi"
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "reasoning_content": "think",
+   "tool_calls": [
+    {
+     "id": "t1",
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "arguments": "{}"
+     }
+    },
+    {
+     "id": "t2",
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "arguments": "{}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "t2",
+   "content": "[harness] this tool call has no result: the agent process stopped before it returned"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "t1",
+   "content": "out"
+  },
+  {
+   "role": "user",
+   "content": "next"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "t3",
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "arguments": "{}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "t3",
+   "content": "[harness] this tool call has no result: the agent process stopped before it returned"
+  }
+ ]
+}

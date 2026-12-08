@@ -30,12 +30,13 @@ type Engine struct {
 	bodies [][]byte
 }
 
-// Start serves e and points the settings in $FREEHAND_HOME at it.
+// Start serves e and points the settings in $FREEHAND_HOME at it (with automatic
+// titles off: a title is one more model call).
 func (e *Engine) Start() error {
 	e.srv = httptest.NewServer(e)
 	return config.UpdateSettings(func(d *config.Doc) error {
 		for k, v := range map[string]any{"provider": config.ProviderChat, "api_base": e.srv.URL + "/v1",
-			"model": "fake", "api_key_env": nil} {
+			"model": "fake", "api_key_env": nil, "session_titles": "off"} {
 			if err := d.Set(k, v); err != nil {
 				return err
 			}

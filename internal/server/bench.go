@@ -302,7 +302,9 @@ func (s *Server) benchGet(action string, data map[string]any) (any, error) {
 	case "usage", "tasks":
 		return s.usage(), nil
 	case "limits":
-		return map[string]any{"items": []any{}}, nil
+		return limitsRows(data["fresh"] == "1"), nil
+	case "connections":
+		return connectionsOverview()
 	case "model-metadata":
 		model, ok := data["model"].(string)
 		if _, present := data["model"]; !present {
@@ -451,8 +453,14 @@ func (s *Server) usage() map[string]any {
 		row["cost"] = numberOr(meta.Get("cost_usd"))
 		row["cost_known"] = costKnown
 		row["model"] = cfg.Get("model").String()
-		row["service"] = ""
-		row["plan"] = false
+		cdoc := config.NewDoc()
+		if cfg.IsObject() {
+			cdoc, _ = config.ParseDoc([]byte(cfg.Raw))
+		}
+		service := control.ServiceText(cdoc, meta.Get("auth").String())
+		row["service"] = service
+		// a plan is not billed by the token: its cost is what the same use would cost by key
+		row["plan"] = service == "ChatGPT plan" || service == "GitHub Copilot"
 		row["input"] = numberOr(meta.Get("input_tokens"))
 		row["output"] = numberOr(meta.Get("output_tokens"))
 		row["status"] = state
@@ -492,6 +500,13 @@ func numberOr(r gjson.Result) any {
 
 func (s *Server) benchPost(action string, data map[string]any) (any, error) {
 	switch action {
+	case "connection":
+		return mutateConnection(data)
+	case "connection-models":
+		return s.connectionModels(data)
+	case "limits-install":
+		need(data["confirm"] == true, "Confirm the installation first.")
+		return installLimits(pyStr(orNil(data["service"]))), nil
 	case "restore":
 		name, ok := data["id"].(string)
 		need(ok && entryName.MatchString(name), "Invalid trash entry.")

@@ -10,12 +10,14 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/one-vs/freehand-go/internal/agent"
 	"github.com/one-vs/freehand-go/internal/config"
 	"github.com/one-vs/freehand-go/internal/control"
 	"github.com/one-vs/freehand-go/internal/home"
+	"github.com/one-vs/freehand-go/internal/modelicons"
 	"github.com/one-vs/freehand-go/internal/session"
 	"github.com/one-vs/freehand-go/internal/usercommands"
 	"github.com/tidwall/gjson"
@@ -176,6 +178,16 @@ func (s *Server) get(w http.ResponseWriter, r *http.Request, p []string) error {
 			list = files(cwd, q)
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"files": list})
+	case len(p) == 3 && p[0] == "api" && p[1] == "model-icons" && strings.HasSuffix(p[2], ".svg"):
+		body := modelicons.SVG(strings.TrimSuffix(p[2], ".svg"))
+		if body == nil {
+			return apiErr(http.StatusNotFound, "No such icon.")
+		}
+		// a fetched SVG is shown as an image only; were it opened, it runs nothing
+		reply(w, http.StatusOK, body, "image/svg+xml", map[string]string{"Cache-Control": "max-age=604800",
+			"Content-Security-Policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'"})
+	case eq(p, "api", "models"):
+		return s.modelsReply(w, query)
 	case eq(p, "api", "archived"):
 		path, _ := query["path"].(string)
 		writeJSON(w, http.StatusOK, map[string]any{"hits": s.archivedRows(path, query["no_project"] == "1")})
@@ -340,6 +352,23 @@ func jsonValue(r gjson.Result) any {
 
 func (s *Server) post(p []string, data map[string]any) (any, error) {
 	switch {
+	case eq(p, "api", "model-icons"):
+		asked, _ := data["models"].([]any)
+		if len(asked) > 1000 {
+			asked = asked[:1000]
+		}
+		names := []string{}
+		for _, n := range asked {
+			if !truthy(n) {
+				continue
+			}
+			name := pyStr(n)
+			if r := []rune(name); len(r) > 200 {
+				name = string(r[:200])
+			}
+			names = append(names, name)
+		}
+		return map[string]any{"icons": modelicons.IconsFor(names)}, nil
 	case eq(p, "api", "trust"):
 		f, err := s.folder(data["cwd"])
 		if err != nil {
@@ -627,4 +656,26 @@ func setFlag(dir, name string, on bool) error {
 		return err
 	}
 	return home.WriteFile(path, out, home.ModeFile)
+}
+
+// pyStr renders a JSON value the way the page's names are keyed: numbers without a
+// needless ".0", booleans capitalised.
+func pyStr(v any) string {
+	switch x := v.(type) {
+	case string:
+		return x
+	case bool:
+		if x {
+			return "True"
+		}
+		return "False"
+	case float64:
+		if x == float64(int64(x)) {
+			return strconv.FormatInt(int64(x), 10)
+		}
+		return strconv.FormatFloat(x, 'g', -1, 64)
+	case json.Number:
+		return x.String()
+	}
+	return fmt.Sprint(v)
 }

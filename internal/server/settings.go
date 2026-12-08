@@ -186,7 +186,7 @@ func connectionCredential(cfg *config.Doc) map[string]any {
 		}
 		return map[string]any{"source": src, "variable": "", "ready": ready, "saved": false}
 	}
-	env := cfg.Get("gateway.api_key_env").String()
+	env := cfg.GetPath(config.Path("gateway", "api_key_env")).String()
 	if env == "" {
 		env = cfg.String("api_key_env")
 	}

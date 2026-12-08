@@ -15,7 +15,7 @@ import (
 // hooksFor is the person's hooks for event (config.json "hooks"; never a
 // repository's).
 func hooksFor(event string) []tool.Hook {
-	raw := config.LoadSettings().Get("hooks." + event)
+	raw := config.LoadSettings().GetPath(config.Path("hooks", event))
 	if !raw.Exists() {
 		return nil
 	}

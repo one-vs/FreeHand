@@ -370,6 +370,12 @@ func (s *Server) sessionGet(w http.ResponseWriter, sid, action string, query map
 	}
 	q := func(k string) string { v, _ := query[k].(string); return v }
 	switch action {
+	case "models":
+		out, err := modelsFor(c.Config())
+		if err != nil {
+			return err
+		}
+		writeJSON(w, http.StatusOK, out)
 	case "export":
 		exportReply(w, c, q("format") == "md")
 	case "pdf":

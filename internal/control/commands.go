@@ -653,6 +653,7 @@ func configure(dir string, a *agent.Agent, key string, v any) error {
 
 // invalidateSuggestion forgets the turn a next-question suggestion was for.
 func (s *Session) invalidateSuggestion() {
+	s.sugg.cancel(nil)
 	s.mu.Lock()
 	s.suggestionTurn = nil
 	s.mu.Unlock()
@@ -680,12 +681,13 @@ func (s *Session) Suggest(turn string, cancel bool) Event {
 		return Event{"turn": turn, "status": "stale", "text": ""}
 	}
 	if cancel {
+		s.sugg.cancel(&turn)
 		return Event{"turn": turn, "status": "cancelled", "text": ""}
 	}
 	if busy || !enabled {
 		return Event{"turn": turn, "status": "disabled", "text": ""}
 	}
-	return Event{"turn": turn, "status": "disabled", "text": ""}
+	return s.sugg.request(turn, s.Config(), History(s.Dir))
 }
 
 // Shell runs the person's own `!command` in the working folder; the model gets

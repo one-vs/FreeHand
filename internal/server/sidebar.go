@@ -245,7 +245,7 @@ func (s *Server) overview(cwd string, none bool, limit int, every map[string]boo
 	return map[string]any{"version": agent.Version, "message_modes": []string{"steer", "queue"},
 		"cwd": cwdOut, "no_project": noProject, "home": userHome, "sessions": sessions,
 		"model": jsonValue(fresh.Get("model")), "reasoning_effort": jsonValue(fresh.Get("reasoning_effort")),
-		"models_scope": fresh.String("provider"), "service": "", "connection": connection,
+		"models_scope": control.ModelsScope(fresh), "service": control.ServiceText(fresh, ""), "connection": connection,
 		"projects": projects, "projects_total": total, "pinned": pinned,
 		"trust": trust, "project": projectKey, "efforts": efforts,
 		"default_efforts": []string{"minimal", "low", "medium", "high", "xhigh"},

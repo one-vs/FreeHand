@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/one-vs/freehand-go/internal/config"
 	"github.com/one-vs/freehand-go/internal/home"
 	"github.com/one-vs/freehand-go/internal/provider/golden"
 	"github.com/tidwall/gjson"
@@ -212,5 +213,30 @@ func TestREPLUndo(t *testing.T) {
 	b, _ := os.ReadFile(filepath.Join(e.cwd, "f.txt"))
 	if strings.ReplaceAll(string(b), "\r", "") != "original\n" {
 		t.Fatalf("f.txt = %q", b)
+	}
+}
+
+func TestMCPAfterGlobalOptions(t *testing.T) {
+	e := newEnv(t)
+	rc, out, errs := e.run(t, "", "--model", "x", "mcp", "add", "f", "--", "echo", "hi")
+	if rc != 0 || !strings.Contains(out, "Added f: echo hi") {
+		t.Fatalf("rc=%d out=%q err=%q", rc, out, errs)
+	}
+	if rc, out, _ = e.run(t, "", "mcp", "list"); rc != 0 || !strings.Contains(out, "f  echo hi") {
+		t.Fatalf("list rc=%d out=%q", rc, out)
+	}
+}
+
+func TestHooksFromSettingsRun(t *testing.T) {
+	e := newEnv(t, sseText("ok"))
+	marker := filepath.Join(e.cwd, "started.txt")
+	if err := config.SaveSetting("hooks", map[string]any{"on_session_start": "echo started > started.txt"}); err != nil {
+		t.Fatal(err)
+	}
+	if rc, _, errs := e.run(t, "", "-p", "hi"); rc != 0 {
+		t.Fatalf("rc=%d err=%q", rc, errs)
+	}
+	if b, err := os.ReadFile(marker); err != nil || !strings.Contains(string(b), "started") {
+		t.Fatalf("on_session_start hook did not run: %v", err)
 	}
 }

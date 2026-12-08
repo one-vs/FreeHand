@@ -58,6 +58,8 @@ type command struct {
 	hidden      bool
 	parent      *command
 	run         func(*args) int
+	// passThrough: the rest of argv after this command is handed to run as it is.
+	passThrough bool
 }
 
 // args is what was parsed.
@@ -68,6 +70,7 @@ type args struct {
 	rest    []string
 	path    []*command // root first
 	command *command   // the innermost command
+	tail    []string   // argv after a pass-through command
 }
 
 func (a *args) str(k string) string      { return a.vals[k] }
@@ -345,7 +348,14 @@ func (c *command) parseInto(a *args, argv []string) error {
 					if err := c.finish(a, posi); err != nil {
 						return err
 					}
-					return s.parseInto(a, argv[i+1:])
+					tail := argv[i+1:]
+					if s.passThrough && !(len(tail) > 0 && (tail[0] == "-h" || tail[0] == "--help")) {
+						a.path = append(a.path, s)
+						a.command = s
+						a.tail = append([]string{}, tail...)
+						return nil
+					}
+					return s.parseInto(a, tail)
 				}
 			}
 			return &usageError{c, fmt.Sprintf("argument %s: invalid choice: '%s' (choose from %s)", c.subMetavar(), arg,

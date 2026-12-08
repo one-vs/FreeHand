@@ -60,11 +60,11 @@
 |---|---|---|---|
 | 5.1 (готово) | `internal/control`: актор сессии, EventLog с seq | `go test -race`, `goleak` | — |
 | 5.2 (готово) | `internal/server`: auth middleware | **A10** | — |
-| 5.3 (готово, частично; 5.3b — адаптер workbench и маршруты, остаток в log.md) | Маршруты GET/POST сессий + SSE (hello, Last-Event-ID) | порт `tests/test_server*.py` на Go httptest | — |
+| 5.3 (готово; 5.3b/5.3c — маршруты, connections, лимиты, титулы, хуки, подсказки; остаток: kept/conflict в rewind-preview — нужен `Snapshots.PreviewRestoreTo`) | Маршруты GET/POST сессий + SSE (hello, Last-Event-ID) | порт `tests/test_server*.py` на Go httptest | — |
 | 5.4 | `workbench`: files, git, scripts, terminals (PTY/ConPTY), SQLite | тесты workbench + терминал echo на 3 ОС | ConPTY нестабилен → терминалы на Windows за флагом |
 | 5.5 | `html_preview`, export, gitflow, mcp (stdio и HTTP, unix-sockets), acp | порт соответствующих тестов | — |
 | 5.6 (готово) | `freehand web` (`--background`, `web.json`, idle 600 с, замена при смене build) | e2e | — |
-| 5.7 | **A6**: Python browser-сьют против Go | `FREEHAND_BIN=... pytest --suite=browser --require-browser` | падение → RCA по маршруту, фикс на стороне Go (JS не трогаем) |
+| 5.7 (заблокировано: в сьюте нет хука `FREEHAND_BIN`, тесты поднимают сервер в процессе — см. log.md 5.3c/5.7) | **A6**: Python browser-сьют против Go | `FREEHAND_BIN=... pytest --suite=browser --require-browser` | падение → RCA по маршруту, фикс на стороне Go (JS не трогаем) |
 
 ## Фаза 6. Wails-десктоп
 

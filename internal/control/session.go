@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -18,6 +19,7 @@ import (
 	"github.com/one-vs/freehand-go/internal/home"
 	"github.com/one-vs/freehand-go/internal/session"
 	"github.com/one-vs/freehand-go/internal/snapshots"
+	"github.com/one-vs/freehand-go/internal/tool"
 	"github.com/tidwall/gjson"
 )
 
@@ -103,6 +105,10 @@ type Session struct {
 	shellCancel    context.CancelFunc
 	mcp            []string
 	snap           snapshot
+	// bg counts the background work a session starts besides its turns (titles).
+	bg      sync.WaitGroup
+	titling bool
+	sugg    *suggestions
 }
 
 // Open starts the session in directory dir, working in cwd.
@@ -130,6 +136,8 @@ func Open(dir, cwd string) (*Session, error) {
 	}
 	s.snaps = snapshots.New(dir, workdir)
 	s.suggestionTurn = readSuggestionTurn(dir)
+	s.sugg = newSuggestions(filepath.Join(dir, ".state", "suggestion.json"), s.publishSuggestion)
+	s.attachHooks(workdir)
 	s.Events.onEmit = s.track
 	s.refresh()
 	go s.run()
@@ -163,6 +171,8 @@ func (s *Session) run() {
 			}
 			s.ag.Cancel()
 			s.turns.Wait()
+			s.sugg.close()
+			s.bg.Wait()
 			_ = s.ag.Close()
 			s.Events.CloseAll()
 			return
@@ -377,9 +387,9 @@ func (s *Session) State() Event {
 		"efforts": efforts, "compaction": value(cfg.Get("compaction")),
 		"progress_updates": cfg.Get("progress_updates").Type == gjson.True,
 		"next_question":    cfg.Get("next_question").Type == gjson.True, "suggestion_turn": s.suggestionTurn,
-		"provider": provider, "models_scope": provider, "connection": connection, "account": "",
-		"service": "", "context_tokens": m.Get("last_context_tokens").Int(), "context_window": value(cfg.Get("context_window")),
-		"context_share": contextShare, "cost": "", "model_calls": m.Get("model_calls").Int(), "since": since,
+		"provider": provider, "models_scope": ModelsScope(s.snap.doc), "connection": connection,
+		"account": AccountText(s.snap.doc, m), "service": ServiceText(s.snap.doc, m.Get("auth").String()), "context_tokens": m.Get("last_context_tokens").Int(), "context_window": value(cfg.Get("context_window")),
+		"context_share": contextShare, "cost": CostText(m, false), "model_calls": m.Get("model_calls").Int(), "since": since,
 		"steer": false, "commands": m.Get("bash_calls").Int(), "items": s.snap.items,
 		"undo_off": nilString(s.snap.undoOff), "queued": append([]string{}, s.queued...),
 		"queued_messages": waitingOut, "pending": pending,
@@ -671,7 +681,20 @@ func (s *Session) turn(ctx context.Context, text string, images []Image) turnRes
 	s.markOutcome(status, summary)
 	s.refresh()
 	s.Emit(Event{"type": "turn_end", "status": status, "summary": shown, "elapsed_s": elapsed})
-	return turnResult{ok: status == agent.StatusReplied || status == agent.StatusDone}
+	runHookEvent("post_turn", []tool.Field{{Key: "session", Value: filepath.Base(s.Dir)}, {Key: "cwd", Value: s.Cwd},
+		{Key: "status", Value: status}, {Key: "elapsed_s", Value: elapsed}}, s.Cwd, false)
+	ok := status == agent.StatusReplied || status == agent.StatusDone
+	s.mu.Lock()
+	title := ok && !s.titling && AutoTitles()
+	if title {
+		s.titling = true // one try per opening: a failed one is not repeated
+		s.bg.Add(1)
+	}
+	s.mu.Unlock()
+	if title {
+		go s.name()
+	}
+	return turnResult{ok: ok}
 }
 
 // interrupted closes a stopped turn: what the person read of a reply stays in
@@ -895,4 +918,49 @@ func asked(dir string) []session.UserMessage {
 		}
 	}
 	return out
+}
+
+// Config is a copy of the session's settings as of its last snapshot.
+func (s *Session) Config() *config.Doc {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.snap.doc == nil {
+		return config.NewDoc()
+	}
+	return s.snap.doc.Clone()
+}
+
+// attachHooks wires the person's pre_bash and post_bash hooks onto the agent and
+// runs on_session_start.
+func (s *Session) attachHooks(cwd string) {
+	sid := filepath.Base(s.Dir)
+	s.ag.PreBash = func(ctx context.Context, command string) string {
+		return tool.RunHooks(ctx, hooksFor("pre_bash"), "pre_bash",
+			[]tool.Field{{Key: "session", Value: sid}, {Key: "cwd", Value: cwd}, {Key: "command", Value: command}}, cwd, true)
+	}
+	s.ag.PostBash = func(ctx context.Context, command string, exitCode int, dur time.Duration) {
+		runHookEvent("post_bash", []tool.Field{{Key: "session", Value: sid}, {Key: "cwd", Value: cwd},
+			{Key: "command", Value: command}, {Key: "exit_code", Value: exitCode},
+			{Key: "duration_s", Value: math.Round(dur.Seconds()*1000) / 1000}}, cwd, false)
+	}
+	runHookEvent("on_session_start", []tool.Field{{Key: "session", Value: sid}, {Key: "cwd", Value: cwd}}, cwd, false)
+}
+
+// publishSuggestion shows a finished suggestion while it is still for this turn.
+func (s *Session) publishSuggestion(result Event) {
+	s.mu.Lock()
+	ok := !s.busy && result["turn"] == s.suggestionTurn && s.snap.cfg.Get("next_question").Type == gjson.True
+	s.mu.Unlock()
+	select {
+	case <-s.quit:
+		return
+	default:
+	}
+	if ok {
+		ev := Event{"type": "suggestion"}
+		for k, v := range result {
+			ev[k] = v
+		}
+		s.Emit(ev)
+	}
 }

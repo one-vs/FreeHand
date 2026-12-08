@@ -264,7 +264,8 @@ func (a *app) parser() *command {
 
 	p = root.sub("mcp", "MCP servers: list, add, remove; `tools` and `call` reach one from a command")
 	p.subDest = "action"
-	p.run = func(*args) int { return mcp.Command(nil, a.stdin, a.stdout, a.stderr) }
+	p.passThrough = true
+	p.run = func(x *args) int { return mcp.Command(x.tail, a.stdin, a.stdout, a.stderr) }
 	m := p.sub("list", "the servers in config.json")
 	m.run = p.run
 	m = p.sub("add", "add a server: `add NAME -- COMMAND [ARGS...]` or `add NAME --url URL`")

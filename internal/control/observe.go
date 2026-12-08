@@ -81,14 +81,14 @@ func (s *Session) observe(ev agent.Event) {
 		s.Emit(Event{"type": "compaction_start"})
 	case "compaction", "compaction_failed":
 		s.refresh()
-		s.Emit(Event{"type": "compaction", "note": "", "state": s.State()})
+		s.Emit(Event{"type": "compaction", "note": compactionNote(d), "state": s.State()})
 	case "transcript_edit":
 		s.refresh()
-		ev := Event{"type": "context_edit", "you": d.Get("when").String() == "between turns", "note": "",
+		ev := Event{"type": "context_edit", "you": d.Get("when").String() == "between turns", "note": editNote(d),
 			"tokens_before": value(d.Get("tokens_before")), "tokens_after": value(d.Get("tokens_after_est")),
 			"state": s.State()}
 		if v := d.Get("viewed"); v.Exists() && v.Type != gjson.Null && v.Type != gjson.False {
-			ev = Event{"type": "context_edit", "viewed": true, "note": "", "state": s.State()}
+			ev = Event{"type": "context_edit", "viewed": true, "note": viewedNote(v), "state": s.State()}
 		}
 		s.Emit(ev)
 	case "delivered":

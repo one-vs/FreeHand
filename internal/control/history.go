@@ -149,14 +149,14 @@ func History(dir string) []Event {
 			out = append(out, Event{"type": "finish", "summary": summary, "at": ts(ev)})
 		case "transcript_edit":
 			if v := ev.Get("viewed"); v.Exists() && v.Type != gjson.Null && v.Type != gjson.False {
-				out = append(out, Event{"type": "context_edit", "viewed": true, "note": ""})
+				out = append(out, Event{"type": "context_edit", "viewed": true, "note": viewedNote(v)})
 				continue
 			}
 			out = append(out, Event{"type": "context_edit", "you": ev.Get("when").String() == "between turns",
-				"note": "", "tokens_before": value(ev.Get("tokens_before")),
+				"note": editNote(ev), "tokens_before": value(ev.Get("tokens_before")),
 				"tokens_after": value(ev.Get("tokens_after_est"))})
 		case "compaction", "compaction_failed":
-			out = append(out, Event{"type": "compaction", "note": ""})
+			out = append(out, Event{"type": "compaction", "note": compactionNote(ev)})
 		case "interrupt":
 			if n := len(out); n > 0 && out[n-1].Type() == "assistant" {
 				out[n-1]["cut"] = true // what the model was writing when it was stopped

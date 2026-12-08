@@ -43,7 +43,7 @@ func OutPath(dir string, turn, k int) string {
 
 // BashRequest describes one bash tool call.
 type BashRequest struct {
-	// Command is the shell script, run with "bash -lc".
+	// Command is the shell script, run with "bash -lc" (or pwsh -Command).
 	Command string
 	// Timeout is the call's timeout_s as decoded from JSON (number or
 	// numeric string); nil means DefaultTimeoutS (or ConfigTimeoutS).
@@ -71,7 +71,16 @@ type BashRequest struct {
 	PostBash func(ctx context.Context, command string, exitCode int, dur time.Duration)
 	// Shell overrides the located shell.
 	Shell *proc.Shell
+	// ShellName selects the shell when Shell is nil: "" or "bash" (the
+	// default) or "pwsh".
+	ShellName string
+	// Filter turns the output into the shown text; nil means
+	// Chain{Clean{}, Middle{MaxChars}}.
+	Filter OutputFilter
 }
+
+// KilledExitCode is the exit code recorded for a command killed on timeout or cancel.
+const KilledExitCode = -9
 
 // BashResult is the outcome of a bash call.
 type BashResult struct {
@@ -109,7 +118,7 @@ func Bash(ctx context.Context, req BashRequest) (BashResult, error) {
 	if req.Shell != nil {
 		sh = *req.Shell
 	} else {
-		s, err := proc.FindShell()
+		s, err := proc.FindShellNamed(req.ShellName)
 		if err != nil {
 			return BashResult{Text: "bash: " + err.Error() + "; the command was not run"}, nil
 		}
@@ -138,6 +147,10 @@ func Bash(ctx context.Context, req BashRequest) (BashResult, error) {
 	if err != nil {
 		return BashResult{}, err
 	}
+	if killed || ctx.Err() != nil {
+		// A killed command reports the SIGKILL status on every platform.
+		code = KilledExitCode
+	}
 	if err := ctx.Err(); err != nil {
 		return BashResult{Ran: true, ExitCode: code, Killed: true, OutFile: req.OutFile}, err
 	}
@@ -151,11 +164,15 @@ func Bash(ctx context.Context, req BashRequest) (BashResult, error) {
 		return BashResult{}, err
 	}
 	text = strings.TrimPrefix(text, "$ "+req.Command+"\n")
-	limit := req.MaxChars
-	if limit == 0 {
-		limit = DefaultMaxChars
+	filter := req.Filter
+	if filter == nil {
+		limit := req.MaxChars
+		if limit == 0 {
+			limit = DefaultMaxChars
+		}
+		filter = Chain{Clean{}, Middle{MaxChars: limit}}
 	}
-	shown := TruncateMiddle(text, limit, req.OutFile)
+	shown := filter.Filter(ctx, text, req.OutFile)
 	var tail string
 	if killed {
 		tail = fmt.Sprintf("[killed after %ds timeout]", timeout)

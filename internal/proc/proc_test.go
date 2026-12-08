@@ -141,3 +141,21 @@ func TestHostPath(t *testing.T) {
 		}
 	}
 }
+
+func TestPwshArgv(t *testing.T) {
+	sh := Shell{Kind: KindPwsh, Path: "pwsh"}
+	a := sh.Argv("-lc", "exit 3")
+	if len(a) != 5 || a[1] != "-NoProfile" || a[2] != "-NonInteractive" || a[3] != "-Command" ||
+		!strings.Contains(a[4], "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8") || !strings.HasSuffix(a[4], "\nexit 3") {
+		t.Fatal(a)
+	}
+	if sh.HostPath(`C:\x`) != `C:\x` {
+		t.Fatal("pwsh paths are native")
+	}
+	if _, err := FindShellNamed("fish"); err == nil {
+		t.Fatal("unknown shell accepted")
+	}
+	if s, err := FindShellNamed("pwsh"); err == nil && s.Kind != KindPwsh {
+		t.Fatal(s)
+	}
+}

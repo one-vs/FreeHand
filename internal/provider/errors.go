@@ -79,7 +79,19 @@ type ModelError struct {
 	Body       string
 	Code       string        // error.code / error.type of the body
 	RetriedFor time.Duration // total backoff spent before giving up
+
+	kind error // sentinel reported through errors.Is
 }
+
+// ErrKVExhausted: a local engine answered 507, its KV cache is full; it was
+// retried with backoff (kv_retry_max) before being reported.
+var ErrKVExhausted = errors.New("the engine's KV cache is exhausted")
+
+// ErrNoAdapter: the engine answered 404 to a request that named a LoRA adapter.
+var ErrNoAdapter = errors.New("the engine does not know the requested LoRA adapter")
+
+// Unwrap exposes the sentinel kind (ErrKVExhausted, ErrNoAdapter), if any.
+func (e *ModelError) Unwrap() error { return e.kind }
 
 func newModelError(status int, body string) *ModelError {
 	return &ModelError{Status: status, Body: body, Code: ErrorCode(body)}

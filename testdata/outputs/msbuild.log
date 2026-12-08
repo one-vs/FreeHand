@@ -1,0 +1,358 @@
+MSBuild version 17.11.2+c078802d4 for .NET
+  Determining projects to restore...
+  Restored C:\src\App\Proto.Worker\Router.csproj (in 186 ms).
+  Restored C:\src\App\Server.Schema\Util.csproj (in 116 ms).
+  Restored C:\src\App\Proto.Event\Store.csproj (in 566 ms).
+  Restored C:\src\App\Router.Parser\Session.csproj (in 752 ms).
+  Restored C:\src\App\Router.Config\Event.csproj (in 163 ms).
+  Restored C:\src\App\Server.Util\Store.csproj (in 424 ms).
+  Restored C:\src\App\Event.Proto\Queue.csproj (in 437 ms).
+  Restored C:\src\App\Parser.Cache\Event.csproj (in 405 ms).
+  Restored C:\src\App\Parser.Codec\Parser.csproj (in 252 ms).
+  Restored C:\src\App\Util.Event\Server.csproj (in 621 ms).
+  Restored C:\src\App\Schema.Router\Server.csproj (in 536 ms).
+  Restored C:\src\App\Event.Session\Queue.csproj (in 370 ms).
+  Restored C:\src\App\Schema.Session\Event.csproj (in 262 ms).
+  Restored C:\src\App\Util.Store\Auth.csproj (in 337 ms).
+  Restored C:\src\App\Cache.Worker\Config.csproj (in 853 ms).
+  Restored C:\src\App\Event.Util\Server.csproj (in 838 ms).
+  Restored C:\src\App\Util.Config\Auth.csproj (in 686 ms).
+  Restored C:\src\App\Parser.Codec\Util.csproj (in 395 ms).
+  Restored C:\src\App\Config.Worker\Session.csproj (in 217 ms).
+  Restored C:\src\App\Proto.Pool\Cache.csproj (in 695 ms).
+  Restored C:\src\App\Metrics.Proto\Proto.csproj (in 260 ms).
+  Restored C:\src\App\Util.Cache\Proto.csproj (in 732 ms).
+  Restored C:\src\App\Auth.Event\Worker.csproj (in 766 ms).
+  Restored C:\src\App\Proto.Codec\Router.csproj (in 61 ms).
+  Restored C:\src\App\Session.Metrics\Router.csproj (in 428 ms).
+  Restored C:\src\App\Queue.Router\Server.csproj (in 117 ms).
+  Restored C:\src\App\Parser.Util\Trace.csproj (in 675 ms).
+  Restored C:\src\App\Session.Util\Store.csproj (in 219 ms).
+  Restored C:\src\App\Index.Store\Pool.csproj (in 715 ms).
+  Restored C:\src\App\Router.Trace\Router.csproj (in 101 ms).
+  Client.Session -> C:\src\App\Metrics\bin\Debug\net8.0\Router.Parser.dll
+  Build succeeded with 0 error(s) and 0 warning(s) for Proto.Proto
+  Trace.Config -> C:\src\App\Codec\bin\Debug\net8.0\Worker.Client.dll
+  Queue.Schema -> C:\src\App\Server\bin\Debug\net8.0\Pool.Store.dll
+  Util.Codec -> C:\src\App\Queue\bin\Debug\net8.0\Auth.Server.dll
+  Codec.Index -> C:\src\App\Util\bin\Debug\net8.0\Trace.Store.dll
+  Proto.Client -> C:\src\App\Index\bin\Debug\net8.0\Router.Server.dll
+  Util.Codec -> C:\src\App\Pool\bin\Debug\net8.0\Parser.Util.dll
+  Schema.Metrics -> C:\src\App\Pool\bin\Debug\net8.0\Proto.Config.dll
+  Codec.Proto -> C:\src\App\Trace\bin\Debug\net8.0\Schema.Trace.dll
+  Metrics.Client -> C:\src\App\Schema\bin\Debug\net8.0\Queue.Server.dll
+  Cache.Codec -> C:\src\App\Cache\bin\Debug\net8.0\Parser.Metrics.dll
+  Session.Trace -> C:\src\App\Codec\bin\Debug\net8.0\Session.Codec.dll
+  Server.Queue -> C:\src\App\Codec\bin\Debug\net8.0\Config.Worker.dll
+  Auth.Session -> C:\src\App\Session\bin\Debug\net8.0\Proto.Queue.dll
+  Metrics.Codec -> C:\src\App\Index\bin\Debug\net8.0\Proto.Session.dll
+  Worker.Event -> C:\src\App\Worker\bin\Debug\net8.0\Store.Client.dll
+  Worker.Event -> C:\src\App\Util\bin\Debug\net8.0\Metrics.Pool.dll
+  Store.Cache -> C:\src\App\Trace\bin\Debug\net8.0\Router.Event.dll
+  Config.Proto -> C:\src\App\Client\bin\Debug\net8.0\Auth.Router.dll
+  Pool.Queue -> C:\src\App\Server\bin\Debug\net8.0\Worker.Proto.dll
+  Server.Pool -> C:\src\App\Trace\bin\Debug\net8.0\Proto.Index.dll
+  Build succeeded with 0 error(s) and 0 warning(s) for Schema.Event
+  Proto.Index -> C:\src\App\Worker\bin\Debug\net8.0\Proto.Schema.dll
+  Store.Trace -> C:\src\App\Store\bin\Debug\net8.0\Server.Pool.dll
+  Event.Auth -> C:\src\App\Cache\bin\Debug\net8.0\Queue.Event.dll
+  Cache.Proto -> C:\src\App\Session\bin\Debug\net8.0\Codec.Pool.dll
+  Event.Store -> C:\src\App\Client\bin\Debug\net8.0\Trace.Config.dll
+  Config.Proto -> C:\src\App\Router\bin\Debug\net8.0\Client.Server.dll
+  Event.Proto -> C:\src\App\Config\bin\Debug\net8.0\Schema.Util.dll
+  Worker.Util -> C:\src\App\Codec\bin\Debug\net8.0\Event.Proto.dll
+  Router.Server -> C:\src\App\Cache\bin\Debug\net8.0\Router.Index.dll
+  Index.Auth -> C:\src\App\Trace\bin\Debug\net8.0\Schema.Client.dll
+  Queue.Schema -> C:\src\App\Codec\bin\Debug\net8.0\Config.Parser.dll
+  Worker.Cache -> C:\src\App\Util\bin\Debug\net8.0\Util.Parser.dll
+  Session.Proto -> C:\src\App\Codec\bin\Debug\net8.0\Server.Worker.dll
+  Cache.Pool -> C:\src\App\Config\bin\Debug\net8.0\Codec.Auth.dll
+  Pool.Store -> C:\src\App\Queue\bin\Debug\net8.0\Pool.Parser.dll
+  Worker.Auth -> C:\src\App\Proto\bin\Debug\net8.0\Auth.Parser.dll
+  Util.Client -> C:\src\App\Router\bin\Debug\net8.0\Auth.Client.dll
+  Pool.Proto -> C:\src\App\Auth\bin\Debug\net8.0\Client.Proto.dll
+  Router.Cache -> C:\src\App\Config\bin\Debug\net8.0\Metrics.Codec.dll
+  Schema.Metrics -> C:\src\App\Codec\bin\Debug\net8.0\Metrics.Util.dll
+  Build succeeded with 0 error(s) and 0 warning(s) for Worker.Router
+  Server.Cache -> C:\src\App\Util\bin\Debug\net8.0\Schema.Router.dll
+  Codec.Queue -> C:\src\App\Worker\bin\Debug\net8.0\Client.Pool.dll
+  Event.Auth -> C:\src\App\Util\bin\Debug\net8.0\Schema.Client.dll
+  Codec.Router -> C:\src\App\Auth\bin\Debug\net8.0\Worker.Pool.dll
+  Parser.Util -> C:\src\App\Queue\bin\Debug\net8.0\Index.Cache.dll
+  Client.Store -> C:\src\App\Store\bin\Debug\net8.0\Trace.Client.dll
+  Pool.Parser -> C:\src\App\Util\bin\Debug\net8.0\Schema.Session.dll
+  Cache.Config -> C:\src\App\Session\bin\Debug\net8.0\Codec.Codec.dll
+  Schema.Parser -> C:\src\App\Index\bin\Debug\net8.0\Config.Parser.dll
+  Schema.Proto -> C:\src\App\Auth\bin\Debug\net8.0\Codec.Index.dll
+  Worker.Event -> C:\src\App\Config\bin\Debug\net8.0\Schema.Auth.dll
+  Util.Client -> C:\src\App\Pool\bin\Debug\net8.0\Util.Metrics.dll
+  Util.Codec -> C:\src\App\Codec\bin\Debug\net8.0\Auth.Server.dll
+  Queue.Metrics -> C:\src\App\Codec\bin\Debug\net8.0\Pool.Pool.dll
+  Proto.Session -> C:\src\App\Store\bin\Debug\net8.0\Auth.Session.dll
+  Pool.Config -> C:\src\App\Session\bin\Debug\net8.0\Event.Trace.dll
+  Codec.Proto -> C:\src\App\Server\bin\Debug\net8.0\Schema.Pool.dll
+  Queue.Schema -> C:\src\App\Config\bin\Debug\net8.0\Codec.Store.dll
+  Session.Cache -> C:\src\App\Parser\bin\Debug\net8.0\Metrics.Queue.dll
+  Router.Client -> C:\src\App\Metrics\bin\Debug\net8.0\Client.Schema.dll
+  Build succeeded with 0 error(s) and 0 warning(s) for Event.Auth
+  Schema.Codec -> C:\src\App\Event\bin\Debug\net8.0\Worker.Config.dll
+  Schema.Router -> C:\src\App\Pool\bin\Debug\net8.0\Client.Proto.dll
+  Queue.Util -> C:\src\App\Codec\bin\Debug\net8.0\Trace.Trace.dll
+  Metrics.Client -> C:\src\App\Store\bin\Debug\net8.0\Codec.Metrics.dll
+  Event.Trace -> C:\src\App\Event\bin\Debug\net8.0\Worker.Session.dll
+  Metrics.Event -> C:\src\App\Server\bin\Debug\net8.0\Event.Config.dll
+  Index.Queue -> C:\src\App\Schema\bin\Debug\net8.0\Util.Metrics.dll
+  Trace.Cache -> C:\src\App\Codec\bin\Debug\net8.0\Parser.Schema.dll
+  Config.Store -> C:\src\App\Trace\bin\Debug\net8.0\Util.Pool.dll
+  Pool.Event -> C:\src\App\Config\bin\Debug\net8.0\Parser.Store.dll
+  Parser.Cache -> C:\src\App\Queue\bin\Debug\net8.0\Session.Session.dll
+  Router.Codec -> C:\src\App\Trace\bin\Debug\net8.0\Event.Config.dll
+  Index.Config -> C:\src\App\Proto\bin\Debug\net8.0\Parser.Codec.dll
+  Config.Metrics -> C:\src\App\Client\bin\Debug\net8.0\Router.Store.dll
+  Server.Auth -> C:\src\App\Index\bin\Debug\net8.0\Server.Codec.dll
+  Index.Config -> C:\src\App\Cache\bin\Debug\net8.0\Parser.Server.dll
+  Codec.Server -> C:\src\App\Index\bin\Debug\net8.0\Proto.Schema.dll
+  Client.Cache -> C:\src\App\Store\bin\Debug\net8.0\Util.Store.dll
+  Pool.Auth -> C:\src\App\Session\bin\Debug\net8.0\Util.Index.dll
+  Auth.Store -> C:\src\App\Event\bin\Debug\net8.0\Metrics.Proto.dll
+  Build succeeded with 0 error(s) and 0 warning(s) for Cache.Queue
+  Parser.Store -> C:\src\App\Event\bin\Debug\net8.0\Pool.Trace.dll
+  Util.Trace -> C:\src\App\Util\bin\Debug\net8.0\Schema.Router.dll
+  Pool.Metrics -> C:\src\App\Config\bin\Debug\net8.0\Pool.Metrics.dll
+  Trace.Event -> C:\src\App\Codec\bin\Debug\net8.0\Queue.Session.dll
+  Cache.Router -> C:\src\App\Util\bin\Debug\net8.0\Worker.Worker.dll
+  Router.Config -> C:\src\App\Parser\bin\Debug\net8.0\Auth.Worker.dll
+  Auth.Queue -> C:\src\App\Codec\bin\Debug\net8.0\Server.Pool.dll
+  Server.Trace -> C:\src\App\Config\bin\Debug\net8.0\Parser.Codec.dll
+  Auth.Codec -> C:\src\App\Metrics\bin\Debug\net8.0\Queue.Event.dll
+  Session.Queue -> C:\src\App\Cache\bin\Debug\net8.0\Metrics.Auth.dll
+  Index.Util -> C:\src\App\Codec\bin\Debug\net8.0\Schema.Queue.dll
+  Router.Util -> C:\src\App\Pool\bin\Debug\net8.0\Proto.Event.dll
+  Cache.Schema -> C:\src\App\Schema\bin\Debug\net8.0\Cache.Proto.dll
+  Trace.Router -> C:\src\App\Session\bin\Debug\net8.0\Router.Client.dll
+  Trace.Server -> C:\src\App\Codec\bin\Debug\net8.0\Parser.Event.dll
+  Worker.Server -> C:\src\App\Store\bin\Debug\net8.0\Util.Metrics.dll
+  Util.Cache -> C:\src\App\Server\bin\Debug\net8.0\Pool.Queue.dll
+  Auth.Metrics -> C:\src\App\Client\bin\Debug\net8.0\Schema.Schema.dll
+  Auth.Proto -> C:\src\App\Proto\bin\Debug\net8.0\Index.Worker.dll
+  Pool.Pool -> C:\src\App\Session\bin\Debug\net8.0\Config.Session.dll
+  Build succeeded with 0 error(s) and 0 warning(s) for Store.Proto
+  Trace.Util -> C:\src\App\Server\bin\Debug\net8.0\Server.Util.dll
+  Store.Parser -> C:\src\App\Worker\bin\Debug\net8.0\Worker.Client.dll
+  Pool.Client -> C:\src\App\Client\bin\Debug\net8.0\Config.Client.dll
+  Worker.Proto -> C:\src\App\Schema\bin\Debug\net8.0\Worker.Codec.dll
+  Trace.Router -> C:\src\App\Proto\bin\Debug\net8.0\Trace.Auth.dll
+  Client.Session -> C:\src\App\Cache\bin\Debug\net8.0\Index.Cache.dll
+  Config.Queue -> C:\src\App\Index\bin\Debug\net8.0\Auth.Auth.dll
+  Config.Event -> C:\src\App\Schema\bin\Debug\net8.0\Store.Cache.dll
+  Proto.Metrics -> C:\src\App\Config\bin\Debug\net8.0\Worker.Trace.dll
+  Metrics.Parser -> C:\src\App\Codec\bin\Debug\net8.0\Trace.Queue.dll
+  Proto.Cache -> C:\src\App\Pool\bin\Debug\net8.0\Proto.Queue.dll
+  Metrics.Router -> C:\src\App\Index\bin\Debug\net8.0\Queue.Server.dll
+  Config.Trace -> C:\src\App\Index\bin\Debug\net8.0\Store.Pool.dll
+  Router.Event -> C:\src\App\Store\bin\Debug\net8.0\Cache.Pool.dll
+  Session.Trace -> C:\src\App\Server\bin\Debug\net8.0\Schema.Event.dll
+  Trace.Trace -> C:\src\App\Pool\bin\Debug\net8.0\Queue.Auth.dll
+  Session.Queue -> C:\src\App\Session\bin\Debug\net8.0\Session.Auth.dll
+  Pool.Codec -> C:\src\App\Event\bin\Debug\net8.0\Client.Index.dll
+  Router.Metrics -> C:\src\App\Config\bin\Debug\net8.0\Cache.Pool.dll
+  Pool.Client -> C:\src\App\Store\bin\Debug\net8.0\Metrics.Pool.dll
+  Build succeeded with 0 error(s) and 0 warning(s) for Util.Store
+  Event.Cache -> C:\src\App\Util\bin\Debug\net8.0\Store.Cache.dll
+  Server.Queue -> C:\src\App\Queue\bin\Debug\net8.0\Router.Event.dll
+  Auth.Codec -> C:\src\App\Router\bin\Debug\net8.0\Index.Trace.dll
+  Session.Util -> C:\src\App\Util\bin\Debug\net8.0\Server.Index.dll
+  Auth.Router -> C:\src\App\Schema\bin\Debug\net8.0\Worker.Store.dll
+  Worker.Trace -> C:\src\App\Server\bin\Debug\net8.0\Auth.Proto.dll
+  Trace.Metrics -> C:\src\App\Worker\bin\Debug\net8.0\Proto.Router.dll
+  Client.Trace -> C:\src\App\Pool\bin\Debug\net8.0\Client.Cache.dll
+  Event.Pool -> C:\src\App\Metrics\bin\Debug\net8.0\Router.Codec.dll
+  Store.Queue -> C:\src\App\Proto\bin\Debug\net8.0\Proto.Pool.dll
+  Metrics.Router -> C:\src\App\Server\bin\Debug\net8.0\Event.Index.dll
+  Pool.Client -> C:\src\App\Codec\bin\Debug\net8.0\Event.Session.dll
+  Queue.Pool -> C:\src\App\Trace\bin\Debug\net8.0\Parser.Trace.dll
+  Server.Queue -> C:\src\App\Index\bin\Debug\net8.0\Cache.Schema.dll
+  Index.Client -> C:\src\App\Worker\bin\Debug\net8.0\Worker.Router.dll
+  Event.Proto -> C:\src\App\Metrics\bin\Debug\net8.0\Auth.Queue.dll
+  Metrics.Cache -> C:\src\App\Cache\bin\Debug\net8.0\Codec.Config.dll
+  Worker.Index -> C:\src\App\Server\bin\Debug\net8.0\Auth.Trace.dll
+  Pool.Util -> C:\src\App\Server\bin\Debug\net8.0\Schema.Codec.dll
+  Proto.Trace -> C:\src\App\Queue\bin\Debug\net8.0\Schema.Auth.dll
+  Build succeeded with 0 error(s) and 0 warning(s) for Proto.Pool
+  Event.Metrics -> C:\src\App\Util\bin\Debug\net8.0\Queue.Config.dll
+  Store.Metrics -> C:\src\App\Worker\bin\Debug\net8.0\Codec.Store.dll
+  Client.Pool -> C:\src\App\Util\bin\Debug\net8.0\Session.Util.dll
+  Store.Router -> C:\src\App\Util\bin\Debug\net8.0\Store.Server.dll
+  Index.Pool -> C:\src\App\Client\bin\Debug\net8.0\Queue.Client.dll
+  Queue.Pool -> C:\src\App\Util\bin\Debug\net8.0\Event.Router.dll
+  Index.Pool -> C:\src\App\Cache\bin\Debug\net8.0\Trace.Server.dll
+  Auth.Metrics -> C:\src\App\Session\bin\Debug\net8.0\Queue.Proto.dll
+  Worker.Client -> C:\src\App\Server\bin\Debug\net8.0\Proto.Util.dll
+  Util.Cache -> C:\src\App\Session\bin\Debug\net8.0\Auth.Router.dll
+  Schema.Client -> C:\src\App\Pool\bin\Debug\net8.0\Server.Codec.dll
+  Event.Server -> C:\src\App\Metrics\bin\Debug\net8.0\Parser.Proto.dll
+  Metrics.Worker -> C:\src\App\Pool\bin\Debug\net8.0\Server.Server.dll
+  Proto.Proto -> C:\src\App\Proto\bin\Debug\net8.0\Cache.Client.dll
+  Trace.Schema -> C:\src\App\Metrics\bin\Debug\net8.0\Proto.Worker.dll
+  Client.Proto -> C:\src\App\Parser\bin\Debug\net8.0\Queue.Auth.dll
+  Cache.Event -> C:\src\App\Event\bin\Debug\net8.0\Parser.Schema.dll
+  Session.Store -> C:\src\App\Queue\bin\Debug\net8.0\Cache.Util.dll
+  Event.Event -> C:\src\App\Event\bin\Debug\net8.0\Index.Queue.dll
+  Event.Store -> C:\src\App\Cache\bin\Debug\net8.0\Schema.Worker.dll
+  Build succeeded with 0 error(s) and 0 warning(s) for Worker.Queue
+  Metrics.Parser -> C:\src\App\Config\bin\Debug\net8.0\Queue.Codec.dll
+  Pool.Queue -> C:\src\App\Worker\bin\Debug\net8.0\Client.Client.dll
+  Codec.Metrics -> C:\src\App\Codec\bin\Debug\net8.0\Parser.Server.dll
+  Proto.Util -> C:\src\App\Proto\bin\Debug\net8.0\Parser.Trace.dll
+  Event.Index -> C:\src\App\Event\bin\Debug\net8.0\Client.Store.dll
+  Worker.Router -> C:\src\App\Queue\bin\Debug\net8.0\Metrics.Worker.dll
+  Session.Config -> C:\src\App\Cache\bin\Debug\net8.0\Session.Proto.dll
+  Store.Parser -> C:\src\App\Config\bin\Debug\net8.0\Util.Worker.dll
+  Queue.Worker -> C:\src\App\Schema\bin\Debug\net8.0\Cache.Server.dll
+  Event.Metrics -> C:\src\App\Index\bin\Debug\net8.0\Schema.Server.dll
+  Parser.Codec -> C:\src\App\Pool\bin\Debug\net8.0\Auth.Codec.dll
+  Queue.Config -> C:\src\App\Worker\bin\Debug\net8.0\Codec.Store.dll
+  Client.Auth -> C:\src\App\Queue\bin\Debug\net8.0\Auth.Store.dll
+  Parser.Session -> C:\src\App\Index\bin\Debug\net8.0\Worker.Metrics.dll
+  Trace.Queue -> C:\src\App\Config\bin\Debug\net8.0\Pool.Worker.dll
+  Codec.Client -> C:\src\App\Pool\bin\Debug\net8.0\Trace.Event.dll
+  Codec.Session -> C:\src\App\Cache\bin\Debug\net8.0\Auth.Client.dll
+  Metrics.Schema -> C:\src\App\Router\bin\Debug\net8.0\Auth.Client.dll
+  Parser.Proto -> C:\src\App\Config\bin\Debug\net8.0\Trace.Parser.dll
+  Store.Router -> C:\src\App\Cache\bin\Debug\net8.0\Metrics.Proto.dll
+  Build succeeded with 0 error(s) and 0 warning(s) for Metrics.Queue
+  Store.Parser -> C:\src\App\Proto\bin\Debug\net8.0\Schema.Index.dll
+  Metrics.Schema -> C:\src\App\Parser\bin\Debug\net8.0\Parser.Queue.dll
+  Pool.Trace -> C:\src\App\Parser\bin\Debug\net8.0\Index.Event.dll
+  Pool.Parser -> C:\src\App\Codec\bin\Debug\net8.0\Router.Pool.dll
+  Codec.Router -> C:\src\App\Client\bin\Debug\net8.0\Queue.Codec.dll
+  Router.Router -> C:\src\App\Worker\bin\Debug\net8.0\Worker.Pool.dll
+  Config.Codec -> C:\src\App\Store\bin\Debug\net8.0\Router.Codec.dll
+  Cache.Client -> C:\src\App\Auth\bin\Debug\net8.0\Pool.Router.dll
+  Pool.Cache -> C:\src\App\Codec\bin\Debug\net8.0\Session.Event.dll
+  Index.Proto -> C:\src\App\Metrics\bin\Debug\net8.0\Client.Server.dll
+  Queue.Store -> C:\src\App\Trace\bin\Debug\net8.0\Schema.Store.dll
+  Worker.Worker -> C:\src\App\Index\bin\Debug\net8.0\Server.Cache.dll
+  Proto.Store -> C:\src\App\Util\bin\Debug\net8.0\Config.Index.dll
+  Pool.Queue -> C:\src\App\Server\bin\Debug\net8.0\Config.Parser.dll
+  Event.Event -> C:\src\App\Client\bin\Debug\net8.0\Parser.Event.dll
+  Trace.Config -> C:\src\App\Pool\bin\Debug\net8.0\Trace.Store.dll
+  Client.Proto -> C:\src\App\Config\bin\Debug\net8.0\Index.Auth.dll
+  Parser.Config -> C:\src\App\Proto\bin\Debug\net8.0\Session.Server.dll
+  Auth.Router -> C:\src\App\Session\bin\Debug\net8.0\Router.Config.dll
+  Cache.Auth -> C:\src\App\Trace\bin\Debug\net8.0\Queue.Pool.dll
+  Build succeeded with 0 error(s) and 0 warning(s) for Index.Codec
+  Server.Util -> C:\src\App\Client\bin\Debug\net8.0\Client.Event.dll
+  Pool.Session -> C:\src\App\Queue\bin\Debug\net8.0\Client.Worker.dll
+  Session.Auth -> C:\src\App\Session\bin\Debug\net8.0\Client.Router.dll
+  Config.Parser -> C:\src\App\Trace\bin\Debug\net8.0\Proto.Schema.dll
+  Queue.Index -> C:\src\App\Metrics\bin\Debug\net8.0\Router.Server.dll
+  Server.Pool -> C:\src\App\Util\bin\Debug\net8.0\Config.Proto.dll
+  Store.Event -> C:\src\App\Client\bin\Debug\net8.0\Event.Client.dll
+  Worker.Metrics -> C:\src\App\Queue\bin\Debug\net8.0\Router.Server.dll
+  Codec.Queue -> C:\src\App\Queue\bin\Debug\net8.0\Session.Index.dll
+  Proto.Client -> C:\src\App\Client\bin\Debug\net8.0\Trace.Parser.dll
+  Cache.Trace -> C:\src\App\Codec\bin\Debug\net8.0\Metrics.Event.dll
+  Schema.Trace -> C:\src\App\Trace\bin\Debug\net8.0\Client.Pool.dll
+  Auth.Trace -> C:\src\App\Trace\bin\Debug\net8.0\Queue.Event.dll
+  Client.Codec -> C:\src\App\Event\bin\Debug\net8.0\Trace.Index.dll
+  Metrics.Metrics -> C:\src\App\Cache\bin\Debug\net8.0\Event.Auth.dll
+  Util.Proto -> C:\src\App\Parser\bin\Debug\net8.0\Client.Schema.dll
+  Session.Cache -> C:\src\App\Session\bin\Debug\net8.0\Config.Index.dll
+  Pool.Util -> C:\src\App\Session\bin\Debug\net8.0\Session.Cache.dll
+  Index.Event -> C:\src\App\Codec\bin\Debug\net8.0\Util.Event.dll
+  Server.Client -> C:\src\App\Pool\bin\Debug\net8.0\Trace.Index.dll
+  Build succeeded with 0 error(s) and 0 warning(s) for Store.Index
+  Config.Codec -> C:\src\App\Store\bin\Debug\net8.0\Auth.Auth.dll
+  Worker.Proto -> C:\src\App\Server\bin\Debug\net8.0\Pool.Cache.dll
+  Cache.Auth -> C:\src\App\Worker\bin\Debug\net8.0\Server.Client.dll
+  Metrics.Pool -> C:\src\App\Queue\bin\Debug\net8.0\Event.Cache.dll
+  Session.Router -> C:\src\App\Proto\bin\Debug\net8.0\Store.Store.dll
+  Store.Proto -> C:\src\App\Trace\bin\Debug\net8.0\Codec.Parser.dll
+  Parser.Pool -> C:\src\App\Util\bin\Debug\net8.0\Proto.Trace.dll
+  Schema.Pool -> C:\src\App\Trace\bin\Debug\net8.0\Event.Worker.dll
+  Client.Metrics -> C:\src\App\Pool\bin\Debug\net8.0\Router.Worker.dll
+  Session.Proto -> C:\src\App\Config\bin\Debug\net8.0\Config.Proto.dll
+  Schema.Schema -> C:\src\App\Cache\bin\Debug\net8.0\Router.Config.dll
+  Session.Worker -> C:\src\App\Util\bin\Debug\net8.0\Parser.Config.dll
+  Server.Server -> C:\src\App\Auth\bin\Debug\net8.0\Codec.Trace.dll
+  Proto.Parser -> C:\src\App\Trace\bin\Debug\net8.0\Schema.Schema.dll
+  Pool.Schema -> C:\src\App\Index\bin\Debug\net8.0\Proto.Session.dll
+  Queue.Metrics -> C:\src\App\Store\bin\Debug\net8.0\Session.Event.dll
+  Trace.Trace -> C:\src\App\Router\bin\Debug\net8.0\Codec.Index.dll
+  Cache.Util -> C:\src\App\Pool\bin\Debug\net8.0\Cache.Config.dll
+  Session.Session -> C:\src\App\Cache\bin\Debug\net8.0\Store.Schema.dll
+  Trace.Server -> C:\src\App\Util\bin\Debug\net8.0\Util.Worker.dll
+  Build succeeded with 0 error(s) and 0 warning(s) for Cache.Parser
+  Pool.Codec -> C:\src\App\Client\bin\Debug\net8.0\Index.Metrics.dll
+  Auth.Worker -> C:\src\App\Schema\bin\Debug\net8.0\Trace.Cache.dll
+  Router.Client -> C:\src\App\Parser\bin\Debug\net8.0\Auth.Auth.dll
+  Session.Queue -> C:\src\App\Worker\bin\Debug\net8.0\Codec.Event.dll
+  Parser.Queue -> C:\src\App\Queue\bin\Debug\net8.0\Client.Trace.dll
+  Worker.Event -> C:\src\App\Schema\bin\Debug\net8.0\Router.Store.dll
+  Client.Parser -> C:\src\App\Proto\bin\Debug\net8.0\Client.Session.dll
+  Codec.Session -> C:\src\App\Server\bin\Debug\net8.0\Store.Metrics.dll
+  Config.Event -> C:\src\App\Schema\bin\Debug\net8.0\Proto.Proto.dll
+  Pool.Server -> C:\src\App\Trace\bin\Debug\net8.0\Worker.Index.dll
+  Server.Session -> C:\src\App\Router\bin\Debug\net8.0\Queue.Codec.dll
+  Parser.Metrics -> C:\src\App\Index\bin\Debug\net8.0\Auth.Cache.dll
+  Pool.Config -> C:\src\App\Trace\bin\Debug\net8.0\Worker.Auth.dll
+  Schema.Client -> C:\src\App\Codec\bin\Debug\net8.0\Codec.Queue.dll
+  Auth.Auth -> C:\src\App\Schema\bin\Debug\net8.0\Server.Worker.dll
+  Index.Proto -> C:\src\App\Queue\bin\Debug\net8.0\Event.Index.dll
+  Cache.Worker -> C:\src\App\Metrics\bin\Debug\net8.0\Cache.Util.dll
+  Event.Index -> C:\src\App\Metrics\bin\Debug\net8.0\Session.Schema.dll
+  Server.Queue -> C:\src\App\Trace\bin\Debug\net8.0\Client.Router.dll
+C:\src\App\Util\Text.cs(14,13): warning CS0168: The variable 'ex' is declared but never used [C:\src\App\Util\Util.csproj]
+C:\src\App\Core\Program.cs(12,17): error CS0103: The name 'cfg' does not exist in the current context [C:\src\App\Core\Core.csproj]
+C:\src\App\Core\Service.cs(88,9): error CS1002: ; expected [C:\src\App\Core\Core.csproj]
+  Proto.Util -> C:\src\App\Codec\bin\Debug\net8.0\Event.dll
+  Schema.Parser -> C:\src\App\Client\bin\Debug\net8.0\Proto.dll
+  Session.Trace -> C:\src\App\Store\bin\Debug\net8.0\Index.dll
+  Proto.Server -> C:\src\App\Parser\bin\Debug\net8.0\Schema.dll
+  Cache.Pool -> C:\src\App\Event\bin\Debug\net8.0\Worker.dll
+  Worker.Router -> C:\src\App\Parser\bin\Debug\net8.0\Auth.dll
+  Worker.Trace -> C:\src\App\Server\bin\Debug\net8.0\Metrics.dll
+  Worker.Trace -> C:\src\App\Store\bin\Debug\net8.0\Server.dll
+  Cache.Index -> C:\src\App\Pool\bin\Debug\net8.0\Config.dll
+  Worker.Metrics -> C:\src\App\Store\bin\Debug\net8.0\Store.dll
+  Codec.Config -> C:\src\App\Store\bin\Debug\net8.0\Cache.dll
+  Worker.Session -> C:\src\App\Schema\bin\Debug\net8.0\Client.dll
+  Queue.Metrics -> C:\src\App\Queue\bin\Debug\net8.0\Auth.dll
+  Index.Store -> C:\src\App\Queue\bin\Debug\net8.0\Session.dll
+  Worker.Queue -> C:\src\App\Proto\bin\Debug\net8.0\Metrics.dll
+  Config.Queue -> C:\src\App\Cache\bin\Debug\net8.0\Store.dll
+  Store.Codec -> C:\src\App\Proto\bin\Debug\net8.0\Router.dll
+  Queue.Client -> C:\src\App\Util\bin\Debug\net8.0\Cache.dll
+  Server.Queue -> C:\src\App\Util\bin\Debug\net8.0\Store.dll
+  Pool.Server -> C:\src\App\Metrics\bin\Debug\net8.0\Index.dll
+  Metrics.Cache -> C:\src\App\Util\bin\Debug\net8.0\Session.dll
+  Event.Queue -> C:\src\App\Server\bin\Debug\net8.0\Store.dll
+  Server.Server -> C:\src\App\Event\bin\Debug\net8.0\Server.dll
+  Queue.Parser -> C:\src\App\Client\bin\Debug\net8.0\Metrics.dll
+  Parser.Util -> C:\src\App\Trace\bin\Debug\net8.0\Router.dll
+  Client.Codec -> C:\src\App\Index\bin\Debug\net8.0\Cache.dll
+  Cache.Proto -> C:\src\App\Session\bin\Debug\net8.0\Pool.dll
+  Parser.Cache -> C:\src\App\Store\bin\Debug\net8.0\Schema.dll
+  Cache.Pool -> C:\src\App\Session\bin\Debug\net8.0\Config.dll
+  Store.Proto -> C:\src\App\Server\bin\Debug\net8.0\Index.dll
+  Cache.Server -> C:\src\App\Session\bin\Debug\net8.0\Util.dll
+  Event.Store -> C:\src\App\Util\bin\Debug\net8.0\Index.dll
+  Schema.Router -> C:\src\App\Worker\bin\Debug\net8.0\Session.dll
+  Metrics.Util -> C:\src\App\Trace\bin\Debug\net8.0\Config.dll
+  Event.Pool -> C:\src\App\Event\bin\Debug\net8.0\Cache.dll
+  Pool.Cache -> C:\src\App\Client\bin\Debug\net8.0\Trace.dll
+  Worker.Session -> C:\src\App\Index\bin\Debug\net8.0\Metrics.dll
+  Proto.Config -> C:\src\App\Proto\bin\Debug\net8.0\Proto.dll
+  Auth.Util -> C:\src\App\Cache\bin\Debug\net8.0\Parser.dll
+  Metrics.Schema -> C:\src\App\Event\bin\Debug\net8.0\Session.dll
+
+Build FAILED.
+
+C:\src\App\Util\Text.cs(14,13): warning CS0168: The variable 'ex' is declared but never used [C:\src\App\Util\Util.csproj]
+C:\src\App\Core\Program.cs(12,17): error CS0103: The name 'cfg' does not exist in the current context [C:\src\App\Core\Core.csproj]
+C:\src\App\Core\Service.cs(88,9): error CS1002: ; expected [C:\src\App\Core\Core.csproj]
+    1 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:41.27

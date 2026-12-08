@@ -1,0 +1,6 @@
+C:\src\App\Core\Program.cs(12,17): error CS0103: The name 'cfg' does not exist in the current context [C:\src\App\Core\Core.csproj]
+C:\src\App\Core\Service.cs(88,9): error CS1002: ; expected [C:\src\App\Core\Core.csproj]
+Build FAILED.
+C:\src\App\Core\Program.cs(12,17): error CS0103: The name 'cfg' does not exist in the current context [C:\src\App\Core\Core.csproj]
+C:\src\App\Core\Service.cs(88,9): error CS1002: ; expected [C:\src\App\Core\Core.csproj]
+    2 Error(s)

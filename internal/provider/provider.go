@@ -69,6 +69,10 @@ type Request struct {
 	Config    *config.Doc       // the session's config (model, api_base, reasoning_effort, retries, ...)
 	SessionID string            // 32 hex digits; prompt_cache_key and session affinity headers
 	UserAgent string            // default "freehand"
+	// LoraAdapter names the LoRA adapter a local engine applies (openai-chat
+	// only, sent as "lora_adapter"); empty falls back to the config key
+	// lora_adapter, and an empty result omits the field.
+	LoraAdapter string
 	// EditedPending: the transcript was edited by the model since the API last
 	// accepted it, so a rejection of its history inside the stream ends the call
 	// (the caller restores last_good) instead of being retried.

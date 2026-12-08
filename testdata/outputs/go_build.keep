@@ -1,0 +1,4 @@
+internal/store/sql.go:41:9: undefined: sqlx.Named
+internal/store/sql.go:88:15: cannot use rows (variable of type *sql.Rows) as []Row value in return statement
+internal/store/cache.go:17:2: "time" imported and not used
+cmd/server/main.go:23:12: too many arguments in call to server.New

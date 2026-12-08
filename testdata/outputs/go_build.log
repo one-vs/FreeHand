@@ -1,0 +1,468 @@
+go: downloading github.com/router-index/metrics v0.12.8
+go: downloading github.com/client-store/client v0.8.1
+go: downloading github.com/index-index/proto v2.12.2
+go: downloading github.com/codec-index/auth v0.3.1
+go: downloading github.com/parser-server/proto v2.13.1
+go: downloading github.com/queue-metrics/auth v1.11.5
+go: downloading github.com/client-parser/client v1.0.6
+go: downloading github.com/parser-proto/metrics v2.7.5
+go: downloading github.com/parser-codec/schema v0.12.8
+go: downloading github.com/codec-trace/schema v2.0.7
+go: downloading github.com/session-router/cache v0.13.2
+go: downloading github.com/auth-session/schema v1.15.2
+go: downloading github.com/codec-server/codec v2.17.8
+go: downloading github.com/codec-index/worker v2.5.2
+go: downloading github.com/worker-codec/auth v2.18.5
+go: downloading github.com/router-pool/util v1.15.5
+go: downloading github.com/util-auth/event v2.13.8
+go: downloading github.com/metrics-router/parser v1.2.3
+go: downloading github.com/index-cache/index v0.12.9
+go: downloading github.com/metrics-trace/router v0.9.3
+go: downloading github.com/event-index/pool v0.10.2
+go: downloading github.com/event-codec/config v1.17.5
+go: downloading github.com/codec-worker/parser v0.4.7
+go: downloading github.com/proto-proto/metrics v2.19.3
+go: downloading github.com/queue-router/auth v0.6.6
+go: downloading github.com/worker-trace/cache v0.0.7
+go: downloading github.com/router-parser/codec v2.19.8
+go: downloading github.com/parser-index/queue v0.14.5
+go: downloading github.com/index-router/codec v2.15.5
+go: downloading github.com/pool-worker/config v0.11.2
+go: downloading github.com/router-util/parser v1.8.8
+go: downloading github.com/index-util/session v1.10.4
+go: downloading github.com/session-util/queue v0.19.0
+go: downloading github.com/router-proto/metrics v2.1.9
+go: downloading github.com/index-trace/codec v1.9.8
+go: downloading github.com/server-cache/metrics v1.14.7
+go: downloading github.com/schema-session/trace v0.5.9
+go: downloading github.com/cache-config/pool v0.1.9
+go: downloading github.com/auth-proto/config v0.3.5
+go: downloading github.com/queue-codec/trace v2.12.6
+go: downloading github.com/pool-trace/proto v0.2.5
+go: downloading github.com/event-client/client v2.15.9
+go: downloading github.com/auth-event/util v2.19.0
+go: downloading github.com/store-proto/auth v0.3.5
+go: downloading github.com/codec-router/store v0.11.7
+go: downloading github.com/parser-store/util v0.7.3
+go: downloading github.com/util-worker/event v0.0.0
+go: downloading github.com/cache-session/codec v1.13.1
+go: downloading github.com/proto-util/proto v0.1.1
+go: downloading github.com/worker-router/proto v1.4.5
+go: downloading github.com/auth-router/util v2.17.6
+go: downloading github.com/session-schema/metrics v1.0.4
+go: downloading github.com/config-auth/router v2.17.9
+go: downloading github.com/schema-event/queue v1.1.4
+go: downloading github.com/trace-queue/codec v1.17.9
+go: downloading github.com/codec-parser/client v2.12.7
+go: downloading github.com/codec-index/server v0.5.5
+go: downloading github.com/event-trace/auth v0.5.1
+go: downloading github.com/codec-event/worker v2.17.6
+go: downloading github.com/util-index/config v2.17.8
+go: downloading github.com/index-worker/schema v2.4.3
+go: downloading github.com/proto-auth/cache v2.3.1
+go: downloading github.com/worker-parser/proto v1.12.0
+go: downloading github.com/queue-cache/session v2.15.5
+go: downloading github.com/schema-cache/store v0.16.7
+go: downloading github.com/client-index/parser v2.4.8
+go: downloading github.com/parser-event/util v0.13.2
+go: downloading github.com/queue-event/pool v1.19.5
+go: downloading github.com/metrics-proto/client v1.10.7
+go: downloading github.com/client-pool/metrics v1.16.1
+go: downloading github.com/proto-cache/store v2.15.7
+go: downloading github.com/trace-pool/event v2.7.3
+go: downloading github.com/codec-auth/config v0.2.2
+go: downloading github.com/codec-queue/util v0.12.9
+go: downloading github.com/metrics-parser/proto v0.10.8
+go: downloading github.com/queue-store/store v0.6.0
+go: downloading github.com/cache-trace/server v0.15.6
+go: downloading github.com/proto-worker/worker v1.10.2
+go: downloading github.com/client-queue/session v1.13.4
+go: downloading github.com/client-config/metrics v1.16.6
+go: downloading github.com/codec-pool/cache v1.9.7
+go: downloading github.com/event-client/proto v2.7.7
+go: downloading github.com/schema-store/metrics v2.0.6
+go: downloading github.com/queue-session/pool v2.6.7
+go: downloading github.com/pool-parser/config v1.14.0
+go: downloading github.com/index-pool/pool v1.7.3
+go: downloading github.com/config-router/config v0.11.6
+go: downloading github.com/queue-index/parser v1.18.7
+go: downloading github.com/router-client/store v1.1.5
+go: downloading github.com/auth-queue/metrics v1.10.6
+go: downloading github.com/pool-server/parser v0.4.2
+go: downloading github.com/worker-util/proto v1.8.8
+go: downloading github.com/store-pool/config v0.1.4
+go: downloading github.com/queue-router/session v1.7.3
+go: downloading github.com/worker-schema/proto v2.4.6
+go: downloading github.com/config-codec/config v2.18.2
+go: downloading github.com/server-schema/proto v2.6.9
+go: downloading github.com/client-server/config v0.16.8
+go: downloading github.com/cache-session/cache v2.16.7
+go: downloading github.com/server-metrics/trace v0.17.7
+go: downloading github.com/trace-codec/parser v0.10.3
+go: downloading github.com/schema-index/session v2.5.5
+go: downloading github.com/router-session/schema v1.2.4
+go: downloading github.com/pool-event/auth v1.16.1
+go: downloading github.com/parser-pool/event v2.8.5
+go: downloading github.com/proto-store/codec v1.1.3
+go: downloading github.com/pool-parser/codec v1.3.6
+go: downloading github.com/auth-event/schema v0.5.3
+go: downloading github.com/metrics-index/metrics v2.4.6
+go: downloading github.com/util-client/util v2.18.4
+go: downloading github.com/client-router/trace v0.19.8
+go: downloading github.com/metrics-metrics/trace v2.14.0
+go: downloading github.com/worker-codec/config v0.8.6
+go: downloading github.com/client-codec/router v0.6.0
+go: downloading github.com/pool-proto/worker v2.3.0
+go: downloading github.com/trace-util/server v0.7.3
+go: downloading github.com/schema-metrics/pool v2.16.3
+go: downloading github.com/session-util/worker v2.13.6
+go: downloading github.com/util-event/index v0.17.9
+go: downloading github.com/cache-trace/metrics v1.12.3
+go: downloading github.com/util-cache/trace v0.16.1
+go: downloading github.com/config-util/config v0.7.2
+go: downloading github.com/event-cache/schema v1.7.5
+go: downloading github.com/event-pool/proto v2.3.1
+go: downloading github.com/store-auth/session v1.4.3
+go: downloading github.com/pool-event/parser v0.4.1
+go: downloading github.com/parser-event/store v0.6.2
+go: downloading github.com/config-parser/metrics v2.4.2
+go: downloading github.com/util-schema/schema v0.13.4
+go: downloading github.com/codec-session/util v1.14.5
+go: downloading github.com/codec-router/schema v0.2.2
+go: downloading github.com/schema-parser/proto v2.4.9
+go: downloading github.com/codec-trace/trace v0.3.7
+go: downloading github.com/schema-worker/util v0.0.2
+go: downloading github.com/config-pool/session v1.9.6
+go: downloading github.com/util-client/cache v2.11.5
+go: downloading github.com/parser-router/event v0.18.6
+go: downloading github.com/codec-router/worker v0.0.5
+go: downloading github.com/config-event/router v2.8.0
+go: downloading github.com/config-auth/auth v0.1.6
+go: downloading github.com/event-client/schema v0.7.2
+go: downloading github.com/router-index/session v0.5.6
+go: downloading github.com/store-cache/store v2.2.6
+go: downloading github.com/util-client/event v1.9.5
+go: downloading github.com/client-schema/proto v2.3.0
+go: downloading github.com/pool-schema/router v2.1.7
+go: downloading github.com/auth-event/util v2.14.7
+go: downloading github.com/worker-metrics/metrics v0.2.0
+go: downloading github.com/pool-router/trace v0.8.8
+go: downloading github.com/store-config/schema v2.13.8
+go: downloading github.com/metrics-event/store v1.5.5
+go: downloading github.com/schema-session/store v2.19.6
+go: downloading github.com/event-metrics/session v2.8.9
+go: downloading github.com/cache-session/config v2.6.0
+go: downloading github.com/server-util/client v0.1.6
+go: downloading github.com/metrics-client/util v0.3.2
+go: downloading github.com/store-codec/event v1.14.9
+go: downloading github.com/worker-util/cache v1.7.8
+go: downloading github.com/router-parser/server v2.7.4
+go: downloading github.com/auth-event/schema v2.3.7
+go: downloading github.com/schema-proto/client v0.14.8
+go: downloading github.com/event-session/client v0.0.4
+go: downloading github.com/router-config/queue v1.14.1
+go: downloading github.com/schema-server/proto v1.13.4
+go: downloading github.com/session-parser/metrics v0.4.0
+go: downloading github.com/codec-proto/worker v2.17.3
+go: downloading github.com/trace-config/trace v2.1.4
+go: downloading github.com/store-parser/server v0.10.1
+go: downloading github.com/pool-worker/metrics v0.1.0
+go: downloading github.com/util-session/metrics v1.16.9
+go: downloading github.com/util-session/auth v2.16.3
+go: downloading github.com/session-event/session v0.19.9
+go: downloading github.com/worker-config/auth v1.7.3
+go: downloading github.com/cache-parser/session v1.7.1
+go: downloading github.com/server-util/util v2.16.7
+go: downloading github.com/index-worker/metrics v0.13.1
+go: downloading github.com/store-cache/session v0.12.7
+go: downloading github.com/event-pool/event v1.18.1
+go: downloading github.com/router-worker/worker v0.0.5
+go: downloading github.com/index-auth/store v0.5.0
+go: downloading github.com/event-metrics/worker v1.16.1
+go: downloading github.com/worker-config/trace v0.17.7
+go: downloading github.com/config-util/proto v2.2.7
+go: downloading github.com/auth-schema/config v0.12.9
+go: downloading github.com/util-session/config v2.18.3
+go: downloading github.com/event-metrics/client v1.18.2
+go: downloading github.com/auth-session/client v0.6.6
+go: downloading github.com/queue-router/metrics v0.14.5
+go: downloading github.com/util-store/pool v2.4.5
+go: downloading github.com/schema-worker/config v1.7.2
+go: downloading github.com/cache-queue/pool v2.5.9
+go: downloading github.com/parser-server/index v1.5.0
+go: downloading github.com/schema-trace/client v1.16.1
+go: downloading github.com/metrics-event/index v2.8.5
+go: downloading github.com/worker-event/auth v2.18.6
+go: downloading github.com/index-config/queue v0.14.6
+go: downloading github.com/proto-session/util v2.7.3
+go: downloading github.com/codec-client/session v2.0.3
+go: downloading github.com/config-client/config v1.1.6
+go: downloading github.com/pool-server/queue v2.7.1
+go: downloading github.com/store-trace/server v1.7.5
+go: downloading github.com/metrics-schema/metrics v0.18.6
+go: downloading github.com/proto-metrics/store v2.18.9
+go: downloading github.com/router-trace/worker v0.14.4
+go: downloading github.com/metrics-schema/config v2.17.7
+go: downloading github.com/server-codec/session v0.3.1
+go: downloading github.com/index-schema/client v0.11.3
+go: downloading github.com/metrics-client/server v0.8.3
+go: downloading github.com/pool-pool/pool v2.0.9
+go: downloading github.com/store-router/parser v2.7.0
+go: downloading github.com/codec-pool/parser v2.0.7
+go: downloading github.com/parser-store/server v1.3.6
+go: downloading github.com/event-util/schema v0.13.7
+go: downloading github.com/parser-schema/metrics v0.17.2
+go: downloading github.com/trace-metrics/proto v2.19.9
+go: downloading github.com/session-worker/proto v1.9.0
+go: downloading github.com/trace-cache/queue v2.16.4
+go: downloading github.com/parser-schema/cache v1.11.1
+go: downloading github.com/client-auth/queue v1.3.1
+go: downloading github.com/server-util/index v1.2.2
+go: downloading github.com/router-config/store v2.11.6
+go: downloading github.com/queue-codec/event v0.10.3
+go: downloading github.com/parser-client/client v2.13.5
+go: downloading github.com/event-router/parser v2.3.6
+go: downloading github.com/cache-event/session v0.2.6
+go: downloading github.com/proto-queue/router v0.11.3
+go: downloading github.com/store-event/queue v2.6.9
+go: downloading github.com/server-trace/router v2.7.7
+go: downloading github.com/parser-trace/auth v2.10.4
+go: downloading github.com/pool-config/index v2.6.4
+go: downloading github.com/router-config/config v2.14.7
+go: downloading github.com/client-worker/pool v2.19.7
+go: downloading github.com/client-parser/store v1.5.0
+go: downloading github.com/metrics-event/config v1.0.4
+go: downloading github.com/pool-cache/trace v2.13.0
+go: downloading github.com/server-worker/auth v1.19.0
+go: downloading github.com/proto-server/store v2.1.2
+go: downloading github.com/parser-index/schema v0.6.3
+go: downloading github.com/router-session/pool v1.13.1
+go: downloading github.com/session-server/auth v1.8.3
+go: downloading github.com/metrics-index/store v2.19.2
+go: downloading github.com/cache-index/proto v1.11.2
+go: downloading github.com/client-parser/util v2.17.4
+go: downloading github.com/worker-cache/schema v1.8.5
+go: downloading github.com/metrics-event/codec v2.4.0
+go: downloading github.com/auth-client/config v0.12.5
+go: downloading github.com/schema-router/auth v1.7.5
+go: downloading github.com/session-store/cache v0.19.8
+go: downloading github.com/store-parser/trace v0.10.2
+go: downloading github.com/worker-router/cache v1.18.0
+go: downloading github.com/worker-proto/worker v0.18.2
+go: downloading github.com/auth-event/codec v1.13.0
+go: downloading github.com/trace-index/proto v1.11.2
+go: downloading github.com/trace-event/queue v0.10.7
+go: downloading github.com/queue-event/router v1.18.3
+go: downloading github.com/metrics-config/session v0.14.8
+go: downloading github.com/parser-parser/store v2.16.5
+go: downloading github.com/server-parser/worker v2.13.5
+go: downloading github.com/server-server/store v2.11.1
+go: downloading github.com/index-cache/pool v1.13.9
+github.com/acme/app/internal/router/event
+github.com/acme/app/internal/queue/util
+github.com/acme/app/internal/router/trace
+github.com/acme/app/internal/metrics/pool
+github.com/acme/app/internal/client/worker
+github.com/acme/app/internal/session/util
+github.com/acme/app/internal/server/auth
+github.com/acme/app/internal/trace/schema
+github.com/acme/app/internal/queue/util
+github.com/acme/app/internal/cache/codec
+github.com/acme/app/internal/server/client
+github.com/acme/app/internal/session/cache
+github.com/acme/app/internal/router/metrics
+github.com/acme/app/internal/client/parser
+github.com/acme/app/internal/trace/cache
+github.com/acme/app/internal/schema/proto
+github.com/acme/app/internal/schema/client
+github.com/acme/app/internal/metrics/worker
+github.com/acme/app/internal/codec/metrics
+github.com/acme/app/internal/codec/worker
+github.com/acme/app/internal/proto/trace
+github.com/acme/app/internal/proto/parser
+github.com/acme/app/internal/router/proto
+github.com/acme/app/internal/store/trace
+github.com/acme/app/internal/trace/event
+github.com/acme/app/internal/config/session
+github.com/acme/app/internal/index/queue
+github.com/acme/app/internal/worker/store
+github.com/acme/app/internal/trace/event
+github.com/acme/app/internal/util/pool
+github.com/acme/app/internal/client/codec
+github.com/acme/app/internal/util/parser
+github.com/acme/app/internal/cache/store
+github.com/acme/app/internal/trace/pool
+github.com/acme/app/internal/server/pool
+github.com/acme/app/internal/config/event
+github.com/acme/app/internal/schema/util
+github.com/acme/app/internal/worker/index
+github.com/acme/app/internal/worker/router
+github.com/acme/app/internal/auth/util
+github.com/acme/app/internal/schema/codec
+github.com/acme/app/internal/cache/proto
+github.com/acme/app/internal/cache/parser
+github.com/acme/app/internal/server/event
+github.com/acme/app/internal/util/session
+github.com/acme/app/internal/util/config
+github.com/acme/app/internal/codec/server
+github.com/acme/app/internal/codec/queue
+github.com/acme/app/internal/config/session
+github.com/acme/app/internal/util/schema
+github.com/acme/app/internal/client/client
+github.com/acme/app/internal/event/server
+github.com/acme/app/internal/store/codec
+github.com/acme/app/internal/pool/trace
+github.com/acme/app/internal/session/store
+github.com/acme/app/internal/codec/server
+github.com/acme/app/internal/queue/index
+github.com/acme/app/internal/proto/router
+github.com/acme/app/internal/trace/worker
+github.com/acme/app/internal/server/util
+github.com/acme/app/internal/client/event
+github.com/acme/app/internal/auth/cache
+github.com/acme/app/internal/session/codec
+github.com/acme/app/internal/store/worker
+github.com/acme/app/internal/trace/schema
+github.com/acme/app/internal/cache/index
+github.com/acme/app/internal/client/server
+github.com/acme/app/internal/store/proto
+github.com/acme/app/internal/store/util
+github.com/acme/app/internal/session/pool
+github.com/acme/app/internal/pool/codec
+github.com/acme/app/internal/index/metrics
+github.com/acme/app/internal/config/index
+github.com/acme/app/internal/server/session
+github.com/acme/app/internal/worker/queue
+github.com/acme/app/internal/parser/cache
+github.com/acme/app/internal/store/trace
+github.com/acme/app/internal/index/server
+github.com/acme/app/internal/store/event
+github.com/acme/app/internal/worker/queue
+github.com/acme/app/internal/worker/codec
+github.com/acme/app/internal/parser/queue
+github.com/acme/app/internal/client/session
+github.com/acme/app/internal/trace/server
+github.com/acme/app/internal/util/parser
+github.com/acme/app/internal/server/config
+github.com/acme/app/internal/worker/parser
+github.com/acme/app/internal/config/auth
+github.com/acme/app/internal/schema/auth
+github.com/acme/app/internal/queue/parser
+github.com/acme/app/internal/cache/cache
+github.com/acme/app/internal/session/auth
+github.com/acme/app/internal/pool/pool
+github.com/acme/app/internal/schema/worker
+github.com/acme/app/internal/parser/codec
+github.com/acme/app/internal/proto/server
+github.com/acme/app/internal/config/client
+github.com/acme/app/internal/queue/queue
+github.com/acme/app/internal/auth/queue
+github.com/acme/app/internal/pool/schema
+github.com/acme/app/internal/cache/worker
+github.com/acme/app/internal/session/index
+github.com/acme/app/internal/parser/auth
+github.com/acme/app/internal/pool/schema
+github.com/acme/app/internal/schema/client
+github.com/acme/app/internal/util/parser
+github.com/acme/app/internal/session/cache
+github.com/acme/app/internal/trace/schema
+github.com/acme/app/internal/schema/server
+github.com/acme/app/internal/util/parser
+github.com/acme/app/internal/parser/event
+github.com/acme/app/internal/index/event
+github.com/acme/app/internal/queue/store
+github.com/acme/app/internal/store/index
+github.com/acme/app/internal/config/server
+github.com/acme/app/internal/parser/cache
+github.com/acme/app/internal/event/codec
+github.com/acme/app/internal/proto/index
+github.com/acme/app/internal/proto/server
+github.com/acme/app/internal/metrics/pool
+github.com/acme/app/internal/proto/index
+github.com/acme/app/internal/session/metrics
+github.com/acme/app/internal/codec/parser
+github.com/acme/app/internal/auth/codec
+github.com/acme/app/internal/metrics/worker
+github.com/acme/app/internal/trace/codec
+github.com/acme/app/internal/session/codec
+github.com/acme/app/internal/util/worker
+github.com/acme/app/internal/metrics/parser
+github.com/acme/app/internal/proto/auth
+github.com/acme/app/internal/schema/cache
+github.com/acme/app/internal/pool/metrics
+github.com/acme/app/internal/codec/index
+github.com/acme/app/internal/event/session
+github.com/acme/app/internal/pool/router
+github.com/acme/app/internal/parser/worker
+github.com/acme/app/internal/session/schema
+github.com/acme/app/internal/parser/parser
+github.com/acme/app/internal/cache/queue
+github.com/acme/app/internal/util/cache
+# github.com/acme/app/internal/store
+internal/store/sql.go:41:9: undefined: sqlx.Named
+internal/store/sql.go:88:15: cannot use rows (variable of type *sql.Rows) as []Row value in return statement
+internal/store/cache.go:17:2: "time" imported and not used
+github.com/acme/app/internal/router/util
+github.com/acme/app/internal/config/pool
+github.com/acme/app/internal/metrics/trace
+github.com/acme/app/internal/server/schema
+github.com/acme/app/internal/auth/server
+github.com/acme/app/internal/pool/parser
+github.com/acme/app/internal/event/server
+github.com/acme/app/internal/event/queue
+github.com/acme/app/internal/store/parser
+github.com/acme/app/internal/store/parser
+github.com/acme/app/internal/trace/queue
+github.com/acme/app/internal/index/auth
+github.com/acme/app/internal/trace/session
+github.com/acme/app/internal/trace/store
+github.com/acme/app/internal/pool/trace
+github.com/acme/app/internal/cache/server
+github.com/acme/app/internal/parser/queue
+github.com/acme/app/internal/queue/client
+github.com/acme/app/internal/trace/codec
+github.com/acme/app/internal/schema/proto
+github.com/acme/app/internal/server/auth
+github.com/acme/app/internal/schema/router
+github.com/acme/app/internal/session/event
+github.com/acme/app/internal/schema/server
+github.com/acme/app/internal/store/cache
+github.com/acme/app/internal/index/store
+github.com/acme/app/internal/auth/event
+github.com/acme/app/internal/proto/util
+github.com/acme/app/internal/event/client
+github.com/acme/app/internal/store/session
+github.com/acme/app/internal/util/store
+github.com/acme/app/internal/config/worker
+github.com/acme/app/internal/pool/schema
+github.com/acme/app/internal/router/util
+github.com/acme/app/internal/util/metrics
+github.com/acme/app/internal/parser/pool
+github.com/acme/app/internal/util/server
+github.com/acme/app/internal/cache/queue
+github.com/acme/app/internal/queue/proto
+github.com/acme/app/internal/queue/auth
+github.com/acme/app/internal/pool/codec
+github.com/acme/app/internal/metrics/parser
+github.com/acme/app/internal/event/auth
+github.com/acme/app/internal/router/event
+github.com/acme/app/internal/server/util
+github.com/acme/app/internal/parser/pool
+github.com/acme/app/internal/auth/server
+github.com/acme/app/internal/metrics/metrics
+github.com/acme/app/internal/codec/client
+github.com/acme/app/internal/cache/event
+github.com/acme/app/internal/pool/codec
+github.com/acme/app/internal/client/cache
+github.com/acme/app/internal/session/event
+github.com/acme/app/internal/session/codec
+github.com/acme/app/internal/store/session
+github.com/acme/app/internal/trace/event
+github.com/acme/app/internal/cache/store
+github.com/acme/app/internal/schema/schema
+github.com/acme/app/internal/store/codec
+github.com/acme/app/internal/schema/codec
+# github.com/acme/app/cmd/server
+cmd/server/main.go:23:12: too many arguments in call to server.New
+	have (Config, *log.Logger)
+	want (Config)

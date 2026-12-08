@@ -1,0 +1,1419 @@
+=== RUN   TestStoreParser_0
+--- PASS: TestStoreParser_0 (0.79s)
+=== RUN   TestRouterServer_1
+--- PASS: TestRouterServer_1 (0.39s)
+=== RUN   TestStoreCache_2
+--- PASS: TestStoreCache_2 (0.88s)
+=== RUN   TestWorkerEvent_3
+    parser_test.go:13: using client fixture
+--- PASS: TestWorkerEvent_3 (0.74s)
+=== RUN   TestTraceRouter_4
+--- PASS: TestTraceRouter_4 (0.65s)
+=== RUN   TestSessionServer_5
+    codec_test.go:15: using trace fixture
+--- PASS: TestSessionServer_5 (0.00s)
+=== RUN   TestCodecStore_6
+--- PASS: TestCodecStore_6 (0.03s)
+=== RUN   TestCodecParser_7
+    cache_test.go:17: using event fixture
+--- PASS: TestCodecParser_7 (0.84s)
+=== RUN   TestPoolCodec_8
+--- PASS: TestPoolCodec_8 (0.95s)
+=== RUN   TestIndexClient_9
+--- PASS: TestIndexClient_9 (0.79s)
+=== RUN   TestRouterSchema_10
+--- PASS: TestRouterSchema_10 (0.01s)
+=== RUN   TestCodecSchema_11
+--- PASS: TestCodecSchema_11 (0.48s)
+=== RUN   TestEventConfig_12
+--- PASS: TestEventConfig_12 (0.98s)
+=== RUN   TestConfigEvent_13
+--- PASS: TestConfigEvent_13 (0.12s)
+=== RUN   TestStoreStore_14
+--- PASS: TestStoreStore_14 (0.10s)
+=== RUN   TestIndexStore_15
+--- PASS: TestIndexStore_15 (0.31s)
+=== RUN   TestSessionServer_16
+--- PASS: TestSessionServer_16 (0.96s)
+=== RUN   TestQueueAuth_17
+--- PASS: TestQueueAuth_17 (0.21s)
+=== RUN   TestCodecEvent_18
+--- PASS: TestCodecEvent_18 (0.35s)
+=== RUN   TestProtoParser_19
+    queue_test.go:29: using codec fixture
+--- PASS: TestProtoParser_19 (0.06s)
+=== RUN   TestQueueUtil_20
+--- PASS: TestQueueUtil_20 (0.97s)
+=== RUN   TestPoolStore_21
+--- PASS: TestPoolStore_21 (0.51s)
+=== RUN   TestSessionWorker_22
+--- PASS: TestSessionWorker_22 (0.83s)
+=== RUN   TestClientStore_23
+--- PASS: TestClientStore_23 (0.97s)
+=== RUN   TestAuthStore_24
+    config_test.go:34: using event fixture
+--- PASS: TestAuthStore_24 (0.26s)
+=== RUN   TestQueueClient_25
+--- PASS: TestQueueClient_25 (0.17s)
+=== RUN   TestCacheParser_26
+--- PASS: TestCacheParser_26 (0.36s)
+=== RUN   TestAuthSession_27
+    auth_test.go:37: using queue fixture
+--- PASS: TestAuthSession_27 (0.67s)
+=== RUN   TestServerUtil_28
+--- PASS: TestServerUtil_28 (0.30s)
+=== RUN   TestConfigUtil_29
+    session_test.go:39: using auth fixture
+--- PASS: TestConfigUtil_29 (0.17s)
+=== RUN   TestPoolUtil_30
+--- PASS: TestPoolUtil_30 (0.71s)
+=== RUN   TestConfigWorker_31
+--- PASS: TestConfigWorker_31 (0.48s)
+=== RUN   TestRouterQueue_32
+--- PASS: TestRouterQueue_32 (0.36s)
+=== RUN   TestCodecCache_33
+    trace_test.go:43: using schema fixture
+--- PASS: TestCodecCache_33 (0.44s)
+=== RUN   TestAuthCodec_34
+    pool_test.go:44: using event fixture
+--- PASS: TestAuthCodec_34 (0.51s)
+=== RUN   TestServerWorker_35
+--- PASS: TestServerWorker_35 (0.95s)
+=== RUN   TestSessionCache_36
+--- PASS: TestSessionCache_36 (0.66s)
+=== RUN   TestParserClient_37
+--- PASS: TestParserClient_37 (0.39s)
+=== RUN   TestMetricsServer_38
+--- PASS: TestMetricsServer_38 (0.78s)
+=== RUN   TestWorkerPool_39
+--- PASS: TestWorkerPool_39 (0.62s)
+=== RUN   TestSessionRouter_40
+    queue_test.go:50: using worker fixture
+--- PASS: TestSessionRouter_40 (0.35s)
+=== RUN   TestConfigEvent_41
+--- PASS: TestConfigEvent_41 (0.83s)
+=== RUN   TestUtilRouter_42
+    trace_test.go:52: using index fixture
+--- PASS: TestUtilRouter_42 (0.20s)
+=== RUN   TestConfigConfig_43
+    index_test.go:53: using store fixture
+--- PASS: TestConfigConfig_43 (0.71s)
+=== RUN   TestRouterIndex_44
+--- PASS: TestRouterIndex_44 (0.55s)
+=== RUN   TestUtilIndex_45
+--- PASS: TestUtilIndex_45 (0.45s)
+=== RUN   TestConfigQueue_46
+--- PASS: TestConfigQueue_46 (0.78s)
+=== RUN   TestStoreClient_47
+--- PASS: TestStoreClient_47 (0.29s)
+=== RUN   TestTraceWorker_48
+--- PASS: TestTraceWorker_48 (0.39s)
+=== RUN   TestCacheRouter_49
+--- PASS: TestCacheRouter_49 (0.09s)
+=== RUN   TestStoreAuth_50
+--- PASS: TestStoreAuth_50 (0.61s)
+=== RUN   TestTraceRouter_51
+--- PASS: TestTraceRouter_51 (0.80s)
+=== RUN   TestTracePool_52
+    trace_test.go:62: using event fixture
+--- PASS: TestTracePool_52 (0.49s)
+=== RUN   TestServerTrace_53
+--- PASS: TestServerTrace_53 (0.38s)
+=== RUN   TestParserMetrics_54
+--- PASS: TestParserMetrics_54 (0.92s)
+=== RUN   TestPoolMetrics_55
+--- PASS: TestPoolMetrics_55 (0.98s)
+=== RUN   TestQueueStore_56
+    schema_test.go:66: using proto fixture
+--- PASS: TestQueueStore_56 (0.66s)
+=== RUN   TestTraceConfig_57
+--- PASS: TestTraceConfig_57 (0.84s)
+=== RUN   TestConfigConfig_58
+--- PASS: TestConfigConfig_58 (0.61s)
+=== RUN   TestMetricsCache_59
+    session_test.go:69: using router fixture
+--- PASS: TestMetricsCache_59 (0.03s)
+=== RUN   TestAuthQueue_60
+--- PASS: TestAuthQueue_60 (0.37s)
+=== RUN   TestParserPool_61
+--- PASS: TestParserPool_61 (0.10s)
+=== RUN   TestEventStore_62
+--- PASS: TestEventStore_62 (0.35s)
+=== RUN   TestIndexSchema_63
+--- PASS: TestIndexSchema_63 (0.52s)
+=== RUN   TestSchemaClient_64
+--- PASS: TestSchemaClient_64 (0.08s)
+=== RUN   TestSessionUtil_65
+--- PASS: TestSessionUtil_65 (0.91s)
+=== RUN   TestParserAuth_66
+--- PASS: TestParserAuth_66 (0.53s)
+=== RUN   TestStoreAuth_67
+--- PASS: TestStoreAuth_67 (0.81s)
+PASS
+ok  	github.com/acme/app/internal/store0	2.102s
+=== RUN   TestCodecMetrics_0
+--- PASS: TestCodecMetrics_0 (0.46s)
+=== RUN   TestSessionSchema_1
+--- PASS: TestSessionSchema_1 (0.67s)
+=== RUN   TestServerConfig_2
+--- PASS: TestServerConfig_2 (0.01s)
+=== RUN   TestCacheIndex_3
+--- PASS: TestCacheIndex_3 (0.32s)
+=== RUN   TestPoolStore_4
+--- PASS: TestPoolStore_4 (0.19s)
+=== RUN   TestPoolClient_5
+    session_test.go:15: using client fixture
+--- PASS: TestPoolClient_5 (0.75s)
+=== RUN   TestAuthCache_6
+--- PASS: TestAuthCache_6 (0.22s)
+=== RUN   TestMetricsParser_7
+--- PASS: TestMetricsParser_7 (0.51s)
+=== RUN   TestParserClient_8
+--- PASS: TestParserClient_8 (0.33s)
+=== RUN   TestMetricsStore_9
+--- PASS: TestMetricsStore_9 (0.96s)
+=== RUN   TestSchemaProto_10
+--- PASS: TestSchemaProto_10 (0.83s)
+=== RUN   TestRouterConfig_11
+    session_test.go:21: using server fixture
+--- PASS: TestRouterConfig_11 (0.93s)
+=== RUN   TestStoreProto_12
+--- PASS: TestStoreProto_12 (0.73s)
+=== RUN   TestProtoUtil_13
+    pool_test.go:23: using cache fixture
+--- PASS: TestProtoUtil_13 (0.13s)
+=== RUN   TestConfigCodec_14
+    store_test.go:24: using index fixture
+--- PASS: TestConfigCodec_14 (0.83s)
+=== RUN   TestQueueClient_15
+    auth_test.go:25: using worker fixture
+--- PASS: TestQueueClient_15 (0.37s)
+=== RUN   TestSessionTrace_16
+--- PASS: TestSessionTrace_16 (0.28s)
+=== RUN   TestSchemaStore_17
+    server_test.go:27: using index fixture
+--- PASS: TestSchemaStore_17 (0.46s)
+=== RUN   TestSessionUtil_18
+--- PASS: TestSessionUtil_18 (0.21s)
+=== RUN   TestTraceConfig_19
+--- PASS: TestTraceConfig_19 (0.50s)
+=== RUN   TestConfigIndex_20
+--- PASS: TestConfigIndex_20 (0.91s)
+=== RUN   TestUtilAuth_21
+    worker_test.go:31: using server fixture
+--- PASS: TestUtilAuth_21 (0.80s)
+=== RUN   TestRouterWorker_22
+--- PASS: TestRouterWorker_22 (0.80s)
+=== RUN   TestParserCache_23
+    trace_test.go:33: using parser fixture
+--- PASS: TestParserCache_23 (0.93s)
+=== RUN   TestConfigCache_24
+--- PASS: TestConfigCache_24 (0.49s)
+=== RUN   TestEventMetrics_25
+    server_test.go:35: using router fixture
+--- PASS: TestEventMetrics_25 (0.47s)
+=== RUN   TestWorkerParser_26
+--- PASS: TestWorkerParser_26 (0.37s)
+=== RUN   TestSchemaStore_27
+    cache_test.go:37: using worker fixture
+--- PASS: TestSchemaStore_27 (0.24s)
+=== RUN   TestTraceQueue_28
+--- PASS: TestTraceQueue_28 (0.60s)
+=== RUN   TestCachePool_29
+--- PASS: TestCachePool_29 (0.85s)
+=== RUN   TestIndexParser_30
+--- PASS: TestIndexParser_30 (0.49s)
+=== RUN   TestIndexMetrics_31
+    session_test.go:41: using queue fixture
+--- PASS: TestIndexMetrics_31 (0.65s)
+=== RUN   TestQueueSchema_32
+--- PASS: TestQueueSchema_32 (0.33s)
+=== RUN   TestUtilServer_33
+    queue_test.go:43: using proto fixture
+--- PASS: TestUtilServer_33 (0.40s)
+=== RUN   TestUtilConfig_34
+--- PASS: TestUtilConfig_34 (0.88s)
+=== RUN   TestConfigIndex_35
+--- PASS: TestConfigIndex_35 (0.58s)
+=== RUN   TestCodecEvent_36
+--- PASS: TestCodecEvent_36 (0.60s)
+=== RUN   TestConfigCodec_37
+--- PASS: TestConfigCodec_37 (0.61s)
+=== RUN   TestCodecPool_38
+    queue_test.go:48: using config fixture
+--- PASS: TestCodecPool_38 (0.03s)
+=== RUN   TestCodecPool_39
+--- PASS: TestCodecPool_39 (0.98s)
+=== RUN   TestMetricsWorker_40
+--- PASS: TestMetricsWorker_40 (0.39s)
+=== RUN   TestUtilPool_41
+--- PASS: TestUtilPool_41 (0.08s)
+=== RUN   TestRouterCodec_42
+    metrics_test.go:52: using config fixture
+--- PASS: TestRouterCodec_42 (0.01s)
+=== RUN   TestQueueProto_43
+--- PASS: TestQueueProto_43 (0.60s)
+=== RUN   TestMetricsUtil_44
+    trace_test.go:54: using server fixture
+--- PASS: TestMetricsUtil_44 (0.23s)
+=== RUN   TestTraceRouter_45
+    config_test.go:55: using router fixture
+--- PASS: TestTraceRouter_45 (0.12s)
+=== RUN   TestProtoSchema_46
+--- PASS: TestProtoSchema_46 (0.62s)
+=== RUN   TestUtilCodec_47
+--- PASS: TestUtilCodec_47 (0.77s)
+=== RUN   TestQueueQueue_48
+    util_test.go:58: using cache fixture
+--- PASS: TestQueueQueue_48 (0.63s)
+=== RUN   TestServerIndex_49
+--- PASS: TestServerIndex_49 (0.10s)
+=== RUN   TestAuthUtil_50
+--- PASS: TestAuthUtil_50 (0.68s)
+PASS
+ok  	github.com/acme/app/internal/index1	1.740s
+=== RUN   TestWorkerCodec_0
+--- PASS: TestWorkerCodec_0 (0.69s)
+=== RUN   TestSessionTrace_1
+--- PASS: TestSessionTrace_1 (0.95s)
+=== RUN   TestIndexServer_2
+--- PASS: TestIndexServer_2 (0.23s)
+=== RUN   TestServerIndex_3
+--- PASS: TestServerIndex_3 (0.65s)
+=== RUN   TestClientTrace_4
+--- PASS: TestClientTrace_4 (0.73s)
+=== RUN   TestIndexCodec_5
+--- PASS: TestIndexCodec_5 (0.85s)
+=== RUN   TestClientAuth_6
+    session_test.go:16: using trace fixture
+--- PASS: TestClientAuth_6 (0.67s)
+=== RUN   TestUtilTrace_7
+--- PASS: TestUtilTrace_7 (0.61s)
+=== RUN   TestAuthClient_8
+--- PASS: TestAuthClient_8 (0.14s)
+=== RUN   TestAuthParser_9
+--- PASS: TestAuthParser_9 (0.56s)
+=== RUN   TestSchemaClient_10
+--- PASS: TestSchemaClient_10 (0.39s)
+=== RUN   TestProtoMetrics_11
+--- PASS: TestProtoMetrics_11 (0.82s)
+=== RUN   TestQueueIndex_12
+--- PASS: TestQueueIndex_12 (0.39s)
+=== RUN   TestWorkerStore_13
+    worker_test.go:23: using server fixture
+--- PASS: TestWorkerStore_13 (0.69s)
+=== RUN   TestCacheClient_14
+--- PASS: TestCacheClient_14 (0.83s)
+=== RUN   TestRouterQueue_15
+    config_test.go:25: using schema fixture
+--- PASS: TestRouterQueue_15 (0.15s)
+=== RUN   TestServerMetrics_16
+--- PASS: TestServerMetrics_16 (0.86s)
+=== RUN   TestQueueConfig_17
+    store_test.go:37: setup client
+    poolx_test.go:57: expected 17, got 18
+--- FAIL: TestQueueConfig_17 (0.93s)
+=== RUN   TestParserSchema_18
+    index_test.go:28: using config fixture
+--- PASS: TestParserSchema_18 (0.64s)
+=== RUN   TestSessionConfig_19
+--- PASS: TestSessionConfig_19 (0.34s)
+=== RUN   TestProtoClient_20
+    parser_test.go:30: using auth fixture
+--- PASS: TestProtoClient_20 (0.69s)
+=== RUN   TestIndexCodec_21
+    parser_test.go:31: using pool fixture
+--- PASS: TestIndexCodec_21 (0.36s)
+=== RUN   TestEventServer_22
+--- PASS: TestEventServer_22 (0.35s)
+=== RUN   TestAuthUtil_23
+    pool_test.go:33: using metrics fixture
+--- PASS: TestAuthUtil_23 (0.43s)
+=== RUN   TestAuthSchema_24
+--- PASS: TestAuthSchema_24 (0.24s)
+=== RUN   TestSchemaSession_25
+--- PASS: TestSchemaSession_25 (0.38s)
+=== RUN   TestCacheIndex_26
+--- PASS: TestCacheIndex_26 (0.42s)
+=== RUN   TestClientTrace_27
+--- PASS: TestClientTrace_27 (0.38s)
+=== RUN   TestTraceRouter_28
+--- PASS: TestTraceRouter_28 (0.27s)
+=== RUN   TestMetricsWorker_29
+    parser_test.go:39: using event fixture
+--- PASS: TestMetricsWorker_29 (0.46s)
+=== RUN   TestConfigParser_30
+--- PASS: TestConfigParser_30 (0.88s)
+=== RUN   TestRouterCodec_31
+    index_test.go:41: using metrics fixture
+--- PASS: TestRouterCodec_31 (0.17s)
+=== RUN   TestQueueAuth_32
+--- PASS: TestQueueAuth_32 (0.41s)
+=== RUN   TestCodecSession_33
+--- PASS: TestCodecSession_33 (0.75s)
+=== RUN   TestIndexRouter_34
+--- PASS: TestIndexRouter_34 (0.51s)
+=== RUN   TestSessionSchema_35
+--- PASS: TestSessionSchema_35 (0.52s)
+=== RUN   TestProtoPool_36
+--- PASS: TestProtoPool_36 (0.15s)
+=== RUN   TestSchemaServer_37
+--- PASS: TestSchemaServer_37 (0.91s)
+=== RUN   TestSchemaCodec_38
+    client_test.go:48: using index fixture
+--- PASS: TestSchemaCodec_38 (0.62s)
+=== RUN   TestUtilParser_39
+--- PASS: TestUtilParser_39 (0.09s)
+=== RUN   TestConfigConfig_40
+--- PASS: TestConfigConfig_40 (0.53s)
+=== RUN   TestSessionAuth_41
+--- PASS: TestSessionAuth_41 (0.61s)
+=== RUN   TestSchemaPool_42
+--- PASS: TestSchemaPool_42 (0.57s)
+=== RUN   TestMetricsUtil_43
+--- PASS: TestMetricsUtil_43 (0.23s)
+=== RUN   TestTraceStore_44
+    event_test.go:54: using parser fixture
+--- PASS: TestTraceStore_44 (0.70s)
+=== RUN   TestRouterProto_45
+--- PASS: TestRouterProto_45 (0.82s)
+=== RUN   TestTraceTrace_46
+    event_test.go:56: using session fixture
+--- PASS: TestTraceTrace_46 (0.93s)
+=== RUN   TestProtoIndex_47
+--- PASS: TestProtoIndex_47 (0.93s)
+=== RUN   TestUtilConfig_48
+--- PASS: TestUtilConfig_48 (0.24s)
+=== RUN   TestCacheQueue_49
+--- PASS: TestCacheQueue_49 (0.43s)
+=== RUN   TestTraceCodec_50
+--- PASS: TestTraceCodec_50 (0.25s)
+=== RUN   TestStoreProto_51
+--- PASS: TestStoreProto_51 (0.19s)
+=== RUN   TestTraceUtil_52
+    schema_test.go:62: using config fixture
+--- PASS: TestTraceUtil_52 (0.79s)
+=== RUN   TestCodecStore_53
+--- PASS: TestCodecStore_53 (0.59s)
+=== RUN   TestSessionQueue_54
+--- PASS: TestSessionQueue_54 (0.18s)
+=== RUN   TestEventStore_55
+    parser_test.go:65: using config fixture
+--- PASS: TestEventStore_55 (0.34s)
+=== RUN   TestUtilAuth_56
+--- PASS: TestUtilAuth_56 (0.24s)
+=== RUN   TestConfigStore_57
+--- PASS: TestConfigStore_57 (0.57s)
+=== RUN   TestCodecWorker_58
+--- PASS: TestCodecWorker_58 (0.57s)
+=== RUN   TestClientWorker_59
+--- PASS: TestClientWorker_59 (0.34s)
+=== RUN   TestWorkerClient_60
+--- PASS: TestWorkerClient_60 (0.60s)
+=== RUN   TestSchemaCodec_61
+--- PASS: TestSchemaCodec_61 (0.33s)
+=== RUN   TestCodecSchema_62
+--- PASS: TestCodecSchema_62 (0.10s)
+=== RUN   TestAuthStore_63
+--- PASS: TestAuthStore_63 (0.84s)
+=== RUN   TestQueueRouter_64
+    cache_test.go:74: using index fixture
+--- PASS: TestQueueRouter_64 (0.50s)
+=== RUN   TestIndexIndex_65
+    cache_test.go:75: using event fixture
+--- PASS: TestIndexIndex_65 (0.15s)
+=== RUN   TestIndexProto_66
+    pool_test.go:76: using proto fixture
+--- PASS: TestIndexProto_66 (0.88s)
+=== RUN   TestIndexSchema_67
+    store_test.go:77: using trace fixture
+--- PASS: TestIndexSchema_67 (0.94s)
+=== RUN   TestCodecClient_68
+--- PASS: TestCodecClient_68 (0.43s)
+=== RUN   TestRouterAuth_69
+    config_test.go:79: using proto fixture
+--- PASS: TestRouterAuth_69 (0.91s)
+=== RUN   TestRouterClient_70
+    server_test.go:80: using metrics fixture
+--- PASS: TestRouterClient_70 (0.56s)
+=== RUN   TestUtilParser_71
+    queue_test.go:81: using worker fixture
+--- PASS: TestUtilParser_71 (0.94s)
+=== RUN   TestProtoServer_72
+    trace_test.go:82: using router fixture
+--- PASS: TestProtoServer_72 (0.14s)
+=== RUN   TestCacheWorker_73
+--- PASS: TestCacheWorker_73 (0.02s)
+=== RUN   TestSessionQueue_74
+--- PASS: TestSessionQueue_74 (0.68s)
+=== RUN   TestProtoSchema_75
+    proto_test.go:85: using pool fixture
+--- PASS: TestProtoSchema_75 (0.84s)
+=== RUN   TestSchemaIndex_76
+--- PASS: TestSchemaIndex_76 (0.50s)
+=== RUN   TestServerUtil_77
+--- PASS: TestServerUtil_77 (0.47s)
+FAIL
+FAIL	github.com/acme/app/internal/schema2	2.280s
+=== RUN   TestRouterServer_0
+--- PASS: TestRouterServer_0 (0.51s)
+=== RUN   TestClientPool_1
+    client_test.go:11: using pool fixture
+--- PASS: TestClientPool_1 (0.57s)
+=== RUN   TestWorkerCache_2
+--- PASS: TestWorkerCache_2 (0.49s)
+=== RUN   TestRouterStore_3
+    queue_test.go:13: using server fixture
+--- PASS: TestRouterStore_3 (0.85s)
+=== RUN   TestProtoEvent_4
+--- PASS: TestProtoEvent_4 (0.45s)
+=== RUN   TestTraceCache_5
+--- PASS: TestTraceCache_5 (0.84s)
+=== RUN   TestConfigSession_6
+--- PASS: TestConfigSession_6 (0.55s)
+=== RUN   TestProtoAuth_7
+    parser_test.go:17: using proto fixture
+--- PASS: TestProtoAuth_7 (0.77s)
+=== RUN   TestClientTrace_8
+--- PASS: TestClientTrace_8 (0.26s)
+=== RUN   TestPoolTrace_9
+    auth_test.go:19: using event fixture
+--- PASS: TestPoolTrace_9 (0.58s)
+=== RUN   TestSchemaSession_10
+--- PASS: TestSchemaSession_10 (0.56s)
+=== RUN   TestAuthTrace_11
+--- PASS: TestAuthTrace_11 (0.24s)
+=== RUN   TestPoolClient_12
+    index_test.go:22: using session fixture
+--- PASS: TestPoolClient_12 (0.70s)
+=== RUN   TestClientSession_13
+--- PASS: TestClientSession_13 (0.87s)
+=== RUN   TestCodecConfig_14
+--- PASS: TestCodecConfig_14 (0.70s)
+=== RUN   TestProtoRouter_15
+--- PASS: TestProtoRouter_15 (0.90s)
+=== RUN   TestEventPool_16
+--- PASS: TestEventPool_16 (0.66s)
+=== RUN   TestServerSession_17
+    cache_test.go:27: using index fixture
+--- PASS: TestServerSession_17 (0.00s)
+=== RUN   TestTracePool_18
+--- PASS: TestTracePool_18 (0.69s)
+=== RUN   TestUtilAuth_19
+--- PASS: TestUtilAuth_19 (0.98s)
+=== RUN   TestTraceMetrics_20
+--- PASS: TestTraceMetrics_20 (0.81s)
+=== RUN   TestServerProto_21
+    router_test.go:31: using pool fixture
+--- PASS: TestServerProto_21 (0.07s)
+=== RUN   TestClientClient_22
+--- PASS: TestClientClient_22 (0.18s)
+=== RUN   TestRouterProto_23
+--- PASS: TestRouterProto_23 (0.10s)
+=== RUN   TestStoreProto_24
+    router_test.go:34: using util fixture
+--- PASS: TestStoreProto_24 (0.86s)
+=== RUN   TestServerStore_25
+    config_test.go:35: using session fixture
+--- PASS: TestServerStore_25 (0.27s)
+=== RUN   TestServerSchema_26
+--- PASS: TestServerSchema_26 (0.73s)
+=== RUN   TestCodecParser_27
+--- PASS: TestCodecParser_27 (0.52s)
+=== RUN   TestConfigStore_28
+--- PASS: TestConfigStore_28 (0.64s)
+=== RUN   TestClientQueue_29
+--- PASS: TestClientQueue_29 (0.54s)
+=== RUN   TestParserWorker_30
+--- PASS: TestParserWorker_30 (0.43s)
+=== RUN   TestWorkerWorker_31
+--- PASS: TestWorkerWorker_31 (0.28s)
+=== RUN   TestClientEvent_32
+--- PASS: TestClientEvent_32 (0.19s)
+=== RUN   TestEventRouter_33
+--- PASS: TestEventRouter_33 (0.79s)
+=== RUN   TestParserCodec_34
+--- PASS: TestParserCodec_34 (0.05s)
+=== RUN   TestProtoEvent_35
+--- PASS: TestProtoEvent_35 (0.50s)
+=== RUN   TestIndexConfig_36
+--- PASS: TestIndexConfig_36 (0.49s)
+=== RUN   TestQueueUtil_37
+--- PASS: TestQueueUtil_37 (0.30s)
+=== RUN   TestServerPool_38
+    router_test.go:48: using codec fixture
+--- PASS: TestServerPool_38 (0.37s)
+=== RUN   TestCacheEvent_39
+    auth_test.go:49: using metrics fixture
+--- PASS: TestCacheEvent_39 (0.37s)
+=== RUN   TestServerQueue_40
+--- PASS: TestServerQueue_40 (0.83s)
+=== RUN   TestStoreStore_41
+--- PASS: TestStoreStore_41 (0.72s)
+=== RUN   TestParserClient_42
+--- PASS: TestParserClient_42 (0.04s)
+=== RUN   TestMetricsTrace_43
+--- PASS: TestMetricsTrace_43 (0.46s)
+=== RUN   TestEventProto_44
+--- PASS: TestEventProto_44 (0.60s)
+=== RUN   TestStorePool_45
+--- PASS: TestStorePool_45 (0.69s)
+=== RUN   TestServerPool_46
+--- PASS: TestServerPool_46 (0.24s)
+=== RUN   TestWorkerRouter_47
+--- PASS: TestWorkerRouter_47 (0.45s)
+=== RUN   TestProtoIndex_48
+--- PASS: TestProtoIndex_48 (0.78s)
+=== RUN   TestParserUtil_49
+--- PASS: TestParserUtil_49 (0.45s)
+=== RUN   TestEventUtil_50
+    client_test.go:60: using codec fixture
+--- PASS: TestEventUtil_50 (0.34s)
+=== RUN   TestConfigServer_51
+--- PASS: TestConfigServer_51 (0.34s)
+=== RUN   TestClientParser_52
+    client_test.go:62: using server fixture
+--- PASS: TestClientParser_52 (0.21s)
+=== RUN   TestUtilClient_53
+--- PASS: TestUtilClient_53 (0.52s)
+=== RUN   TestPoolCache_54
+--- PASS: TestPoolCache_54 (0.58s)
+=== RUN   TestCodecClient_55
+--- PASS: TestCodecClient_55 (0.41s)
+=== RUN   TestServerWorker_56
+--- PASS: TestServerWorker_56 (0.56s)
+=== RUN   TestProtoAuth_57
+    config_test.go:67: using codec fixture
+--- PASS: TestProtoAuth_57 (0.86s)
+=== RUN   TestServerParser_58
+--- PASS: TestServerParser_58 (0.47s)
+=== RUN   TestProtoWorker_59
+    schema_test.go:69: using session fixture
+--- PASS: TestProtoWorker_59 (0.56s)
+=== RUN   TestPoolMetrics_60
+    store_test.go:70: using queue fixture
+--- PASS: TestPoolMetrics_60 (0.80s)
+=== RUN   TestParserQueue_61
+    router_test.go:71: using pool fixture
+--- PASS: TestParserQueue_61 (0.39s)
+=== RUN   TestSchemaCache_62
+--- PASS: TestSchemaCache_62 (0.02s)
+PASS
+ok  	github.com/acme/app/internal/schema3	0.454s
+=== RUN   TestTraceServer_0
+    pool_test.go:10: using router fixture
+--- PASS: TestTraceServer_0 (0.66s)
+=== RUN   TestCodecMetrics_1
+--- PASS: TestCodecMetrics_1 (0.45s)
+=== RUN   TestCacheTrace_2
+--- PASS: TestCacheTrace_2 (0.48s)
+=== RUN   TestWorkerCodec_3
+--- PASS: TestWorkerCodec_3 (0.35s)
+=== RUN   TestParserClient_4
+--- PASS: TestParserClient_4 (0.25s)
+=== RUN   TestMetricsConfig_5
+--- PASS: TestMetricsConfig_5 (0.00s)
+=== RUN   TestMetricsParser_6
+    proto_test.go:16: using store fixture
+--- PASS: TestMetricsParser_6 (0.58s)
+=== RUN   TestSchemaClient_7
+--- PASS: TestSchemaClient_7 (0.57s)
+=== RUN   TestSessionUtil_8
+--- PASS: TestSessionUtil_8 (0.63s)
+=== RUN   TestParserStore_9
+--- PASS: TestParserStore_9 (0.06s)
+=== RUN   TestCodecParser_10
+--- PASS: TestCodecParser_10 (0.39s)
+=== RUN   TestClientProto_11
+--- PASS: TestClientProto_11 (0.15s)
+=== RUN   TestProtoStore_12
+--- PASS: TestProtoStore_12 (0.93s)
+=== RUN   TestAuthMetrics_13
+--- PASS: TestAuthMetrics_13 (0.05s)
+=== RUN   TestServerStore_14
+    parser_test.go:24: using server fixture
+--- PASS: TestServerStore_14 (0.86s)
+=== RUN   TestSessionEvent_15
+    schema_test.go:25: using proto fixture
+--- PASS: TestSessionEvent_15 (0.94s)
+=== RUN   TestCodecClient_16
+--- PASS: TestCodecClient_16 (0.87s)
+=== RUN   TestWorkerParser_17
+--- PASS: TestWorkerParser_17 (0.00s)
+=== RUN   TestCodecWorker_18
+    metrics_test.go:28: using client fixture
+--- PASS: TestCodecWorker_18 (0.12s)
+=== RUN   TestConfigPool_19
+--- PASS: TestConfigPool_19 (0.05s)
+=== RUN   TestParserSchema_20
+--- PASS: TestParserSchema_20 (0.13s)
+=== RUN   TestServerIndex_21
+--- PASS: TestServerIndex_21 (0.15s)
+=== RUN   TestCacheWorker_22
+--- PASS: TestCacheWorker_22 (0.11s)
+=== RUN   TestSessionIndex_23
+--- PASS: TestSessionIndex_23 (0.79s)
+=== RUN   TestWorkerClient_24
+    client_test.go:34: using proto fixture
+--- PASS: TestWorkerClient_24 (0.77s)
+=== RUN   TestProtoSchema_25
+--- PASS: TestProtoSchema_25 (0.23s)
+=== RUN   TestStoreUtil_26
+    queue_test.go:36: using pool fixture
+--- PASS: TestStoreUtil_26 (0.85s)
+=== RUN   TestConfigSession_27
+    router_test.go:37: using event fixture
+--- PASS: TestConfigSession_27 (0.70s)
+=== RUN   TestCacheTrace_28
+--- PASS: TestCacheTrace_28 (0.62s)
+=== RUN   TestTraceRouter_29
+--- PASS: TestTraceRouter_29 (0.41s)
+=== RUN   TestUtilPool_30
+    proto_test.go:40: using session fixture
+--- PASS: TestUtilPool_30 (0.19s)
+=== RUN   TestClientEvent_31
+--- PASS: TestClientEvent_31 (0.97s)
+=== RUN   TestAuthQueue_32
+--- PASS: TestAuthQueue_32 (0.89s)
+=== RUN   TestProtoUtil_33
+--- PASS: TestProtoUtil_33 (0.10s)
+=== RUN   TestQueueIndex_34
+--- PASS: TestQueueIndex_34 (0.46s)
+=== RUN   TestSchemaTrace_35
+--- PASS: TestSchemaTrace_35 (0.98s)
+=== RUN   TestPoolSession_36
+--- PASS: TestPoolSession_36 (0.86s)
+=== RUN   TestTraceClient_37
+--- PASS: TestTraceClient_37 (0.80s)
+=== RUN   TestCodecRouter_38
+--- PASS: TestCodecRouter_38 (0.84s)
+=== RUN   TestSessionCodec_39
+--- PASS: TestSessionCodec_39 (0.66s)
+=== RUN   TestSchemaServer_40
+--- PASS: TestSchemaServer_40 (0.20s)
+=== RUN   TestSessionSession_41
+--- PASS: TestSessionSession_41 (0.34s)
+=== RUN   TestStoreClient_42
+--- PASS: TestStoreClient_42 (0.41s)
+=== RUN   TestIndexSession_43
+--- PASS: TestIndexSession_43 (0.01s)
+=== RUN   TestServerConfig_44
+    queue_test.go:54: using index fixture
+--- PASS: TestServerConfig_44 (0.66s)
+=== RUN   TestSchemaStore_45
+--- PASS: TestSchemaStore_45 (0.22s)
+=== RUN   TestQueueQueue_46
+--- PASS: TestQueueQueue_46 (0.72s)
+=== RUN   TestCodecQueue_47
+--- PASS: TestCodecQueue_47 (0.49s)
+=== RUN   TestEventConfig_48
+--- PASS: TestEventConfig_48 (0.13s)
+=== RUN   TestClientTrace_49
+--- PASS: TestClientTrace_49 (0.56s)
+=== RUN   TestStoreStore_50
+--- PASS: TestStoreStore_50 (0.67s)
+=== RUN   TestRouterStore_51
+--- PASS: TestRouterStore_51 (0.28s)
+=== RUN   TestCacheProto_52
+--- PASS: TestCacheProto_52 (0.59s)
+=== RUN   TestEventWorker_53
+    router_test.go:63: using session fixture
+--- PASS: TestEventWorker_53 (0.64s)
+=== RUN   TestSchemaQueue_54
+--- PASS: TestSchemaQueue_54 (0.17s)
+=== RUN   TestWorkerCache_55
+--- PASS: TestWorkerCache_55 (0.12s)
+=== RUN   TestQueuePool_56
+--- PASS: TestQueuePool_56 (0.16s)
+=== RUN   TestAuthConfig_57
+--- PASS: TestAuthConfig_57 (0.87s)
+=== RUN   TestAuthAuth_58
+--- PASS: TestAuthAuth_58 (0.83s)
+=== RUN   TestConfigCodec_59
+--- PASS: TestConfigCodec_59 (0.12s)
+=== RUN   TestMetricsConfig_60
+--- PASS: TestMetricsConfig_60 (0.09s)
+=== RUN   TestCodecParser_61
+--- PASS: TestCodecParser_61 (0.51s)
+=== RUN   TestProtoParser_62
+    client_test.go:72: using parser fixture
+--- PASS: TestProtoParser_62 (0.11s)
+=== RUN   TestMetricsProto_63
+--- PASS: TestMetricsProto_63 (0.73s)
+=== RUN   TestPoolTrace_64
+--- PASS: TestPoolTrace_64 (0.80s)
+=== RUN   TestTraceSession_65
+    cache_test.go:75: using event fixture
+--- PASS: TestTraceSession_65 (0.05s)
+=== RUN   TestParserCodec_66
+    event_test.go:76: using session fixture
+--- PASS: TestParserCodec_66 (0.61s)
+=== RUN   TestConfigCodec_67
+--- PASS: TestConfigCodec_67 (0.59s)
+=== RUN   TestUtilMetrics_68
+--- PASS: TestUtilMetrics_68 (0.09s)
+=== RUN   TestParserSession_69
+--- PASS: TestParserSession_69 (0.91s)
+=== RUN   TestCodecSchema_70
+--- PASS: TestCodecSchema_70 (0.75s)
+=== RUN   TestStorePool_71
+    session_test.go:81: using trace fixture
+--- PASS: TestStorePool_71 (0.56s)
+=== RUN   TestSchemaParser_72
+--- PASS: TestSchemaParser_72 (0.72s)
+PASS
+ok  	github.com/acme/app/internal/trace4	1.257s
+=== RUN   TestUtilServer_0
+--- PASS: TestUtilServer_0 (0.94s)
+=== RUN   TestSchemaMetrics_1
+--- PASS: TestSchemaMetrics_1 (0.88s)
+=== RUN   TestProtoCodec_2
+    metrics_test.go:12: using util fixture
+--- PASS: TestProtoCodec_2 (0.24s)
+=== RUN   TestWorkerCache_3
+--- PASS: TestWorkerCache_3 (0.49s)
+=== RUN   TestProtoServer_4
+--- PASS: TestProtoServer_4 (0.12s)
+=== RUN   TestRouterIndex_5
+--- PASS: TestRouterIndex_5 (0.17s)
+=== RUN   TestCodecClient_6
+    codec_test.go:16: using config fixture
+--- PASS: TestCodecClient_6 (0.88s)
+=== RUN   TestCodecProto_7
+--- PASS: TestCodecProto_7 (0.67s)
+=== RUN   TestPoolTrace_8
+    router_test.go:18: using session fixture
+--- PASS: TestPoolTrace_8 (0.53s)
+=== RUN   TestSchemaProto_9
+--- PASS: TestSchemaProto_9 (0.47s)
+=== RUN   TestWorkerIndex_10
+--- PASS: TestWorkerIndex_10 (0.31s)
+=== RUN   TestConfigIndex_11
+--- PASS: TestConfigIndex_11 (0.97s)
+=== RUN   TestCodecCodec_12
+    metrics_test.go:22: using parser fixture
+--- PASS: TestCodecCodec_12 (0.38s)
+=== RUN   TestEventEvent_13
+    schema_test.go:23: using pool fixture
+--- PASS: TestEventEvent_13 (0.16s)
+=== RUN   TestWorkerSession_14
+--- PASS: TestWorkerSession_14 (0.32s)
+=== RUN   TestRouterEvent_15
+--- PASS: TestRouterEvent_15 (0.76s)
+=== RUN   TestIndexCodec_16
+--- PASS: TestIndexCodec_16 (0.38s)
+=== RUN   TestEventIndex_17
+--- PASS: TestEventIndex_17 (0.16s)
+=== RUN   TestCacheStore_18
+    metrics_test.go:28: using client fixture
+--- PASS: TestCacheStore_18 (0.32s)
+=== RUN   TestIndexParser_19
+--- PASS: TestIndexParser_19 (0.33s)
+=== RUN   TestEventCodec_20
+--- PASS: TestEventCodec_20 (0.63s)
+=== RUN   TestTraceCodec_21
+--- PASS: TestTraceCodec_21 (0.85s)
+=== RUN   TestQueueProto_22
+--- PASS: TestQueueProto_22 (0.88s)
+=== RUN   TestTraceRouter_23
+--- PASS: TestTraceRouter_23 (0.28s)
+=== RUN   TestCodecPool_24
+--- PASS: TestCodecPool_24 (0.25s)
+=== RUN   TestTraceWorker_25
+--- PASS: TestTraceWorker_25 (0.36s)
+=== RUN   TestQueuePool_26
+--- PASS: TestQueuePool_26 (0.63s)
+=== RUN   TestProtoIndex_27
+    store_test.go:37: using pool fixture
+--- PASS: TestProtoIndex_27 (0.56s)
+=== RUN   TestStoreCache_28
+--- PASS: TestStoreCache_28 (0.26s)
+=== RUN   TestEventClient_29
+    index_test.go:39: using client fixture
+--- PASS: TestEventClient_29 (0.94s)
+=== RUN   TestAuthStore_30
+--- PASS: TestAuthStore_30 (0.70s)
+=== RUN   TestSchemaCodec_31
+--- PASS: TestSchemaCodec_31 (0.72s)
+=== RUN   TestAuthEvent_32
+--- PASS: TestAuthEvent_32 (0.66s)
+=== RUN   TestUtilStore_33
+    router_test.go:43: using auth fixture
+--- PASS: TestUtilStore_33 (0.69s)
+=== RUN   TestEventAuth_34
+--- PASS: TestEventAuth_34 (0.27s)
+=== RUN   TestEventSession_35
+    config_test.go:45: using auth fixture
+--- PASS: TestEventSession_35 (0.98s)
+=== RUN   TestMetricsServer_36
+--- PASS: TestMetricsServer_36 (0.88s)
+=== RUN   TestProtoTrace_37
+--- PASS: TestProtoTrace_37 (0.37s)
+=== RUN   TestSessionConfig_38
+--- PASS: TestSessionConfig_38 (0.39s)
+=== RUN   TestRouterUtil_39
+--- PASS: TestRouterUtil_39 (0.89s)
+=== RUN   TestServerStore_40
+--- PASS: TestServerStore_40 (0.90s)
+=== RUN   TestCodecProto_41
+--- PASS: TestCodecProto_41 (0.73s)
+=== RUN   TestCodecUtil_42
+--- PASS: TestCodecUtil_42 (0.18s)
+=== RUN   TestTraceStore_43
+--- PASS: TestTraceStore_43 (0.44s)
+=== RUN   TestUtilSchema_44
+    config_test.go:54: using config fixture
+--- PASS: TestUtilSchema_44 (0.06s)
+=== RUN   TestIndexMetrics_45
+--- PASS: TestIndexMetrics_45 (0.45s)
+=== RUN   TestClientCache_46
+--- PASS: TestClientCache_46 (0.04s)
+=== RUN   TestUtilSession_47
+--- PASS: TestUtilSession_47 (0.58s)
+=== RUN   TestClientIndex_48
+--- PASS: TestClientIndex_48 (0.62s)
+=== RUN   TestMetricsQueue_49
+--- PASS: TestMetricsQueue_49 (0.76s)
+=== RUN   TestStoreSession_50
+    proto_test.go:60: using codec fixture
+--- PASS: TestStoreSession_50 (0.35s)
+=== RUN   TestCodecServer_51
+--- PASS: TestCodecServer_51 (0.10s)
+=== RUN   TestProtoEvent_52
+--- PASS: TestProtoEvent_52 (0.94s)
+=== RUN   TestUtilUtil_53
+--- PASS: TestUtilUtil_53 (0.69s)
+=== RUN   TestStoreSchema_54
+--- PASS: TestStoreSchema_54 (0.14s)
+=== RUN   TestClientQueue_55
+    util_test.go:65: using metrics fixture
+--- PASS: TestClientQueue_55 (0.17s)
+=== RUN   TestRouterSchema_56
+--- PASS: TestRouterSchema_56 (0.21s)
+=== RUN   TestClientMetrics_57
+--- PASS: TestClientMetrics_57 (0.77s)
+=== RUN   TestWorkerConfig_58
+--- PASS: TestWorkerConfig_58 (0.31s)
+=== RUN   TestStoreRouter_59
+--- PASS: TestStoreRouter_59 (0.78s)
+=== RUN   TestUtilAuth_60
+--- PASS: TestUtilAuth_60 (0.01s)
+=== RUN   TestConfigWorker_61
+--- PASS: TestConfigWorker_61 (0.06s)
+=== RUN   TestEventWorker_62
+--- PASS: TestEventWorker_62 (0.98s)
+=== RUN   TestCachePool_63
+--- PASS: TestCachePool_63 (0.11s)
+=== RUN   TestStoreEvent_64
+--- PASS: TestStoreEvent_64 (0.12s)
+=== RUN   TestQueueCodec_65
+--- PASS: TestQueueCodec_65 (0.66s)
+=== RUN   TestCodecUtil_66
+--- PASS: TestCodecUtil_66 (0.38s)
+=== RUN   TestQueueMetrics_67
+    session_test.go:77: using index fixture
+--- PASS: TestQueueMetrics_67 (0.60s)
+=== RUN   TestEventRouter_68
+--- PASS: TestEventRouter_68 (0.29s)
+=== RUN   TestAuthTrace_69
+--- PASS: TestAuthTrace_69 (0.66s)
+=== RUN   TestUtilEvent_70
+--- PASS: TestUtilEvent_70 (0.84s)
+=== RUN   TestEventEvent_71
+    codec_test.go:81: using client fixture
+--- PASS: TestEventEvent_71 (0.19s)
+PASS
+ok  	github.com/acme/app/internal/event5	0.913s
+=== RUN   TestCachePool_0
+--- PASS: TestCachePool_0 (0.33s)
+=== RUN   TestSessionAuth_1
+--- PASS: TestSessionAuth_1 (0.05s)
+=== RUN   TestAuthWorker_2
+--- PASS: TestAuthWorker_2 (0.88s)
+=== RUN   TestPoolIndex_3
+--- PASS: TestPoolIndex_3 (0.75s)
+=== RUN   TestIndexTrace_4
+    client_test.go:14: using auth fixture
+--- PASS: TestIndexTrace_4 (0.04s)
+=== RUN   TestTraceCache_5
+--- PASS: TestTraceCache_5 (0.76s)
+=== RUN   TestRouterProto_6
+--- PASS: TestRouterProto_6 (0.03s)
+=== RUN   TestSessionClient_7
+--- PASS: TestSessionClient_7 (0.32s)
+=== RUN   TestTraceProto_8
+--- PASS: TestTraceProto_8 (0.52s)
+=== RUN   TestUtilClient_9
+    proto_test.go:19: using metrics fixture
+--- PASS: TestUtilClient_9 (0.40s)
+=== RUN   TestPoolTrace_10
+--- PASS: TestPoolTrace_10 (0.71s)
+=== RUN   TestSessionAuth_11
+--- PASS: TestSessionAuth_11 (0.45s)
+=== RUN   TestProtoTrace_12
+--- PASS: TestProtoTrace_12 (0.96s)
+=== RUN   TestRouterProto_13
+--- PASS: TestRouterProto_13 (0.16s)
+=== RUN   TestQueueUtil_14
+--- PASS: TestQueueUtil_14 (0.82s)
+=== RUN   TestServerProto_15
+    codec_test.go:25: using client fixture
+--- PASS: TestServerProto_15 (0.64s)
+=== RUN   TestUtilTrace_16
+--- PASS: TestUtilTrace_16 (0.26s)
+=== RUN   TestConfigMetrics_17
+--- PASS: TestConfigMetrics_17 (0.69s)
+=== RUN   TestCacheStore_18
+--- PASS: TestCacheStore_18 (0.02s)
+=== RUN   TestServerEvent_19
+    codec_test.go:29: using codec fixture
+--- PASS: TestServerEvent_19 (0.31s)
+=== RUN   TestCodecWorker_20
+--- PASS: TestCodecWorker_20 (0.69s)
+=== RUN   TestUtilServer_21
+    client_test.go:31: using util fixture
+--- PASS: TestUtilServer_21 (0.09s)
+=== RUN   TestUtilAuth_22
+--- PASS: TestUtilAuth_22 (0.74s)
+=== RUN   TestStoreAuth_23
+--- PASS: TestStoreAuth_23 (0.46s)
+=== RUN   TestMetricsSchema_24
+    config_test.go:34: using client fixture
+--- PASS: TestMetricsSchema_24 (0.85s)
+=== RUN   TestProtoClient_25
+    auth_test.go:35: using event fixture
+--- PASS: TestProtoClient_25 (0.63s)
+=== RUN   TestClientStore_26
+--- PASS: TestClientStore_26 (0.93s)
+=== RUN   TestIndexQueue_27
+--- PASS: TestIndexQueue_27 (0.48s)
+=== RUN   TestIndexProto_28
+--- PASS: TestIndexProto_28 (0.12s)
+=== RUN   TestServerQueue_29
+--- PASS: TestServerQueue_29 (0.46s)
+=== RUN   TestMetricsSession_30
+    metrics_test.go:40: using pool fixture
+--- PASS: TestMetricsSession_30 (0.39s)
+=== RUN   TestWorkerAuth_31
+--- PASS: TestWorkerAuth_31 (0.85s)
+=== RUN   TestQueueServer_32
+    trace_test.go:42: using server fixture
+--- PASS: TestQueueServer_32 (0.63s)
+=== RUN   TestSessionAuth_33
+    cache_test.go:43: using metrics fixture
+--- PASS: TestSessionAuth_33 (0.33s)
+=== RUN   TestConfigCache_34
+--- PASS: TestConfigCache_34 (0.88s)
+=== RUN   TestMetricsRouter_35
+--- PASS: TestMetricsRouter_35 (0.28s)
+=== RUN   TestRouterIndex_36
+--- PASS: TestRouterIndex_36 (0.66s)
+=== RUN   TestClientRouter_37
+--- PASS: TestClientRouter_37 (0.77s)
+=== RUN   TestPoolServer_38
+--- PASS: TestPoolServer_38 (0.87s)
+=== RUN   TestRouterServer_39
+--- PASS: TestRouterServer_39 (0.98s)
+=== RUN   TestEventStore_40
+    parser_test.go:60: setup index
+    schemax_test.go:80: expected 40, got 41
+--- FAIL: TestEventStore_40 (0.02s)
+=== RUN   TestPoolPool_41
+    schema_test.go:61: setup util
+    poolx_test.go:81: expected 41, got 42
+--- FAIL: TestPoolPool_41 (0.86s)
+=== RUN   TestRouterRouter_42
+    store_test.go:52: using index fixture
+--- PASS: TestRouterRouter_42 (0.96s)
+=== RUN   TestAuthProto_43
+--- PASS: TestAuthProto_43 (0.10s)
+=== RUN   TestStoreAuth_44
+--- PASS: TestStoreAuth_44 (0.74s)
+=== RUN   TestClientCodec_45
+    auth_test.go:55: using server fixture
+--- PASS: TestClientCodec_45 (0.33s)
+=== RUN   TestCacheRouter_46
+--- PASS: TestCacheRouter_46 (0.33s)
+=== RUN   TestCodecWorker_47
+--- PASS: TestCodecWorker_47 (0.56s)
+=== RUN   TestCacheTrace_48
+    auth_test.go:58: using client fixture
+--- PASS: TestCacheTrace_48 (0.47s)
+=== RUN   TestAuthParser_49
+    router_test.go:59: using parser fixture
+--- PASS: TestAuthParser_49 (0.75s)
+=== RUN   TestIndexQueue_50
+    schema_test.go:60: using trace fixture
+--- PASS: TestIndexQueue_50 (0.14s)
+=== RUN   TestRouterQueue_51
+--- PASS: TestRouterQueue_51 (0.90s)
+=== RUN   TestSchemaStore_52
+--- PASS: TestSchemaStore_52 (0.71s)
+=== RUN   TestSessionEvent_53
+--- PASS: TestSessionEvent_53 (0.02s)
+=== RUN   TestQueueQueue_54
+--- PASS: TestQueueQueue_54 (0.01s)
+=== RUN   TestEventEvent_55
+    worker_test.go:65: using queue fixture
+--- PASS: TestEventEvent_55 (0.51s)
+=== RUN   TestCodecQueue_56
+    trace_test.go:66: using trace fixture
+--- PASS: TestCodecQueue_56 (0.28s)
+=== RUN   TestUtilMetrics_57
+--- PASS: TestUtilMetrics_57 (0.41s)
+=== RUN   TestWorkerCache_58
+--- PASS: TestWorkerCache_58 (0.47s)
+=== RUN   TestEventParser_59
+--- PASS: TestEventParser_59 (0.25s)
+=== RUN   TestIndexCache_60
+--- PASS: TestIndexCache_60 (0.93s)
+=== RUN   TestServerPool_61
+--- PASS: TestServerPool_61 (0.51s)
+=== RUN   TestAuthIndex_62
+--- PASS: TestAuthIndex_62 (0.01s)
+=== RUN   TestWorkerMetrics_63
+--- PASS: TestWorkerMetrics_63 (0.14s)
+=== RUN   TestUtilProto_64
+--- PASS: TestUtilProto_64 (0.86s)
+=== RUN   TestStoreRouter_65
+--- PASS: TestStoreRouter_65 (0.81s)
+=== RUN   TestCacheServer_66
+--- PASS: TestCacheServer_66 (0.37s)
+=== RUN   TestRouterClient_67
+--- PASS: TestRouterClient_67 (0.16s)
+=== RUN   TestPoolParser_68
+    parser_test.go:78: using server fixture
+--- PASS: TestPoolParser_68 (0.68s)
+=== RUN   TestClientCodec_69
+--- PASS: TestClientCodec_69 (0.57s)
+=== RUN   TestServerEvent_70
+--- PASS: TestServerEvent_70 (0.03s)
+=== RUN   TestTraceCodec_71
+--- PASS: TestTraceCodec_71 (0.84s)
+=== RUN   TestMetricsClient_72
+--- PASS: TestMetricsClient_72 (0.19s)
+=== RUN   TestStoreStore_73
+--- PASS: TestStoreStore_73 (0.68s)
+=== RUN   TestPoolServer_74
+--- PASS: TestPoolServer_74 (0.08s)
+=== RUN   TestSchemaAuth_75
+--- PASS: TestSchemaAuth_75 (0.79s)
+FAIL
+FAIL	github.com/acme/app/internal/config6	2.626s
+=== RUN   TestClientSession_0
+--- PASS: TestClientSession_0 (0.12s)
+=== RUN   TestConfigStore_1
+--- PASS: TestConfigStore_1 (0.76s)
+=== RUN   TestMetricsIndex_2
+    client_test.go:12: using index fixture
+--- PASS: TestMetricsIndex_2 (0.23s)
+=== RUN   TestEventTrace_3
+--- PASS: TestEventTrace_3 (0.80s)
+=== RUN   TestRouterQueue_4
+--- PASS: TestRouterQueue_4 (0.26s)
+=== RUN   TestQueueWorker_5
+--- PASS: TestQueueWorker_5 (0.79s)
+=== RUN   TestIndexCodec_6
+    client_test.go:16: using cache fixture
+--- PASS: TestIndexCodec_6 (0.00s)
+=== RUN   TestConfigTrace_7
+--- PASS: TestConfigTrace_7 (0.83s)
+=== RUN   TestAuthProto_8
+--- PASS: TestAuthProto_8 (0.06s)
+=== RUN   TestIndexIndex_9
+--- PASS: TestIndexIndex_9 (0.59s)
+=== RUN   TestUtilIndex_10
+    config_test.go:20: using codec fixture
+--- PASS: TestUtilIndex_10 (0.55s)
+=== RUN   TestConfigMetrics_11
+    config_test.go:21: using event fixture
+--- PASS: TestConfigMetrics_11 (0.41s)
+=== RUN   TestIndexServer_12
+--- PASS: TestIndexServer_12 (0.08s)
+=== RUN   TestPoolClient_13
+--- PASS: TestPoolClient_13 (0.35s)
+=== RUN   TestStoreProto_14
+--- PASS: TestStoreProto_14 (0.27s)
+=== RUN   TestClientServer_15
+--- PASS: TestClientServer_15 (0.27s)
+=== RUN   TestProtoSchema_16
+--- PASS: TestProtoSchema_16 (0.03s)
+=== RUN   TestIndexProto_17
+--- PASS: TestIndexProto_17 (0.11s)
+=== RUN   TestPoolEvent_18
+    client_test.go:28: using server fixture
+--- PASS: TestPoolEvent_18 (0.67s)
+=== RUN   TestQueueParser_19
+--- PASS: TestQueueParser_19 (0.44s)
+=== RUN   TestCodecStore_20
+    auth_test.go:30: using codec fixture
+--- PASS: TestCodecStore_20 (0.20s)
+=== RUN   TestConfigPool_21
+--- PASS: TestConfigPool_21 (0.86s)
+=== RUN   TestProtoClient_22
+--- PASS: TestProtoClient_22 (0.82s)
+=== RUN   TestTraceQueue_23
+    trace_test.go:33: using store fixture
+--- PASS: TestTraceQueue_23 (0.96s)
+=== RUN   TestSessionMetrics_24
+    parser_test.go:34: using cache fixture
+--- PASS: TestSessionMetrics_24 (0.15s)
+=== RUN   TestRouterConfig_25
+--- PASS: TestRouterConfig_25 (0.88s)
+=== RUN   TestRouterProto_26
+--- PASS: TestRouterProto_26 (0.83s)
+=== RUN   TestSchemaRouter_27
+--- PASS: TestSchemaRouter_27 (0.22s)
+=== RUN   TestIndexPool_28
+    cache_test.go:38: using index fixture
+--- PASS: TestIndexPool_28 (0.80s)
+=== RUN   TestCacheTrace_29
+    auth_test.go:39: using index fixture
+--- PASS: TestCacheTrace_29 (0.82s)
+=== RUN   TestUtilConfig_30
+--- PASS: TestUtilConfig_30 (0.58s)
+=== RUN   TestMetricsServer_31
+--- PASS: TestMetricsServer_31 (0.96s)
+=== RUN   TestStoreCodec_32
+    session_test.go:42: using util fixture
+--- PASS: TestStoreCodec_32 (0.06s)
+=== RUN   TestPoolIndex_33
+--- PASS: TestPoolIndex_33 (0.80s)
+=== RUN   TestWorkerIndex_34
+    index_test.go:44: using cache fixture
+--- PASS: TestWorkerIndex_34 (0.29s)
+=== RUN   TestServerWorker_35
+--- PASS: TestServerWorker_35 (0.76s)
+=== RUN   TestTraceSchema_36
+--- PASS: TestTraceSchema_36 (0.38s)
+=== RUN   TestCodecSchema_37
+    store_test.go:47: using util fixture
+--- PASS: TestCodecSchema_37 (0.18s)
+=== RUN   TestServerSchema_38
+--- PASS: TestServerSchema_38 (0.67s)
+=== RUN   TestEventServer_39
+--- PASS: TestEventServer_39 (0.74s)
+=== RUN   TestMetricsCache_40
+--- PASS: TestMetricsCache_40 (0.91s)
+=== RUN   TestCodecQueue_41
+--- PASS: TestCodecQueue_41 (0.20s)
+=== RUN   TestQueueRouter_42
+--- PASS: TestQueueRouter_42 (0.70s)
+=== RUN   TestUtilSchema_43
+    session_test.go:53: using util fixture
+--- PASS: TestUtilSchema_43 (0.02s)
+=== RUN   TestConfigEvent_44
+--- PASS: TestConfigEvent_44 (0.91s)
+=== RUN   TestWorkerPool_45
+--- PASS: TestWorkerPool_45 (0.02s)
+=== RUN   TestCodecIndex_46
+--- PASS: TestCodecIndex_46 (0.28s)
+=== RUN   TestMetricsClient_47
+--- PASS: TestMetricsClient_47 (0.49s)
+=== RUN   TestConfigRouter_48
+--- PASS: TestConfigRouter_48 (0.92s)
+=== RUN   TestQueueAuth_49
+--- PASS: TestQueueAuth_49 (0.46s)
+=== RUN   TestEventStore_50
+--- PASS: TestEventStore_50 (0.04s)
+=== RUN   TestSchemaUtil_51
+--- PASS: TestSchemaUtil_51 (0.23s)
+=== RUN   TestParserMetrics_52
+--- PASS: TestParserMetrics_52 (0.82s)
+=== RUN   TestSchemaCodec_53
+    queue_test.go:63: using index fixture
+--- PASS: TestSchemaCodec_53 (0.62s)
+=== RUN   TestAuthEvent_54
+--- PASS: TestAuthEvent_54 (0.21s)
+=== RUN   TestSchemaPool_55
+--- PASS: TestSchemaPool_55 (0.35s)
+=== RUN   TestSessionRouter_56
+--- PASS: TestSessionRouter_56 (0.93s)
+=== RUN   TestCodecServer_57
+--- PASS: TestCodecServer_57 (0.69s)
+=== RUN   TestSchemaServer_58
+--- PASS: TestSchemaServer_58 (0.81s)
+=== RUN   TestQueueParser_59
+    parser_test.go:69: using schema fixture
+--- PASS: TestQueueParser_59 (0.16s)
+=== RUN   TestRouterRouter_60
+    codec_test.go:70: using session fixture
+--- PASS: TestRouterRouter_60 (0.59s)
+=== RUN   TestUtilEvent_61
+--- PASS: TestUtilEvent_61 (0.55s)
+=== RUN   TestRouterPool_62
+    codec_test.go:72: using worker fixture
+--- PASS: TestRouterPool_62 (0.90s)
+=== RUN   TestTraceClient_63
+    util_test.go:73: using index fixture
+--- PASS: TestTraceClient_63 (0.60s)
+=== RUN   TestCacheConfig_64
+--- PASS: TestCacheConfig_64 (0.69s)
+=== RUN   TestAuthUtil_65
+    session_test.go:75: using metrics fixture
+--- PASS: TestAuthUtil_65 (0.62s)
+PASS
+ok  	github.com/acme/app/internal/router7	2.897s
+=== RUN   TestWorkerCache_0
+--- PASS: TestWorkerCache_0 (0.53s)
+=== RUN   TestClientEvent_1
+    session_test.go:11: using cache fixture
+--- PASS: TestClientEvent_1 (0.26s)
+=== RUN   TestIndexServer_2
+    config_test.go:12: using router fixture
+--- PASS: TestIndexServer_2 (0.18s)
+=== RUN   TestEventEvent_3
+--- PASS: TestEventEvent_3 (0.79s)
+=== RUN   TestServerSession_4
+    config_test.go:14: using pool fixture
+--- PASS: TestServerSession_4 (0.36s)
+=== RUN   TestRouterTrace_5
+--- PASS: TestRouterTrace_5 (0.13s)
+=== RUN   TestParserProto_6
+    metrics_test.go:16: using schema fixture
+--- PASS: TestParserProto_6 (0.08s)
+=== RUN   TestMetricsConfig_7
+--- PASS: TestMetricsConfig_7 (0.17s)
+=== RUN   TestAuthCodec_8
+--- PASS: TestAuthCodec_8 (0.63s)
+=== RUN   TestParserAuth_9
+--- PASS: TestParserAuth_9 (0.75s)
+=== RUN   TestConfigCodec_10
+--- PASS: TestConfigCodec_10 (0.93s)
+=== RUN   TestStoreRouter_11
+    parser_test.go:21: using event fixture
+--- PASS: TestStoreRouter_11 (0.98s)
+=== RUN   TestStoreStore_12
+--- PASS: TestStoreStore_12 (0.84s)
+=== RUN   TestStoreSession_13
+    cache_test.go:23: using queue fixture
+--- PASS: TestStoreSession_13 (0.71s)
+=== RUN   TestClientPool_14
+--- PASS: TestClientPool_14 (0.54s)
+=== RUN   TestUtilParser_15
+--- PASS: TestUtilParser_15 (0.97s)
+=== RUN   TestWorkerWorker_16
+--- PASS: TestWorkerWorker_16 (0.12s)
+=== RUN   TestUtilWorker_17
+--- PASS: TestUtilWorker_17 (0.17s)
+=== RUN   TestIndexPool_18
+    queue_test.go:28: using client fixture
+--- PASS: TestIndexPool_18 (0.86s)
+=== RUN   TestParserStore_19
+--- PASS: TestParserStore_19 (0.36s)
+=== RUN   TestConfigAuth_20
+    proto_test.go:30: using trace fixture
+--- PASS: TestConfigAuth_20 (0.45s)
+=== RUN   TestSessionRouter_21
+    cache_test.go:31: using codec fixture
+--- PASS: TestSessionRouter_21 (0.36s)
+=== RUN   TestStoreProto_22
+--- PASS: TestStoreProto_22 (0.04s)
+=== RUN   TestIndexConfig_23
+--- PASS: TestIndexConfig_23 (0.28s)
+=== RUN   TestUtilProto_24
+    store_test.go:34: using util fixture
+--- PASS: TestUtilProto_24 (0.02s)
+=== RUN   TestSessionUtil_25
+    router_test.go:35: using auth fixture
+--- PASS: TestSessionUtil_25 (0.08s)
+=== RUN   TestClientStore_26
+    queue_test.go:36: using auth fixture
+--- PASS: TestClientStore_26 (0.93s)
+=== RUN   TestQueueProto_27
+--- PASS: TestQueueProto_27 (0.90s)
+=== RUN   TestStoreConfig_28
+--- PASS: TestStoreConfig_28 (0.71s)
+=== RUN   TestIndexRouter_29
+    queue_test.go:39: using parser fixture
+--- PASS: TestIndexRouter_29 (0.05s)
+=== RUN   TestProtoSchema_30
+--- PASS: TestProtoSchema_30 (0.94s)
+=== RUN   TestSchemaSchema_31
+--- PASS: TestSchemaSchema_31 (0.61s)
+=== RUN   TestParserTrace_32
+--- PASS: TestParserTrace_32 (0.09s)
+=== RUN   TestAuthConfig_33
+--- PASS: TestAuthConfig_33 (0.35s)
+=== RUN   TestMetricsProto_34
+--- PASS: TestMetricsProto_34 (0.17s)
+=== RUN   TestPoolParser_35
+--- PASS: TestPoolParser_35 (0.58s)
+=== RUN   TestWorkerRouter_36
+--- PASS: TestWorkerRouter_36 (0.08s)
+=== RUN   TestAuthSession_37
+--- PASS: TestAuthSession_37 (0.52s)
+=== RUN   TestWorkerConfig_38
+--- PASS: TestWorkerConfig_38 (0.24s)
+=== RUN   TestSchemaCodec_39
+--- PASS: TestSchemaCodec_39 (0.85s)
+=== RUN   TestParserCache_40
+--- PASS: TestParserCache_40 (0.28s)
+=== RUN   TestClientEvent_41
+--- PASS: TestClientEvent_41 (0.09s)
+=== RUN   TestAuthParser_42
+--- PASS: TestAuthParser_42 (0.95s)
+=== RUN   TestClientConfig_43
+--- PASS: TestClientConfig_43 (0.17s)
+=== RUN   TestStoreTrace_44
+--- PASS: TestStoreTrace_44 (0.84s)
+=== RUN   TestParserClient_45
+    pool_test.go:55: using proto fixture
+--- PASS: TestParserClient_45 (0.90s)
+=== RUN   TestParserRouter_46
+--- PASS: TestParserRouter_46 (0.79s)
+=== RUN   TestPoolServer_47
+--- PASS: TestPoolServer_47 (0.21s)
+=== RUN   TestUtilParser_48
+--- PASS: TestUtilParser_48 (0.30s)
+=== RUN   TestServerConfig_49
+    session_test.go:59: using codec fixture
+--- PASS: TestServerConfig_49 (0.58s)
+=== RUN   TestSchemaProto_50
+--- PASS: TestSchemaProto_50 (0.17s)
+=== RUN   TestAuthClient_51
+    index_test.go:61: using codec fixture
+--- PASS: TestAuthClient_51 (0.74s)
+=== RUN   TestIndexAuth_52
+--- PASS: TestIndexAuth_52 (0.74s)
+=== RUN   TestEventCodec_53
+    worker_test.go:63: using router fixture
+--- PASS: TestEventCodec_53 (0.16s)
+=== RUN   TestWorkerTrace_54
+--- PASS: TestWorkerTrace_54 (0.18s)
+=== RUN   TestRouterRouter_55
+--- PASS: TestRouterRouter_55 (0.28s)
+=== RUN   TestMetricsSchema_56
+--- PASS: TestMetricsSchema_56 (0.62s)
+=== RUN   TestConfigConfig_57
+    store_test.go:67: using store fixture
+--- PASS: TestConfigConfig_57 (0.37s)
+=== RUN   TestAuthProto_58
+--- PASS: TestAuthProto_58 (0.34s)
+=== RUN   TestWorkerSession_59
+--- PASS: TestWorkerSession_59 (0.77s)
+=== RUN   TestEventWorker_60
+    session_test.go:70: using codec fixture
+--- PASS: TestEventWorker_60 (0.72s)
+=== RUN   TestWorkerParser_61
+    trace_test.go:71: using client fixture
+--- PASS: TestWorkerParser_61 (0.59s)
+=== RUN   TestCacheConfig_62
+--- PASS: TestCacheConfig_62 (0.13s)
+=== RUN   TestEventIndex_63
+--- PASS: TestEventIndex_63 (0.82s)
+=== RUN   TestIndexParser_64
+    index_test.go:74: using auth fixture
+--- PASS: TestIndexParser_64 (0.89s)
+=== RUN   TestCodecSchema_65
+--- PASS: TestCodecSchema_65 (0.62s)
+=== RUN   TestServerAuth_66
+--- PASS: TestServerAuth_66 (0.19s)
+=== RUN   TestParserConfig_67
+--- PASS: TestParserConfig_67 (0.68s)
+=== RUN   TestEventPool_68
+    cache_test.go:78: using auth fixture
+--- PASS: TestEventPool_68 (0.85s)
+PASS
+ok  	github.com/acme/app/internal/index8	0.460s
+FAIL

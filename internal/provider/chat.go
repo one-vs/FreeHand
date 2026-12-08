@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -563,6 +564,9 @@ func (p *ChatProvider) Body(req *Request) []byte {
 	for _, f := range chatEffort(s.get("reasoning_effort"), host, slug) {
 		o.set(f.k, f.v)
 	}
+	if lora := loraAdapter(req); lora != "" {
+		o.set("lora_adapter", jsonString(lora))
+	}
 	if extra := s.get("request_extra"); extra.IsObject() { // explicit user fields always win
 		extra.ForEach(func(k, v gjson.Result) bool {
 			o.set(k.String(), json.RawMessage(v.Raw))
@@ -609,6 +613,7 @@ func (p *ChatProvider) Call(ctx context.Context, req *Request, sink func(Event))
 			return x.post(ctx, st)
 		}
 		resp, err := send(st)
+		resp, err = p.localEngine(ctx, r, req, st, send, resp, err)
 		var he *HTTPError
 		if errors.As(err, &he) && he.Status == 400 && strings.Contains(he.Body, "stream_options") {
 			p.mu.Lock()
@@ -626,6 +631,64 @@ func (p *ChatProvider) Call(ctx context.Context, req *Request, sink func(Event))
 		}
 		return resp, err
 	})
+}
+
+// DefaultKVRetryMax is how many times a 507 (KV cache exhausted) is retried
+// when kv_retry_max is not set.
+const DefaultKVRetryMax = 3
+
+// loraAdapter is the adapter to request: the request's field, else the config.
+func loraAdapter(req *Request) string {
+	if req.LoraAdapter != "" {
+		return req.LoraAdapter
+	}
+	return (settings{req.Config}).str("lora_adapter")
+}
+
+// localEngine handles the answers of a local inference engine: 507 is retried
+// with backoff up to kv_retry_max times and then reported as a *ModelError
+// matching ErrKVExhausted; 404 to a request naming a LoRA adapter is reported at
+// once as a *ModelError matching ErrNoAdapter. Other outcomes pass through.
+func (p *ChatProvider) localEngine(ctx context.Context, r *retrier, req *Request, st *attemptState,
+	send func(*attemptState) (*Response, error), resp *Response, err error) (*Response, error) {
+	limit := r.s.retryLimit("kv_retry_max", DefaultKVRetryMax)
+	for n := 0; ; n++ {
+		var he *HTTPError
+		if !errors.As(err, &he) {
+			return resp, err
+		}
+		switch {
+		case he.Status == 404 && loraAdapter(req) != "":
+			m := newModelError(404, fmt.Sprintf("the engine has no LoRA adapter %q (HTTP 404: %s)",
+				loraAdapter(req), ErrorDetail(he.Body)))
+			m.kind = ErrNoAdapter
+			return nil, m
+		case he.Status != 507:
+			return resp, err
+		}
+		if n >= limit {
+			m := newModelError(507, he.Body)
+			m.kind, m.RetriedFor = ErrKVExhausted, r.waited
+			return nil, m
+		}
+		d := r.delay(n)
+		if he.RetryAfter != nil {
+			d = *he.RetryAfter
+		}
+		ok, serr := r.backoff(ctx, RetryInfo{Reason: "HTTP 507", Status: 507, Wait: d, Attempt: n,
+			Detail: ErrorDetail(he.Body), Layer: "request", MaxRetries: limit})
+		if serr != nil {
+			return nil, serr
+		}
+		if !ok {
+			m := newModelError(507, he.Body)
+			m.kind, m.RetriedFor = ErrKVExhausted, r.waited
+			return nil, m
+		}
+		r.failed(err)
+		st.started = false
+		resp, err = send(st)
+	}
 }
 
 // chatUsage converts Chat Completions usage to the Responses shape.

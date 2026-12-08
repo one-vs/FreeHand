@@ -1,0 +1,7 @@
+src/api/client.ts(42,7): error TS2322: Type 'string' is not assignable to type 'number'.
+src/ui/Table.tsx(118,21): error TS2339: Property 'rowsx' does not exist on type 'Props'.
+npm ERR! code 2
+npm ERR! path /home/dev/app
+npm ERR! command failed
+npm ERR! command sh -c tsc -p . && vite build
+npm ERR! A complete log of this run can be found in: /home/dev/.npm/_logs/2026-12-07T10_00_00_000Z-debug-0.log

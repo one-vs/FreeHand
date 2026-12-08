@@ -3,6 +3,7 @@ package provider
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
 	"errors"
@@ -20,9 +21,37 @@ import (
 )
 
 // DefaultClient sends every request unless a provider is given another one. It
-// uses the proxy from the environment and keeps no overall timeout: the idle
-// timeout bounds each wait instead.
-var DefaultClient = &http.Client{Transport: http.DefaultTransport}
+// is SharedClient(): the proxy from the environment, a connection pool sized for
+// many concurrent agents, and no overall timeout (the idle timeout bounds each
+// wait instead).
+var DefaultClient = SharedClient()
+
+// SharedPoolSize is the number of connections SharedClient keeps per host.
+const SharedPoolSize = 32
+
+var (
+	sharedOnce   sync.Once
+	sharedClient *http.Client
+)
+
+// SharedClient returns the process-wide client meant to be shared by every
+// provider and agent. It speaks HTTP/1.1 with keep-alive and keeps up to
+// SharedPoolSize connections per host, idle and active, so concurrent streams
+// to one local engine each get their own connection. Cancelling a request's
+// context closes its connection.
+func SharedClient() *http.Client {
+	sharedOnce.Do(func() {
+		t := http.DefaultTransport.(*http.Transport).Clone()
+		t.ForceAttemptHTTP2 = false
+		t.TLSNextProto = map[string]func(string, *tls.Conn) http.RoundTripper{}
+		t.MaxIdleConns = 4 * SharedPoolSize
+		t.MaxIdleConnsPerHost = SharedPoolSize
+		t.MaxConnsPerHost = SharedPoolSize
+		t.DisableKeepAlives = false
+		sharedClient = &http.Client{Transport: t}
+	})
+	return sharedClient
+}
 
 // netError is a transport failure of one attempt.
 type netError struct {

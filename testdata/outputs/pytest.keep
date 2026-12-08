@@ -1,0 +1,7 @@
+E       assert '7' == 8
+tests/test_parser.py:88: AssertionError
+E   app.pool.PoolTimeout: pool of 4 exhausted
+tests/test_pool.py:31: PoolTimeout
+FAILED tests/test_parser.py::test_parse_header_133 - assert '7' == 8
+FAILED tests/test_pool.py::test_pool_acquire_402 - app.pool.PoolTimeout: pool of 4 exhausted
+======================== 2 failed, 518 passed in 12.37s ========================

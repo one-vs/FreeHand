@@ -1,0 +1,422 @@
+[0000] compiled pool/queue.ts with 0 errors and 0 warnings
+[0001] lint queue: errors: 0, warnings: 0
+[0002] check config ok (no errors found)
+[0003] bundle config.client 376 kB, failed=0
+[0004] compiled router/queue.ts with 0 errors and 0 warnings
+[0005] lint proto: errors: 0, warnings: 0
+[0006] check server ok (no errors found)
+[0007] bundle queue.config 123 kB, failed=0
+[0008] compiled codec/queue.ts with 0 errors and 0 warnings
+[0009] lint session: errors: 0, warnings: 0
+[0010] check store ok (no errors found)
+[0011] bundle session.trace 351 kB, failed=0
+[0012] compiled metrics/auth.ts with 0 errors and 0 warnings
+[0013] lint util: errors: 0, warnings: 0
+[0014] check util ok (no errors found)
+[0015] bundle session.session 162 kB, failed=0
+[0016] compiled pool/schema.ts with 0 errors and 0 warnings
+[0017] lint router: errors: 0, warnings: 0
+[0018] check config ok (no errors found)
+[0019] bundle store.util 218 kB, failed=0
+[0020] compiled config/client.ts with 0 errors and 0 warnings
+[0021] lint codec: errors: 0, warnings: 0
+[0022] check index ok (no errors found)
+[0023] bundle metrics.schema 351 kB, failed=0
+[0024] compiled cache/index.ts with 0 errors and 0 warnings
+[0025] lint codec: errors: 0, warnings: 0
+[0026] check client ok (no errors found)
+[0027] bundle cache.queue 343 kB, failed=0
+[0028] compiled session/store.ts with 0 errors and 0 warnings
+[0029] lint trace: errors: 0, warnings: 0
+[0030] check store ok (no errors found)
+[0031] bundle util.metrics 333 kB, failed=0
+[0032] compiled server/store.ts with 0 errors and 0 warnings
+[0033] lint util: errors: 0, warnings: 0
+[0034] check queue ok (no errors found)
+[0035] bundle trace.codec 287 kB, failed=0
+[0036] compiled queue/schema.ts with 0 errors and 0 warnings
+[0037] lint util: errors: 0, warnings: 0
+[0038] check proto ok (no errors found)
+[0039] bundle server.router 104 kB, failed=0
+[0040] compiled config/server.ts with 0 errors and 0 warnings
+[0041] lint event: errors: 0, warnings: 0
+[0042] check proto ok (no errors found)
+[0043] bundle session.store 334 kB, failed=0
+[0044] compiled auth/worker.ts with 0 errors and 0 warnings
+[0045] lint metrics: errors: 0, warnings: 0
+[0046] check auth ok (no errors found)
+[0047] bundle client.event 83 kB, failed=0
+[0048] compiled session/config.ts with 0 errors and 0 warnings
+[0049] lint store: errors: 0, warnings: 0
+[0050] check queue ok (no errors found)
+[0051] bundle util.router 17 kB, failed=0
+[0052] compiled proto/auth.ts with 0 errors and 0 warnings
+[0053] lint store: errors: 0, warnings: 0
+[0054] check worker ok (no errors found)
+[0055] bundle session.queue 342 kB, failed=0
+[0056] compiled proto/client.ts with 0 errors and 0 warnings
+[0057] lint util: errors: 0, warnings: 0
+[0058] check queue ok (no errors found)
+[0059] bundle server.router 272 kB, failed=0
+[0060] compiled worker/schema.ts with 0 errors and 0 warnings
+[0061] lint router: errors: 0, warnings: 0
+[0062] check trace ok (no errors found)
+[0063] bundle worker.pool 216 kB, failed=0
+[0064] compiled router/server.ts with 0 errors and 0 warnings
+[0065] lint client: errors: 0, warnings: 0
+[0066] check auth ok (no errors found)
+[0067] bundle router.session 323 kB, failed=0
+[0068] compiled client/trace.ts with 0 errors and 0 warnings
+[0069] lint util: errors: 0, warnings: 0
+[0070] check cache ok (no errors found)
+[0071] bundle store.config 339 kB, failed=0
+[0072] compiled session/schema.ts with 0 errors and 0 warnings
+[0073] lint parser: errors: 0, warnings: 0
+[0074] check worker ok (no errors found)
+[0075] bundle config.proto 299 kB, failed=0
+[0076] compiled session/worker.ts with 0 errors and 0 warnings
+[0077] lint trace: errors: 0, warnings: 0
+[0078] check cache ok (no errors found)
+[0079] bundle worker.cache 338 kB, failed=0
+[0080] compiled session/index.ts with 0 errors and 0 warnings
+[0081] lint trace: errors: 0, warnings: 0
+[0082] check session ok (no errors found)
+[0083] bundle router.queue 218 kB, failed=0
+[0084] compiled pool/config.ts with 0 errors and 0 warnings
+[0085] lint event: errors: 0, warnings: 0
+[0086] check server ok (no errors found)
+[0087] bundle worker.proto 314 kB, failed=0
+[0088] compiled auth/event.ts with 0 errors and 0 warnings
+[0089] lint session: errors: 0, warnings: 0
+[0090] check metrics ok (no errors found)
+[0091] bundle proto.auth 5 kB, failed=0
+[0092] compiled queue/parser.ts with 0 errors and 0 warnings
+[0093] lint queue: errors: 0, warnings: 0
+[0094] check worker ok (no errors found)
+[0095] bundle schema.cache 66 kB, failed=0
+[0096] compiled trace/util.ts with 0 errors and 0 warnings
+[0097] lint client: errors: 0, warnings: 0
+[0098] check store ok (no errors found)
+[0099] bundle config.schema 173 kB, failed=0
+[0100] compiled config/schema.ts with 0 errors and 0 warnings
+[0101] lint parser: errors: 0, warnings: 0
+[0102] check proto ok (no errors found)
+[0103] bundle metrics.util 170 kB, failed=0
+[0104] compiled proto/client.ts with 0 errors and 0 warnings
+[0105] lint auth: errors: 0, warnings: 0
+[0106] check parser ok (no errors found)
+[0107] bundle util.pool 259 kB, failed=0
+[0108] compiled trace/pool.ts with 0 errors and 0 warnings
+[0109] lint worker: errors: 0, warnings: 0
+[0110] check router ok (no errors found)
+[0111] bundle schema.schema 158 kB, failed=0
+[0112] compiled index/client.ts with 0 errors and 0 warnings
+[0113] lint session: errors: 0, warnings: 0
+[0114] check auth ok (no errors found)
+[0115] bundle store.pool 227 kB, failed=0
+[0116] compiled client/metrics.ts with 0 errors and 0 warnings
+[0117] lint queue: errors: 0, warnings: 0
+[0118] check worker ok (no errors found)
+[0119] bundle cache.metrics 183 kB, failed=0
+[0120] compiled util/trace.ts with 0 errors and 0 warnings
+[0121] lint auth: errors: 0, warnings: 0
+[0122] check client ok (no errors found)
+[0123] bundle client.config 351 kB, failed=0
+[0124] compiled metrics/util.ts with 0 errors and 0 warnings
+[0125] lint router: errors: 0, warnings: 0
+[0126] check codec ok (no errors found)
+[0127] bundle schema.server 108 kB, failed=0
+[0128] compiled queue/codec.ts with 0 errors and 0 warnings
+[0129] lint event: errors: 0, warnings: 0
+[0130] check pool ok (no errors found)
+[0131] bundle schema.proto 396 kB, failed=0
+[0132] compiled session/cache.ts with 0 errors and 0 warnings
+[0133] lint codec: errors: 0, warnings: 0
+[0134] check config ok (no errors found)
+[0135] bundle pool.router 209 kB, failed=0
+[0136] compiled auth/worker.ts with 0 errors and 0 warnings
+[0137] lint codec: errors: 0, warnings: 0
+[0138] check store ok (no errors found)
+[0139] bundle index.cache 261 kB, failed=0
+[0140] compiled config/codec.ts with 0 errors and 0 warnings
+[0141] lint router: errors: 0, warnings: 0
+[0142] check event ok (no errors found)
+[0143] bundle session.schema 189 kB, failed=0
+[0144] compiled auth/cache.ts with 0 errors and 0 warnings
+[0145] lint util: errors: 0, warnings: 0
+[0146] check client ok (no errors found)
+[0147] bundle schema.schema 324 kB, failed=0
+[0148] compiled index/codec.ts with 0 errors and 0 warnings
+[0149] lint worker: errors: 0, warnings: 0
+[0150] check server ok (no errors found)
+[0151] bundle metrics.parser 277 kB, failed=0
+[0152] compiled proto/store.ts with 0 errors and 0 warnings
+[0153] lint config: errors: 0, warnings: 0
+[0154] check router ok (no errors found)
+[0155] bundle codec.worker 144 kB, failed=0
+[0156] compiled index/queue.ts with 0 errors and 0 warnings
+[0157] lint server: errors: 0, warnings: 0
+[0158] check event ok (no errors found)
+[0159] bundle session.util 107 kB, failed=0
+[0160] compiled config/proto.ts with 0 errors and 0 warnings
+[0161] lint schema: errors: 0, warnings: 0
+[0162] check proto ok (no errors found)
+[0163] bundle parser.auth 340 kB, failed=0
+[0164] compiled session/config.ts with 0 errors and 0 warnings
+[0165] lint session: errors: 0, warnings: 0
+[0166] check index ok (no errors found)
+[0167] bundle schema.schema 226 kB, failed=0
+[0168] compiled trace/worker.ts with 0 errors and 0 warnings
+[0169] lint event: errors: 0, warnings: 0
+[0170] check index ok (no errors found)
+[0171] bundle pool.metrics 7 kB, failed=0
+[0172] compiled util/schema.ts with 0 errors and 0 warnings
+[0173] lint config: errors: 0, warnings: 0
+[0174] check cache ok (no errors found)
+[0175] bundle pool.cache 396 kB, failed=0
+[0176] compiled proto/proto.ts with 0 errors and 0 warnings
+[0177] lint event: errors: 0, warnings: 0
+[0178] check session ok (no errors found)
+[0179] bundle proto.trace 160 kB, failed=0
+[0180] compiled auth/config.ts with 0 errors and 0 warnings
+[0181] lint codec: errors: 0, warnings: 0
+[0182] check util ok (no errors found)
+[0183] bundle router.config 368 kB, failed=0
+[0184] compiled parser/queue.ts with 0 errors and 0 warnings
+[0185] lint worker: errors: 0, warnings: 0
+[0186] check index ok (no errors found)
+[0187] bundle trace.trace 24 kB, failed=0
+[0188] compiled pool/worker.ts with 0 errors and 0 warnings
+[0189] lint codec: errors: 0, warnings: 0
+[0190] check pool ok (no errors found)
+[0191] bundle proto.cache 114 kB, failed=0
+[0192] compiled worker/queue.ts with 0 errors and 0 warnings
+[0193] lint pool: errors: 0, warnings: 0
+[0194] check pool ok (no errors found)
+[0195] bundle metrics.parser 302 kB, failed=0
+[0196] compiled worker/client.ts with 0 errors and 0 warnings
+[0197] lint auth: errors: 0, warnings: 0
+[0198] check pool ok (no errors found)
+[0199] bundle cache.metrics 205 kB, failed=0
+[0200] compiled metrics/schema.ts with 0 errors and 0 warnings
+[0201] lint parser: errors: 0, warnings: 0
+[0202] check trace ok (no errors found)
+[0203] bundle config.queue 277 kB, failed=0
+[0204] compiled router/parser.ts with 0 errors and 0 warnings
+[0205] lint index: errors: 0, warnings: 0
+[0206] check store ok (no errors found)
+[0207] bundle schema.util 88 kB, failed=0
+[0208] compiled codec/codec.ts with 0 errors and 0 warnings
+[0209] lint parser: errors: 0, warnings: 0
+[0210] check auth ok (no errors found)
+[0211] bundle event.queue 146 kB, failed=0
+[0211] ERROR: integration database connection refused (127.0.0.1:5432)
+[0212] compiled event/worker.ts with 0 errors and 0 warnings
+[0213] lint trace: errors: 0, warnings: 0
+[0214] check server ok (no errors found)
+[0215] bundle event.auth 308 kB, failed=0
+[0216] compiled trace/queue.ts with 0 errors and 0 warnings
+[0217] lint store: errors: 0, warnings: 0
+[0218] check session ok (no errors found)
+[0219] bundle cache.store 347 kB, failed=0
+[0220] compiled client/codec.ts with 0 errors and 0 warnings
+[0221] lint pool: errors: 0, warnings: 0
+[0222] check cache ok (no errors found)
+[0223] bundle store.index 331 kB, failed=0
+[0224] compiled session/worker.ts with 0 errors and 0 warnings
+[0225] lint cache: errors: 0, warnings: 0
+[0226] check auth ok (no errors found)
+[0227] bundle cache.event 103 kB, failed=0
+[0228] compiled queue/session.ts with 0 errors and 0 warnings
+[0229] lint parser: errors: 0, warnings: 0
+[0230] check trace ok (no errors found)
+[0231] bundle session.server 304 kB, failed=0
+[0232] compiled schema/router.ts with 0 errors and 0 warnings
+[0233] lint event: errors: 0, warnings: 0
+[0234] check router ok (no errors found)
+[0235] bundle codec.trace 260 kB, failed=0
+[0236] compiled util/store.ts with 0 errors and 0 warnings
+[0237] lint util: errors: 0, warnings: 0
+[0238] check parser ok (no errors found)
+[0239] bundle metrics.util 93 kB, failed=0
+[0240] compiled codec/index.ts with 0 errors and 0 warnings
+[0241] lint parser: errors: 0, warnings: 0
+[0242] check config ok (no errors found)
+[0243] bundle trace.pool 91 kB, failed=0
+[0244] compiled cache/worker.ts with 0 errors and 0 warnings
+[0245] lint trace: errors: 0, warnings: 0
+[0246] check codec ok (no errors found)
+[0247] bundle event.worker 393 kB, failed=0
+[0248] compiled pool/schema.ts with 0 errors and 0 warnings
+[0249] lint auth: errors: 0, warnings: 0
+[0250] check parser ok (no errors found)
+[0251] bundle cache.parser 269 kB, failed=0
+[0252] compiled proto/schema.ts with 0 errors and 0 warnings
+[0253] lint metrics: errors: 0, warnings: 0
+[0254] check codec ok (no errors found)
+[0255] bundle store.index 157 kB, failed=0
+[0256] compiled pool/config.ts with 0 errors and 0 warnings
+[0257] lint util: errors: 0, warnings: 0
+[0258] check index ok (no errors found)
+[0259] bundle proto.proto 71 kB, failed=0
+[0260] compiled worker/event.ts with 0 errors and 0 warnings
+[0261] lint cache: errors: 0, warnings: 0
+[0262] check worker ok (no errors found)
+[0263] bundle metrics.index 74 kB, failed=0
+[0264] compiled client/config.ts with 0 errors and 0 warnings
+[0265] lint event: errors: 0, warnings: 0
+[0266] check config ok (no errors found)
+[0267] bundle codec.worker 163 kB, failed=0
+[0268] compiled auth/worker.ts with 0 errors and 0 warnings
+[0269] lint store: errors: 0, warnings: 0
+[0270] check client ok (no errors found)
+[0271] bundle cache.codec 366 kB, failed=0
+[0272] compiled event/metrics.ts with 0 errors and 0 warnings
+[0273] lint client: errors: 0, warnings: 0
+[0274] check queue ok (no errors found)
+[0275] bundle queue.parser 249 kB, failed=0
+[0276] compiled server/auth.ts with 0 errors and 0 warnings
+[0277] lint config: errors: 0, warnings: 0
+[0278] check trace ok (no errors found)
+[0279] bundle session.trace 381 kB, failed=0
+[0280] compiled cache/cache.ts with 0 errors and 0 warnings
+[0281] lint queue: errors: 0, warnings: 0
+[0282] check proto ok (no errors found)
+[0283] bundle trace.server 178 kB, failed=0
+[0284] compiled event/codec.ts with 0 errors and 0 warnings
+[0285] lint proto: errors: 0, warnings: 0
+[0286] check schema ok (no errors found)
+[0287] bundle cache.worker 380 kB, failed=0
+[0288] compiled client/codec.ts with 0 errors and 0 warnings
+[0289] lint util: errors: 0, warnings: 0
+[0290] check server ok (no errors found)
+[0291] bundle cache.client 210 kB, failed=0
+[0292] compiled parser/index.ts with 0 errors and 0 warnings
+[0293] lint server: errors: 0, warnings: 0
+[0294] check parser ok (no errors found)
+[0295] bundle queue.session 25 kB, failed=0
+[0296] compiled parser/pool.ts with 0 errors and 0 warnings
+[0297] lint proto: errors: 0, warnings: 0
+[0298] check proto ok (no errors found)
+[0299] bundle queue.server 382 kB, failed=0
+[0300] compiled trace/util.ts with 0 errors and 0 warnings
+[0301] lint router: errors: 0, warnings: 0
+[0302] check queue ok (no errors found)
+[0303] bundle worker.auth 38 kB, failed=0
+[0304] compiled cache/proto.ts with 0 errors and 0 warnings
+[0305] lint trace: errors: 0, warnings: 0
+[0306] check parser ok (no errors found)
+[0307] bundle cache.worker 263 kB, failed=0
+[0308] compiled codec/auth.ts with 0 errors and 0 warnings
+[0309] lint worker: errors: 0, warnings: 0
+[0310] check event ok (no errors found)
+[0311] bundle schema.config 398 kB, failed=0
+[0312] compiled event/index.ts with 0 errors and 0 warnings
+[0313] lint parser: errors: 0, warnings: 0
+[0314] check parser ok (no errors found)
+[0315] bundle config.schema 84 kB, failed=0
+[0316] compiled parser/queue.ts with 0 errors and 0 warnings
+[0317] lint auth: errors: 0, warnings: 0
+[0318] check codec ok (no errors found)
+[0319] bundle session.parser 357 kB, failed=0
+[0320] compiled metrics/util.ts with 0 errors and 0 warnings
+[0321] lint cache: errors: 0, warnings: 0
+[0322] check store ok (no errors found)
+[0323] bundle store.config 121 kB, failed=0
+[0324] compiled store/store.ts with 0 errors and 0 warnings
+[0325] lint parser: errors: 0, warnings: 0
+[0326] check auth ok (no errors found)
+[0327] bundle router.schema 263 kB, failed=0
+[0328] compiled proto/cache.ts with 0 errors and 0 warnings
+[0329] lint trace: errors: 0, warnings: 0
+[0330] check codec ok (no errors found)
+[0331] bundle config.router 225 kB, failed=0
+[0332] compiled config/metrics.ts with 0 errors and 0 warnings
+[0333] lint event: errors: 0, warnings: 0
+[0334] check pool ok (no errors found)
+[0335] bundle trace.metrics 360 kB, failed=0
+[0336] compiled server/parser.ts with 0 errors and 0 warnings
+[0337] lint event: errors: 0, warnings: 0
+[0338] check client ok (no errors found)
+[0339] bundle metrics.store 350 kB, failed=0
+[0340] compiled proto/auth.ts with 0 errors and 0 warnings
+[0341] lint cache: errors: 0, warnings: 0
+[0342] check session ok (no errors found)
+[0343] bundle worker.cache 39 kB, failed=0
+[0344] compiled event/trace.ts with 0 errors and 0 warnings
+[0345] lint codec: errors: 0, warnings: 0
+[0346] check index ok (no errors found)
+[0347] bundle auth.store 102 kB, failed=0
+[0348] compiled queue/config.ts with 0 errors and 0 warnings
+[0349] lint client: errors: 0, warnings: 0
+[0350] check proto ok (no errors found)
+[0351] bundle index.client 91 kB, failed=0
+[0352] compiled pool/metrics.ts with 0 errors and 0 warnings
+[0353] lint metrics: errors: 0, warnings: 0
+[0354] check pool ok (no errors found)
+[0355] bundle worker.store 45 kB, failed=0
+[0356] compiled proto/config.ts with 0 errors and 0 warnings
+[0357] lint cache: errors: 0, warnings: 0
+[0358] check codec ok (no errors found)
+[0359] bundle cache.store 334 kB, failed=0
+[0360] compiled metrics/server.ts with 0 errors and 0 warnings
+[0361] lint pool: errors: 0, warnings: 0
+[0362] check proto ok (no errors found)
+[0363] bundle server.trace 379 kB, failed=0
+[0364] compiled queue/index.ts with 0 errors and 0 warnings
+[0365] lint queue: errors: 0, warnings: 0
+[0366] check proto ok (no errors found)
+[0367] bundle worker.config 70 kB, failed=0
+[0368] compiled schema/index.ts with 0 errors and 0 warnings
+[0369] lint queue: errors: 0, warnings: 0
+[0370] check pool ok (no errors found)
+[0371] bundle config.config 79 kB, failed=0
+[0372] compiled cache/client.ts with 0 errors and 0 warnings
+[0373] lint router: errors: 0, warnings: 0
+[0374] check parser ok (no errors found)
+[0375] bundle router.proto 362 kB, failed=0
+[0376] compiled worker/cache.ts with 0 errors and 0 warnings
+[0377] lint worker: errors: 0, warnings: 0
+[0378] check codec ok (no errors found)
+[0379] bundle event.cache 326 kB, failed=0
+[0380] compiled metrics/util.ts with 0 errors and 0 warnings
+[0381] lint codec: errors: 0, warnings: 0
+[0382] check metrics ok (no errors found)
+[0383] bundle proto.session 22 kB, failed=0
+[0384] compiled auth/codec.ts with 0 errors and 0 warnings
+[0385] lint schema: errors: 0, warnings: 0
+[0386] check config ok (no errors found)
+[0387] bundle server.store 397 kB, failed=0
+[0388] compiled trace/codec.ts with 0 errors and 0 warnings
+[0389] lint parser: errors: 0, warnings: 0
+[0390] check codec ok (no errors found)
+[0391] bundle auth.schema 127 kB, failed=0
+[0392] compiled config/worker.ts with 0 errors and 0 warnings
+[0393] lint queue: errors: 0, warnings: 0
+[0394] check trace ok (no errors found)
+[0395] bundle event.metrics 34 kB, failed=0
+[0396] compiled auth/schema.ts with 0 errors and 0 warnings
+[0397] lint client: errors: 0, warnings: 0
+[0398] check worker ok (no errors found)
+[0399] bundle proto.index 228 kB, failed=0
+[0400] compiled router/worker.ts with 0 errors and 0 warnings
+[0401] lint cache: errors: 0, warnings: 0
+[0402] check index ok (no errors found)
+[0403] bundle index.schema 18 kB, failed=0
+[0404] compiled router/pool.ts with 0 errors and 0 warnings
+[0405] lint schema: errors: 0, warnings: 0
+[0406] check client ok (no errors found)
+[0407] bundle util.auth 199 kB, failed=0
+[0408] compiled index/auth.ts with 0 errors and 0 warnings
+[0409] lint config: errors: 0, warnings: 0
+[0410] check codec ok (no errors found)
+[0411] bundle index.codec 338 kB, failed=0
+[0412] compiled cache/auth.ts with 0 errors and 0 warnings
+[0413] lint metrics: errors: 0, warnings: 0
+[0414] check pool ok (no errors found)
+[0415] bundle router.cache 278 kB, failed=0
+[0416] compiled store/proto.ts with 0 errors and 0 warnings
+[0417] lint parser: errors: 0, warnings: 0
+[0418] check config ok (no errors found)
+[0419] bundle metrics.queue 224 kB, failed=0
+Done in 41.2s: 420 modules, 0 errors.

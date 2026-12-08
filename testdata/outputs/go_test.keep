@@ -1,0 +1,11 @@
+    poolx_test.go:57: expected 17, got 18
+--- FAIL: TestQueueConfig_17 (0.93s)
+FAIL
+FAIL	github.com/acme/app/internal/schema2	2.280s
+    schemax_test.go:80: expected 40, got 41
+--- FAIL: TestEventStore_40 (0.02s)
+    poolx_test.go:81: expected 41, got 42
+--- FAIL: TestPoolPool_41 (0.86s)
+FAIL
+FAIL	github.com/acme/app/internal/config6	2.626s
+FAIL

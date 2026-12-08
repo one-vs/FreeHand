@@ -113,6 +113,8 @@ type Session struct {
 	titling bool
 	sugg    *suggestions
 	opts    Options
+	// active is when something last happened here (an event, a shell command).
+	active time.Time
 }
 
 // Open starts the session in directory dir, working in cwd.
@@ -125,7 +127,9 @@ func OpenWith(dir, cwd string, o Options) (*Session, error) {
 		return nil, err
 	}
 	s := &Session{Dir: dir, Cwd: cwd, Events: NewEventLog(), inbox: make(chan func()),
-		quit: make(chan struct{}), done: make(chan struct{}), ag: ag, pending: map[string]any{}, opts: o}
+		quit: make(chan struct{}), done: make(chan struct{}), ag: ag, pending: map[string]any{}, opts: o,
+		active: time.Now()}
+	s.Events.seq = o.Seq
 	ag.Steerable = true
 	ag.LoginHint = "Settings"
 	ag.Observer = s.observe
@@ -231,6 +235,21 @@ func (s *Session) Busy() bool {
 	return s.busy
 }
 
+// IdleFor is how long nothing has happened in the session as of now: 0 while
+// a turn runs (here or in another process), a shell command runs, messages
+// wait or an event stream is open.
+func (s *Session) IdleFor(now time.Time) time.Duration {
+	if s.Events.Subscribers() > 0 { // the log's lock is taken before s.mu (see track)
+		return 0
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.busy || s.shellCancel != nil || len(s.waiting) > 0 || s.elsewhere || now.Before(s.active) {
+		return 0
+	}
+	return now.Sub(s.active)
+}
+
 // AskedAt is when the person last sent a message that started a turn (0 if
 // never in this process).
 func (s *Session) AskedAt() float64 {
@@ -257,6 +276,7 @@ func (s *Session) Emit(ev Event) Event { return s.Events.Emit(ev) }
 func (s *Session) track(ev Event) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.active = time.Now()
 	kind := ev.Type()
 	switch kind {
 	case "retry":

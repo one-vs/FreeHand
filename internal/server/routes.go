@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/one-vs/freehand-go/internal/agent"
 	"github.com/one-vs/freehand-go/internal/config"
@@ -101,7 +102,9 @@ func queryMap(r *http.Request) map[string]any {
 func (s *Server) Session(sid string) (*control.Session, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.waitClosing(sid)
 	if c, ok := s.sessions[sid]; ok {
+		s.touch(sid, time.Now())
 		return c, nil
 	}
 	if s.closing.Load() {
@@ -119,11 +122,13 @@ func (s *Server) Session(sid string) (*control.Session, error) {
 	if cwd == "" {
 		cwd = s.Cwd
 	}
-	c, err := control.OpenWith(d, cwd, control.Options{Gate: s.turnGate(), Queue: s.Limits.Queue})
+	c, err := control.OpenWith(d, cwd, control.Options{Gate: s.turnGate(), Queue: s.Limits.Queue,
+		Seq: s.open.seq[sid]})
 	if err != nil {
 		return nil, err
 	}
 	s.sessions[sid] = c
+	s.touch(sid, time.Now())
 	return c, nil
 }
 
@@ -596,6 +601,8 @@ func (s *Server) sessionPost(sid, action string, data map[string]any) (any, erro
 		c.Emit(control.Event{"type": "deleted"}) // a page open on it elsewhere moves on, and says why
 		s.mu.Lock()
 		delete(s.sessions, sid)
+		delete(s.open.used, sid)
+		delete(s.open.seq, sid)
 		s.mu.Unlock()
 		c.Close()
 		if _, err := session.Trash(c.Dir); err != nil {

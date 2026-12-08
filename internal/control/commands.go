@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/one-vs/freehand-go/internal/agent"
@@ -707,7 +708,7 @@ func (s *Session) Shell(command string, share bool) (Event, error) {
 	s.mu.Unlock()
 	defer func() {
 		s.mu.Lock()
-		s.shellCancel = nil
+		s.shellCancel, s.active = nil, time.Now()
 		s.mu.Unlock()
 	}()
 	var argv []string

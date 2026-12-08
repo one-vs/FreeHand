@@ -59,4 +59,9 @@ type Options struct {
 	Gate *Gate
 	// Queue is how many messages may wait while the model works (0: no bound).
 	Queue int
+	// Seq is the number the session's events continue after: the last one a
+	// previous opening of the same session gave, so a stream that reconnects
+	// with an older Last-Event-ID sees a gap instead of new events taken for
+	// the ones it missed.
+	Seq int64
 }

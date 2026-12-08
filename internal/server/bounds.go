@@ -18,6 +18,7 @@ import (
 	"github.com/one-vs/freehand-go/internal/control"
 	"github.com/one-vs/freehand-go/internal/home"
 	"github.com/one-vs/freehand-go/internal/proc"
+	"github.com/tidwall/gjson"
 )
 
 // Limits bound what the server takes on, so that a burst of work waits or is
@@ -41,17 +42,21 @@ type Limits struct {
 	// EventWrite is how long writing one event to a stream may take; a page
 	// that stops reading is cut off and reconnects with Last-Event-ID.
 	EventWrite time.Duration
+	// SessionIdle is how long an open session may go unused before it is
+	// closed (see CloseIdle); 0 keeps sessions open until they are deleted.
+	SessionIdle time.Duration
 }
 
 // DefaultLimits are the bounds without settings.
 func DefaultLimits() Limits {
 	return Limits{Body: BodyMax, Subscribers: 32, Turns: 16, Queue: 64, BodyRead: 2 * time.Minute,
-		Idle: 2 * time.Minute, EventWrite: 30 * time.Second}
+		Idle: 2 * time.Minute, EventWrite: 30 * time.Second, SessionIdle: DefaultSessionIdle}
 }
 
 // LimitsFrom reads the bounds from the settings: max_body_mb,
 // max_subscribers, max_parallel_turns, parallel_turns_full ("wait" or
-// "refuse") and max_queued_messages; a missing or unusable key keeps its default.
+// "refuse"), max_queued_messages and session_idle_close_min (0: never); a
+// missing or unusable key keeps its default.
 func LimitsFrom(d *config.Doc) Limits {
 	l := DefaultLimits()
 	if d == nil {
@@ -77,6 +82,9 @@ func LimitsFrom(d *config.Doc) Limits {
 		l.Queue = int(n)
 	}
 	l.TurnsRefuse = d.String("parallel_turns_full") == "refuse"
+	if r := d.Get("session_idle_close_min"); r.Exists() && r.Float() >= 0 && (r.Type == gjson.Number) {
+		l.SessionIdle = time.Duration(r.Float() * float64(time.Minute))
+	}
 	return l
 }
 
@@ -190,6 +198,9 @@ func (s *Server) health() map[string]any {
 	out := map[string]any{"version": agent.Version, "build": s.Build, "pid": os.Getpid(),
 		"uptime_s": time.Since(time.Unix(0, int64(s.started*1e9))).Seconds(), "sessions": len(open),
 		"turns": busy, "subscribers": subs, "goroutines": runtime.NumGoroutine(), "closing": s.closing.Load()}
+	s.mu.Lock()
+	out["sessions_closed_idle"] = s.open.closed
+	s.mu.Unlock()
 	g := s.turnGate()
 	out["turns_max"], out["turns_waiting"] = g.Size(), g.Waiting()
 	if rss, err := proc.RSS(); err == nil {
@@ -276,8 +287,10 @@ func GCThreshold(d *config.Doc) int64 {
 // MaintainEvery is how often Maintain checks the disk.
 var MaintainEvery = time.Hour
 
-// Maintain runs automatic GC now and every MaintainEvery until stop is closed.
+// Maintain runs automatic GC now and every MaintainEvery, and closes idle
+// sessions (Limits.SessionIdle), until stop is closed.
 func (s *Server) Maintain(stop <-chan struct{}) {
+	go s.closeIdleLoop(stop)
 	for {
 		limit := GCThreshold(config.LoadSettings())
 		if rep, ran := home.AutoGC(limit); ran {

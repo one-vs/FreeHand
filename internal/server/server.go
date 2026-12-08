@@ -85,6 +85,7 @@ type Server struct {
 
 	mu       sync.Mutex
 	sessions map[string]*control.Session
+	open     opened
 	static   map[string]asset
 }
 
@@ -144,6 +145,10 @@ func (s *Server) Close() {
 		open = append(open, c)
 	}
 	s.sessions = map[string]*control.Session{}
+	var closing []chan struct{}
+	for _, ch := range s.open.closing {
+		closing = append(closing, ch) // sessions CloseIdle is closing
+	}
 	s.mu.Unlock()
 	var wg sync.WaitGroup
 	for _, c := range open {
@@ -154,6 +159,9 @@ func (s *Server) Close() {
 		}()
 	}
 	wg.Wait()
+	for _, ch := range closing {
+		<-ch
+	}
 	provider.SharedClient().CloseIdleConnections() // no turn is left to use them
 	if s.bench != nil {
 		_ = s.bench.Close()

@@ -335,7 +335,7 @@ func (r *repl) open(d string) error {
 	r.fresh = !resumed || len(ag.Items()) == 0
 	r.snaps = snapshots.New(d, workdirOf(ag, r.cwd))
 	r.warned = false
-	if r.snaps.Disabled == snapshots.NoGit {
+	if r.snaps.Disabled == snapshots.NoGit || r.snaps.Disabled == snapshots.InDraft {
 		r.a.say("%s", r.snaps.Disabled)
 		r.warned = true
 	}

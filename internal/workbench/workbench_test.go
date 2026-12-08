@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -538,4 +539,26 @@ func TestDefaultShellStartsAndExits(t *testing.T) {
 	waitFor(t, "the shell to exit", func() bool {
 		return e.ok(e.get("terminals", "s1", "id", tid))["items"].([]any)[0].(map[string]any)["exit"] != nil
 	})
+}
+
+// The git panel of a Virtual Git draft session answers with a message and
+// runs no git; the file explorer works in the plain directory.
+func TestGitPanelOffInDraft(t *testing.T) {
+	e := setup(t)
+	s := e.create("d1", false)
+	must(os.WriteFile(filepath.Join(s.Dir, "config.json"), []byte(`{"workspace": "vg"}`), 0o644))
+	must(os.WriteFile(filepath.Join(e.cwd, "a.txt"), []byte("x\n"), 0o644))
+	for _, a := range []string{"git", "git-diff", "git-commit"} {
+		code, data := e.get(a, "d1", "path", "a.txt", "commit", "abcd")
+		status(t, http.StatusConflict, code, data)
+		if !strings.Contains(fmt.Sprint(data), "Virtual Git draft") {
+			t.Fatalf("%s: %v", a, data)
+		}
+	}
+	code, data := e.post("git", "d1", map[string]any{"action": "stage", "paths": []string{"a.txt"}})
+	status(t, http.StatusConflict, code, data)
+	e.ok(e.get("files", "d1"))
+	if _, err := os.Stat(filepath.Join(e.cwd, ".git")); err == nil {
+		t.Fatal("a .git appeared")
+	}
 }

@@ -19,6 +19,8 @@ import (
 
 	"github.com/one-vs/freehand-go/internal/agent"
 	"github.com/one-vs/freehand-go/internal/provider"
+	"github.com/one-vs/freehand-go/internal/workspace"
+	"github.com/one-vs/freehand-go/internal/workspace/vgstub"
 	"github.com/tidwall/gjson"
 )
 
@@ -343,4 +345,130 @@ func TestPrefixFrozen(t *testing.T) {
 	if BuildPrefix(provider.Chat, "plan\r\n").SHA != p.SHA {
 		t.Fatal("line endings change the prefix")
 	}
+}
+
+// A21: without a workspace the swarm keeps its worktree behavior: a branch
+// swarm/<run>/<NN-slug> and a worktree per agent, nothing merged.
+func TestSwarmWorktreeMode(t *testing.T) {
+	e := &engine{answer: func(*http.Request, int, int) (int, string) { return 200, reply("done") }}
+	cfg, repo := fixture(t, 2, e)
+	s, err := New(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rep, err := s.Run(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Kind != workspace.KindWorktree {
+		t.Fatalf("kind %q", rep.Kind)
+	}
+	for i, r := range rep.Results {
+		want := fmt.Sprintf("swarm/t/%02d-task-%d", i+1, i)
+		if r.Status != agent.StatusDone || r.Branch != want || filepath.Base(r.Worktree) != want[len("swarm/t/"):] {
+			t.Fatalf("agent %d: %+v", i, r)
+		}
+		if got := git(t, r.Worktree, "rev-parse", "--abbrev-ref", "HEAD"); got != want {
+			t.Errorf("agent %d on %s", i, got)
+		}
+		e.mu.Lock()
+		tools := gjson.GetBytes(e.bodies[i][0], "tools.0.function.description").String()
+		e.mu.Unlock()
+		if strings.Contains(tools, "Virtual Git") {
+			t.Errorf("worktree mode got the vg note: %s", tools)
+		}
+	}
+	out := rep.Format()
+	if !strings.Contains(out, "branch swarm/t/01-task-0") || !strings.Contains(out, "    worktree ") ||
+		!strings.Contains(out, "Nothing was merged") {
+		t.Fatalf("report:\n%s", out)
+	}
+	if st := git(t, repo, "status", "--porcelain"); st != "" {
+		t.Errorf("repository changed:\n%s", st)
+	}
+}
+
+// A24: 16 agents in a vg workspace send the same system message and shared
+// prefix byte for byte, their tool description carries the fixed note, and
+// the repository gets no branch and no worktree.
+func TestVGPrefix(t *testing.T) {
+	st := vgstub.New(t)
+	st.Reply(t, "next", 0, 0, vgstub.Next("shop/g1/t1", 11, "vg1-abc", "Task"), "")
+	st.Reply(t, "submit", 0, 0, vgstub.SubmitDone("shop/g1/t1", 11, "rev-1"), "")
+	e := &engine{answer: func(*http.Request, int, int) (int, string) { return 200, reply("done") }}
+	cfg, repo := fixture(t, 16, e)
+	branches0 := git(t, repo, "for-each-ref", "--format=%(refname)")
+	trees0 := git(t, repo, "worktree", "list", "--porcelain")
+	cfg.Workspace = st.VG()
+	cfg.Repo = ""
+	s, err := New(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rep, err := s.Run(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	sums := map[string]int{}
+	tools := map[string]int{}
+	dirs := map[string]bool{}
+	for i, r := range rep.Results {
+		if r.Status != agent.StatusDone {
+			t.Fatalf("agent %d: %s %v %s", i, r.Status, r.Err, r.Summary)
+		}
+		if len(e.bodies[i]) != 1 {
+			t.Fatalf("agent %d: %d requests", i, len(e.bodies[i]))
+		}
+		var msgs []json.RawMessage
+		if err := json.Unmarshal([]byte(gjson.GetBytes(e.bodies[i][0], "messages").Raw), &msgs); err != nil {
+			t.Fatal(err)
+		}
+		sums[HashMessages(msgs, 2)]++
+		desc := gjson.GetBytes(e.bodies[i][0], "tools.0.function.description").String()
+		if !strings.Contains(desc, workspace.VGNote) {
+			t.Fatalf("agent %d tool description without the note: %s", i, desc)
+		}
+		if !strings.Contains(gjson.ParseBytes(msgs[0]).Get("content").String(), workspace.VGNote) {
+			t.Fatalf("agent %d system prompt without the note", i)
+		}
+		tools[gjson.GetBytes(e.bodies[i][0], "tools").Raw]++
+		dirs[r.Worktree] = true
+		if _, err := os.Stat(filepath.Join(r.Worktree, ".git")); err == nil {
+			t.Errorf("agent %d: the draft is a git repository", i)
+		}
+	}
+	if len(sums) != 1 || len(tools) != 1 {
+		t.Fatalf("prefix hashes %v, tool descriptions %d", sums, len(tools))
+	}
+	if len(dirs) != 16 {
+		t.Fatalf("%d drafts", len(dirs))
+	}
+	if got := git(t, repo, "for-each-ref", "--format=%(refname)"); got != branches0 {
+		t.Errorf("refs changed:\n%s\nwas\n%s", got, branches0)
+	}
+	if got := git(t, repo, "worktree", "list", "--porcelain"); got != trees0 {
+		t.Errorf("worktrees changed:\n%s", got)
+	}
+	if st := git(t, repo, "status", "--porcelain"); st != "" {
+		t.Errorf("repository changed:\n%s", st)
+	}
+	calls := st.Calls()
+	for _, p := range []string{"task next", "draft open", "task submit"} {
+		n := 0
+		for _, c := range calls {
+			if strings.HasPrefix(c, p) {
+				n++
+			}
+		}
+		if n != 16 {
+			t.Errorf("%d calls of %s", n, p)
+		}
+	}
+	if out := rep.Format(); !strings.Contains(out, "task shop/g1/t1") || !strings.Contains(out, "    draft ") || !strings.Contains(out, "Drafts were handed in") {
+		t.Errorf("report:\n%s", out)
+	}
+	t.Logf("A24: 16 agents in vg drafts, 1 sha256 of system+prefix %s, 1 tool description; repository refs and worktrees unchanged",
+		firstKey(sums))
 }

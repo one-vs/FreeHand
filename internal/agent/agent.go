@@ -115,6 +115,10 @@ type Agent struct {
 	// LoraAdapter names the LoRA adapter of the engine for this agent; empty
 	// falls back to the config key "lora_adapter".
 	LoraAdapter string
+	// WorkspaceNote is a fixed sentence about the working directory added to
+	// the bash tool description and the system prompt (empty: nothing added).
+	// It must not depend on the session, so a shared prefix stays the same.
+	WorkspaceNote string
 	// User is the account named in the bash tool description (default: the
 	// current user).
 	User string
@@ -393,6 +397,9 @@ func (a *Agent) loadPrompt() {
 	if a.cfg.Get("progress_updates").Type == gjson.True {
 		text += progressPrompt
 	}
+	if a.WorkspaceNote != "" {
+		text = strings.TrimRight(text, "\n") + "\n\n" + a.WorkspaceNote + "\n"
+	}
 	a.prompt = text
 }
 
@@ -416,13 +423,13 @@ func (a *Agent) user() string {
 func (a *Agent) tools() []json.RawMessage {
 	if a.exec != nil {
 		info := a.exec.Describe()
-		return toolSpecsNote(a.user(), info.Name, info.Note)
+		return toolSpecsNote(a.user(), info.Name, joinNotes(info.Note, a.WorkspaceNote))
 	}
 	sh, name := a.shell()
 	if sh != nil {
 		name = sh.Kind.Name()
 	}
-	return ToolSpecsFor(a.user(), name)
+	return toolSpecsNote(a.user(), name, a.WorkspaceNote)
 }
 
 // ResolvedShell is the shell the bash tool runs commands in, or nil when none

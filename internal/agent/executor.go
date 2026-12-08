@@ -36,11 +36,11 @@ func NewExecutor(cfg *config.Doc) (tool.Executor, error) {
 		return nil, fmt.Errorf(`config.json: unknown "executor" %q: use "local" or "wsl"`, kind)
 	}
 	w := &sandbox.WSL{
-		Distro:      cfg.Get("wsl.distro").String(),
-		Network:     strings.ToLower(cfg.Get("wsl.network").String()),
-		MaxParallel: int(cfg.Get("wsl.max_parallel").Int()),
+		Distro:      cfg.GetPath(config.Path("wsl", "distro")).String(),
+		Network:     strings.ToLower(cfg.GetPath(config.Path("wsl", "network")).String()),
+		MaxParallel: int(cfg.GetPath(config.Path("wsl", "max_parallel")).Int()),
 	}
-	w.NoSandbox = cfg.Get("wsl.sandbox").Type == gjson.False
+	w.NoSandbox = cfg.GetPath(config.Path("wsl", "sandbox")).Type == gjson.False
 	return w, nil
 }
 

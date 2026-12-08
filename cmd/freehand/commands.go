@@ -621,6 +621,7 @@ func (a *app) cmdDoctor(*args) int {
 	}
 	a.shellRows(row, cfg)
 	a.executorRow(row, cfg)
+	a.workspaceRow(row, cfg)
 	if prob == "" {
 		row(&yes, "credentials", "configured")
 	} else {

@@ -15,6 +15,7 @@ import (
 	"github.com/one-vs/freehand-go/internal/config"
 	"github.com/one-vs/freehand-go/internal/session"
 	"github.com/one-vs/freehand-go/internal/usercommands"
+	"github.com/one-vs/freehand-go/internal/workspace"
 	"github.com/tidwall/gjson"
 )
 
@@ -76,6 +77,20 @@ func (a *app) runRoot(args *args, first string) int {
 				return 2
 			}
 		}
+	}
+	probe, _ := session.NewConfig(a.cwd, !args.has("task"), overrides)
+	kind, err := workspaceKind(args.str("workspace"), workspaceConfig(probe))
+	if err != nil {
+		a.errorf("%v", err)
+		return 2
+	}
+	if kind == workspace.KindVG {
+		if !args.has("task") || args.flag("cont") || args.has("resume") {
+			a.errorf("The vg workspace hands the draft in when a headless run ends: start a new run with -p TASK " +
+				"(not interactive, not -c or --resume), or use freehand swarm --workspace vg.")
+			return 2
+		}
+		a.vg = &vgRun{}
 	}
 	if args.has("task") {
 		return a.runPrint(args.str("task"), overrides, args.flag("json"), args.flag("cont"), args.has("resume"),
@@ -153,6 +168,19 @@ func (a *app) runPrint(task string, overrides *config.Doc, asJSON, cont, resumeG
 		if exp, ok := usercommands.Expand(a.cwd, t, trusted, replCommandNames()); ok {
 			t = exp
 		}
+		if a.vg != nil {
+			ctx, stop := a.interruptContext()
+			leased, rc, ok := a.openVGRun(ctx, d, t)
+			stop()
+			if !ok {
+				_ = session.Remove(d)
+				return rc
+			}
+			defer a.vgClose()
+			if leased != "" {
+				t += "\n\nThe Virtual Git task:\n" + leased
+			}
+		}
 		block := session.ContextBlock(a.cwd, 0, trusted, nil)
 		if err := os.WriteFile(filepath.Join(d, "task.md"), []byte(block+t+"\n"), 0o644); err != nil {
 			a.errorf("%v", err)
@@ -215,10 +243,19 @@ func (a *app) runHeadless(d string, jsonOut io.Writer, message string, overrides
 	defer stop()
 	var status, summary string
 	var rc int
+	if message == "" && a.vg != nil && a.vg.ws != nil {
+		ag.WorkspaceNote = a.vg.ws.Note()
+	}
 	if message == "" {
 		rc, err = ag.Run(ctx)
 		m := metaOf(ag)
 		status, summary = m.Get("status").String(), m.Get("finish_summary").String()
+		if err == nil && a.vg != nil && a.vg.ws != nil {
+			status, summary, err = workspace.HandIn(ctx, a.vg.ws, a.vg.h, ag, a.vg.h.Title, a.vg.max)
+			if status == workspace.StatusChecksFailed || status == workspace.StatusStaleLease || status == agent.StatusError {
+				rc = 1
+			}
+		}
 	} else {
 		if _, err = ag.Start(); err == nil {
 			if overrides != nil {

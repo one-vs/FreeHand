@@ -42,6 +42,7 @@ func helpSurface(text string) map[string]bool {
 // knownDifferences are intended differences from the recorded command line.
 var knownDifferences = map[string]bool{
 	"root: only here: choice swarm": true, // the swarm command
+	"root: only here: --workspace":  true, // the workspace of a headless run (worktree or vg)
 }
 
 func TestHelpMatchesRecordedSurface(t *testing.T) {

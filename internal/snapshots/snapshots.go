@@ -180,6 +180,23 @@ type Overwritten struct {
 const NoGit = "git is not installed: file checkpoints are off (/undo, /rewind of files and /diff are unavailable); " +
 	"the agent works as usual. Install Git to turn them on."
 
+// InDraft is Snapshots.Disabled in a session whose workspace is a Virtual Git
+// draft (config key "workspace": "vg"): the harness runs no git command there.
+const InDraft = "file checkpoints are off in a Virtual Git draft (/undo, /rewind of files and /diff are unavailable); " +
+	"the draft is handed in with vg task submit and keeps its revisions in Virtual Git."
+
+// inDraft reports whether the session config in sessionDir selects the vg workspace.
+func inDraft(sessionDir string) bool {
+	raw, err := os.ReadFile(filepath.Join(sessionDir, "config.json"))
+	if err != nil {
+		return false
+	}
+	var c struct {
+		Workspace string `json:"workspace"`
+	}
+	return json.Unmarshal(raw, &c) == nil && strings.EqualFold(strings.TrimSpace(c.Workspace), "vg")
+}
+
 // New returns the snapshots of the session in sessionDir working in workdir.
 func New(sessionDir, workdir string) *Snapshots {
 	s := &Snapshots{Index: filepath.Join(sessionDir, "snapshots.json"), Workdir: workdir}
@@ -190,7 +207,9 @@ func New(sessionDir, workdir string) *Snapshots {
 		s.GitDir = StoreFor(workdir)
 	}
 	w := resolve(workdir)
-	if h, err := os.UserHomeDir(); err == nil && w == resolve(h) || w == filepath.Dir(w) {
+	if inDraft(sessionDir) {
+		s.Disabled = InDraft
+	} else if h, err := os.UserHomeDir(); err == nil && w == resolve(h) || w == filepath.Dir(w) {
 		s.Disabled = "undo is off when working directly in " + workdir
 	} else if _, err := exec.LookPath("git"); err != nil {
 		s.Disabled = NoGit
@@ -203,6 +222,10 @@ func New(sessionDir, workdir string) *Snapshots {
 func (s *Snapshots) locked(fn func() error) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.Disabled == InDraft {
+		// No store in a draft: fn sees the session's own list only, and git does not run.
+		return fn()
+	}
 	if err := os.MkdirAll(s.GitDir, 0o755); err != nil {
 		return &Error{err.Error()}
 	}
@@ -220,6 +243,9 @@ func cleanEnv() []string {
 }
 
 func (s *Snapshots) run(dir string, stdin []byte, args ...string) ([]byte, []byte, int, error) {
+	if s.Disabled == InDraft {
+		return nil, nil, -1, &Error{InDraft}
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), Timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "git", args...)

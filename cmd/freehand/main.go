@@ -15,12 +15,15 @@ import (
 	"github.com/one-vs/freehand-go/internal/config"
 	"github.com/one-vs/freehand-go/internal/mcp"
 	"github.com/one-vs/freehand-go/internal/sandbox"
+	"github.com/one-vs/freehand-go/internal/workspace"
 )
 
 // Version is the release version.
 const Version = agent.Version
 
 var providers = []string{config.ProviderResponses, config.ProviderChat, config.ProviderAnthropic, config.ProviderCopilot}
+
+var workspaceKinds = []string{workspace.KindWorktree, workspace.KindVG}
 
 // app is one run of the command: its streams and working directory.
 type app struct {
@@ -33,6 +36,9 @@ type app struct {
 	// interrupts delivers Ctrl-C; nil when none is watched.
 	interrupts <-chan os.Signal
 	root       *command
+	// vg is the vg workspace of a headless run; nil works in place.
+	vg      *vgRun
+	vgClose func()
 }
 
 func main() {
@@ -58,7 +64,7 @@ func (a *app) printf(format string, v ...any) { fmt.Fprintf(a.stdout, format+"\n
 
 // valueOptions take a value; firstMessage skips it.
 var valueOptions = map[string]bool{"-p": true, "--print": true, "--model": true, "--effort": true, "--provider": true,
-	"--api-base": true, "--api-key-env": true}
+	"--api-base": true, "--api-key-env": true, "--workspace": true}
 
 // firstMessage takes `freehand "fix the failing test"` apart: a first word that is
 // not a subcommand is the session's first message.
@@ -187,6 +193,9 @@ func (a *app) parser() *command {
 		help: "API base URL, e.g. https://openrouter.ai/api/v1 for --provider openai-chat"})
 	root.add(&option{names: []string{"--api-key-env"}, dest: "api_key_env", kind: flagValue,
 		help: "environment variable that holds the API key"})
+	root.add(&option{names: []string{"--workspace"}, dest: "workspace", kind: flagValue, choices: workspaceKinds,
+		help: "with -p: worktree (work in the current directory, the default) or vg (lease the Virtual Git task vg.addr, " +
+			"work in its draft and hand it in); default: the config key workspace"})
 
 	keyServices := []string{"chatgpt", "copilot"}
 	for _, s := range config.Services {
@@ -349,6 +358,9 @@ func (a *app) parser() *command {
 	p.add(&option{names: []string{"--tasks"}, dest: "tasks", kind: flagValue, metavar: "FILE", help: "the tasks, one agent each"})
 	p.add(&option{names: []string{"-j"}, dest: "jobs", kind: flagValue, isInt: true, metavar: "N",
 		help: "agents at a time (default: swarm.max_parallel)"})
+	p.add(&option{names: []string{"--workspace"}, dest: "workspace", kind: flagValue, choices: workspaceKinds,
+		help: "where each agent works: worktree (a git worktree and branch each, the default) or vg (a Virtual Git draft " +
+			"of its task, handed in with vg task submit); default: the config key workspace"})
 	p.run = a.cmdSwarm
 	return root
 }

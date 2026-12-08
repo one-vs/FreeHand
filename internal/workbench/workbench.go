@@ -334,10 +334,13 @@ func (w *Workbench) get(action string, data map[string]any) any {
 	case "files":
 		return listFiles(s, cwd, data)
 	case "git":
+		requireGit(s)
 		return gitStatus(cwd)
 	case "git-commit":
+		requireGit(s)
 		return gitCommit(cwd, data)
 	case "git-diff":
+		requireGit(s)
 		return gitDiff(cwd, data)
 	case "terminals":
 		after := intOf(data["after"], 0)
@@ -395,6 +398,7 @@ func (w *Workbench) post(action string, data map[string]any) any {
 		runCmd(cwd, args, 20*time.Second)
 		return map[string]any{"ok": true}
 	case "git":
+		requireGit(s)
 		return w.gitAction(cwd, data)
 	}
 	panic(Fail(http.StatusNotFound, "Not found."))

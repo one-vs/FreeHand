@@ -175,3 +175,61 @@ func TestDisabledInHome(t *testing.T) {
 		t.Fatal("snapshots should be off in the home directory")
 	}
 }
+
+// A directory that is not a git repository keeps its checkpoints in the
+// private store all the same.
+func TestPlainDirWithoutGit(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git not installed")
+	}
+	t.Setenv(home.EnvHome, t.TempDir())
+	w := t.TempDir()
+	s := New(t.TempDir(), w)
+	write(t, w, "a.txt", "one\n")
+	c := s.Checkpoint("first")
+	if c == "" {
+		t.Fatalf("checkpoint failed: %s", s.Disabled)
+	}
+	write(t, w, "a.txt", "two\n")
+	if err := s.FinishLast(); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, ok, err := s.Undo(false, false); err != nil || !ok {
+		t.Fatalf("undo: %v %v", ok, err)
+	}
+	if got, _ := read(t, w, "a.txt"); got != "one\n" {
+		t.Fatalf("a.txt %q", got)
+	}
+	if _, err := os.Stat(filepath.Join(w, ".git")); err == nil {
+		t.Fatal("a .git appeared in the directory")
+	}
+}
+
+// In a Virtual Git draft session the checkpoints are off with a message, and
+// no git command runs.
+func TestDisabledInDraft(t *testing.T) {
+	t.Setenv(home.EnvHome, t.TempDir())
+	w := t.TempDir()
+	sess := t.TempDir()
+	write(t, sess, "config.json", `{"workspace": "vg", "workdir": "x"}`)
+	s := New(sess, w)
+	if s.Disabled != InDraft {
+		t.Fatalf("disabled %q", s.Disabled)
+	}
+	write(t, w, "a.txt", "one\n")
+	if c := s.Checkpoint("first"); c != "" {
+		t.Fatalf("checkpoint %q", c)
+	}
+	if err := s.FinishLast(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Diff("HEAD", "", 100, ""); err == nil || !strings.Contains(err.Error(), "Virtual Git") {
+		t.Fatalf("diff: %v", err)
+	}
+	if _, _, ok, err := s.Undo(false, false); ok || err != nil {
+		t.Fatalf("undo: %v %v", ok, err)
+	}
+	if entries, _ := os.ReadDir(filepath.Join(os.Getenv(home.EnvHome), "snapshots")); len(entries) > 0 {
+		t.Fatalf("a snapshot store was made: %v", entries)
+	}
+}

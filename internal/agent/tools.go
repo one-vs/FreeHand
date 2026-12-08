@@ -3,6 +3,7 @@ package agent
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 )
 
 const bashDescription = "Run a bash command (bash -lc) as %s in the workdir from config.json. Returns combined stdout+stderr and the " +
@@ -39,6 +40,17 @@ func ToolSpecs(user string) []json.RawMessage { return ToolSpecsFor(user, "") }
 // (Windows PowerShell 5.1), or anything else for bash. The tool is named bash
 // either way.
 func ToolSpecsFor(user, shell string) []json.RawMessage { return toolSpecsNote(user, shell, "") }
+
+// joinNotes joins the non-empty notes with a space.
+func joinNotes(notes ...string) string {
+	var kept []string
+	for _, n := range notes {
+		if n != "" {
+			kept = append(kept, n)
+		}
+	}
+	return strings.Join(kept, " ")
+}
 
 // toolSpecsNote is ToolSpecsFor with note, a sentence about where commands
 // run, appended to the description.

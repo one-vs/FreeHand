@@ -3,8 +3,10 @@ package workbench
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"net/url"
 	"os"
 	"os/exec"
@@ -445,4 +447,27 @@ func InRelatedWorktree(cwd, path string) (ok bool) {
 		return ok && samePath(t2, root) && samePath(c2, common)
 	}
 	return false
+}
+
+// InDraft is the answer of the git panel in a session whose workspace is a
+// Virtual Git draft (session config "workspace": "vg").
+const InDraft = "The git panel is off in a Virtual Git draft: the folder is not a git repository, and the draft " +
+	"is handed in with vg task submit."
+
+// requireGit refuses git actions in a Virtual Git draft session, so that no
+// git command runs in the draft.
+func requireGit(s Session) {
+	if s.Dir == "" {
+		return
+	}
+	raw, err := os.ReadFile(filepath.Join(s.Dir, "config.json"))
+	if err != nil {
+		return
+	}
+	var c struct {
+		Workspace string `json:"workspace"`
+	}
+	if json.Unmarshal(raw, &c) == nil && strings.EqualFold(strings.TrimSpace(c.Workspace), "vg") {
+		panic(Fail(http.StatusConflict, "%s", InDraft))
+	}
 }

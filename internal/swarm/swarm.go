@@ -6,12 +6,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/one-vs/freehand-go/internal/agent"
+	"github.com/one-vs/freehand-go/internal/workspace"
 )
 
 // MaxParallel is the most agents a swarm runs at once.
@@ -24,10 +24,23 @@ const StatusCancelled = "cancelled"
 type Task struct {
 	Title string
 	Text  string
+	// Addr names the Virtual Git task of a vg workspace; empty takes the
+	// configured one.
+	Addr string
 }
+
+// StatusNothing marks an agent that did not start because its workspace had
+// no task for it (nothing to do, or the task is held by another worker).
+const StatusNothing = "not_started"
 
 // Config describes a swarm run.
 type Config struct {
+	// Workspace opens each agent's directory; nil is a workspace.Worktree on
+	// Repo, Base, Root and RunID.
+	Workspace workspace.Workspace
+	// MaxResubmits bounds how often failed checks go back to an agent
+	// (default workspace.DefaultMaxResubmits; negative: none).
+	MaxResubmits int
 	// Repo is a directory inside the git repository the agents work on.
 	Repo string
 	// Base is the commit the worktrees start from (default HEAD).
@@ -64,6 +77,8 @@ type Result struct {
 
 // Report is the outcome of a swarm run.
 type Report struct {
+	// Kind is the workspace kind of the run.
+	Kind      string
 	PrefixSHA string
 	Results   []Result
 }
@@ -72,7 +87,6 @@ type Report struct {
 type Swarm struct {
 	cfg     Config
 	mu      sync.Mutex
-	gitMu   sync.Mutex
 	cancels map[int]context.CancelFunc
 	stopped map[int]bool
 }
@@ -94,6 +108,12 @@ func New(cfg Config) (*Swarm, error) {
 	if cfg.RunID == "" {
 		cfg.RunID = time.Now().Format("20060102-150405")
 	}
+	if cfg.Workspace == nil {
+		cfg.Workspace = &workspace.Worktree{Repo: cfg.Repo, Base: cfg.Base, Root: cfg.Root, RunID: cfg.RunID}
+	}
+	if cfg.MaxResubmits == 0 {
+		cfg.MaxResubmits = workspace.DefaultMaxResubmits
+	}
 	return &Swarm{cfg: cfg, cancels: map[int]context.CancelFunc{}, stopped: map[int]bool{}}, nil
 }
 
@@ -111,16 +131,10 @@ func (s *Swarm) Cancel(i int) {
 // Cancelling ctx stops every agent: running model calls are dropped and the
 // process trees of running commands are killed.
 func (s *Swarm) Run(ctx context.Context) (*Report, error) {
-	repo, err := RepoRoot(ctx, s.cfg.Repo)
-	if err != nil {
-		return nil, err
-	}
-	root := s.cfg.Root
-	if root == "" {
-		root = filepath.Join(filepath.Dir(repo), filepath.Base(repo)+"-swarm", s.cfg.RunID)
-	}
-	if err := os.MkdirAll(root, 0o755); err != nil {
-		return nil, err
+	if p, ok := s.cfg.Workspace.(interface{ Prepare(context.Context) error }); ok {
+		if err := p.Prepare(ctx); err != nil {
+			return nil, err
+		}
 	}
 	results := make([]Result, len(s.cfg.Tasks))
 	sem := make(chan struct{}, s.cfg.Max)
@@ -136,35 +150,19 @@ func (s *Swarm) Run(ctx context.Context) (*Report, error) {
 				return
 			}
 			defer func() { <-sem }()
-			results[i] = s.runOne(ctx, repo, root, i, t)
+			results[i] = s.runOne(ctx, i, t)
 		}()
 	}
 	wg.Wait()
 	if err := s.cfg.Prefix.Check(); err != nil {
 		return nil, err
 	}
-	return &Report{PrefixSHA: s.cfg.Prefix.SHA, Results: results}, ctx.Err()
+	return &Report{Kind: s.cfg.Workspace.Kind(), PrefixSHA: s.cfg.Prefix.SHA, Results: results}, ctx.Err()
 }
 
-var unsafeChars = regexp.MustCompile(`[^a-z0-9]+`)
-
-func slug(title string) string {
-	s := strings.Trim(unsafeChars.ReplaceAllString(strings.ToLower(title), "-"), "-")
-	if len(s) > 32 {
-		s = strings.TrimRight(s[:32], "-")
-	}
-	if s == "" {
-		s = "task"
-	}
-	return s
-}
-
-func (s *Swarm) runOne(ctx context.Context, repo, root string, i int, t Task) Result {
+func (s *Swarm) runOne(ctx context.Context, i int, t Task) Result {
 	start := time.Now()
-	name := fmt.Sprintf("%02d-%s", i+1, slug(t.Title))
-	r := Result{Index: i, Task: t.Title, Branch: "swarm/" + s.cfg.RunID + "/" + name,
-		Worktree: filepath.Join(root, name)}
-	defer func() { r.Duration = time.Since(start) }()
+	r := Result{Index: i, Task: t.Title}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	s.mu.Lock()
@@ -187,26 +185,36 @@ func (s *Swarm) runOne(ctx context.Context, repo, root string, i int, t Task) Re
 	if stopped {
 		return fail(context.Canceled)
 	}
-	// git takes locks in the shared repository; worktrees are added one at a time.
-	s.gitMu.Lock()
-	err := AddWorktree(ctx, repo, r.Worktree, r.Branch, s.cfg.Base)
-	s.gitMu.Unlock()
+	ws := s.cfg.Workspace
+	h, err := ws.Open(ctx, workspace.Task{Index: i, Title: t.Title, Text: t.Text, Addr: t.Addr})
+	r.Branch, r.Worktree = h.Label, h.Dir
+	if errors.Is(err, workspace.ErrNothing) || errors.Is(err, workspace.ErrHeld) {
+		r.Status, r.Summary, r.Duration = StatusNothing, err.Error(), time.Since(start)
+		return r
+	}
 	if err != nil {
 		return fail(err)
 	}
-	dir, err := s.cfg.NewSession(i, t, r.Worktree)
+	defer func() { _ = ws.Close(context.WithoutCancel(ctx), h) }()
+	dir, err := s.cfg.NewSession(i, t, h.Dir)
 	if err != nil {
 		return fail(err)
 	}
 	r.Session = dir
-	if err := os.WriteFile(filepath.Join(dir, "task.md"), []byte(t.Text), 0o644); err != nil {
+	text := t.Text
+	if strings.TrimSpace(text) == "" {
+		text = h.Text
+	}
+	if err := os.WriteFile(filepath.Join(dir, "task.md"), []byte(text), 0o644); err != nil {
 		return fail(err)
 	}
 	a, err := agent.New(dir)
 	if err != nil {
 		return fail(err)
 	}
+	defer a.Close()
 	a.Prefix = s.cfg.Prefix.Items()
+	a.WorkspaceNote = ws.Note()
 	if s.cfg.Setup != nil {
 		s.cfg.Setup(i, a)
 	}
@@ -218,6 +226,16 @@ func (s *Swarm) runOne(ctx context.Context, repo, root string, i int, t Task) Re
 		return fail(ctx.Err())
 	}
 	if err != nil {
+		return fail(err)
+	}
+	title := t.Title
+	if h.Title != "" && workspace.IsAddr(title) {
+		title = h.Title
+	}
+	if _, _, err := workspace.HandIn(ctx, ws, h, a, title, s.cfg.MaxResubmits); err != nil {
+		if ctx.Err() != nil {
+			return fail(ctx.Err())
+		}
 		return fail(err)
 	}
 	r.Status, r.Summary = readResult(dir)
@@ -281,20 +299,28 @@ func ParseTasks(text string) []Task {
 func (r *Report) Format() string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "swarm: %d agents, prefix sha256 %s\n", len(r.Results), r.PrefixSHA)
+	label, dir := "branch", "worktree"
+	if r.Kind == workspace.KindVG {
+		label, dir = "task", "draft"
+	}
 	for _, x := range r.Results {
-		line := fmt.Sprintf("%2d. [%s] %s  branch %s  (%s)", x.Index+1, x.Status, x.Task, x.Branch,
+		line := fmt.Sprintf("%2d. [%s] %s  %s %s  (%s)", x.Index+1, x.Status, x.Task, label, x.Branch,
 			x.Duration.Round(time.Millisecond))
 		if x.Err != nil && x.Status != StatusCancelled {
 			line += "  error: " + x.Err.Error()
 		}
 		b.WriteString(line + "\n")
 		if x.Worktree != "" {
-			fmt.Fprintf(&b, "    worktree %s\n", x.Worktree)
+			fmt.Fprintf(&b, "    %s %s\n", dir, x.Worktree)
 		}
 		if x.Session != "" {
 			fmt.Fprintf(&b, "    session %s\n", x.Session)
 		}
 	}
-	b.WriteString("Nothing was merged; review each branch and merge it yourself.\n")
+	if r.Kind == workspace.KindVG {
+		b.WriteString("Drafts were handed in through Virtual Git; the owner accepts or rejects each revision.\n")
+	} else {
+		b.WriteString("Nothing was merged; review each branch and merge it yourself.\n")
+	}
 	return b.String()
 }

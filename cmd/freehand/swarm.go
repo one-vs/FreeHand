@@ -4,16 +4,21 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/one-vs/freehand-go/internal/config"
 	"github.com/one-vs/freehand-go/internal/session"
 	"github.com/one-vs/freehand-go/internal/swarm"
+	"github.com/one-vs/freehand-go/internal/workspace"
 )
 
-// cmdSwarm runs one agent per task of --tasks, all sharing --plan, each in a git
-// worktree of its own, at most -j at a time (default swarm.max_parallel, at most
-// 16). Every session uses the local-engine profile so the shared prefix stays
-// byte-identical. The report goes to stdout; nothing is merged.
+// cmdSwarm runs one agent per task of --tasks, all sharing --plan, at most -j
+// at a time (default swarm.max_parallel, at most 16). Each agent works in a
+// git worktree of its own, or with --workspace vg in a Virtual Git draft of
+// its task (a task whose title is an address project/goal/task leases that
+// task; others take vg.addr or any ready task of vg.goal). Every session uses
+// the local-engine profile so the shared prefix stays byte-identical. The
+// report goes to stdout; nothing is merged.
 func (a *app) cmdSwarm(args *args) int {
 	if args.str("plan") == "" || args.str("tasks") == "" {
 		a.errorf("swarm needs --plan FILE and --tasks FILE.")
@@ -48,13 +53,23 @@ func (a *app) cmdSwarm(args *args) int {
 		a.errorf("%v", err)
 		return 1
 	}
-	s, err := swarm.New(swarm.Config{
+	wcfg := workspaceConfig(probe)
+	kind, err := workspaceKind(args.str("workspace"), wcfg)
+	if err != nil {
+		a.errorf("%v", err)
+		return 2
+	}
+	ctx, stop := a.interruptContext()
+	defer stop()
+	runID := time.Now().Format("20060102-150405")
+	cfg := swarm.Config{
 		Repo:   a.cwd,
+		RunID:  runID,
 		Prefix: swarm.BuildPrefix(probe.String("provider"), string(plan)),
 		Tasks:  tasks,
 		Max:    jobs,
-		NewSession: func(_ int, _ swarm.Task, worktree string) (string, error) {
-			d, err := session.Create(worktree, session.CreateOptions{Overrides: overrides})
+		NewSession: func(_ int, _ swarm.Task, dir string) (string, error) {
+			d, err := session.Create(dir, session.CreateOptions{Overrides: overrides})
 			if err != nil {
 				return "", err
 			}
@@ -68,18 +83,36 @@ func (a *app) cmdSwarm(args *args) int {
 				return "", err
 			}
 			_ = doc.Set("profile", "local-engine")
+			if kind == workspace.KindVG {
+				setVGSession(doc, wcfg)
+			} else {
+				_ = doc.Set("workspace", kind)
+			}
 			return d, config.WriteSessionConfig(path, doc)
 		},
 		Started: func(i int, r swarm.Result) {
 			a.errorf("swarm: agent %d started: %s (%s)", i+1, r.Task, r.Branch)
 		},
-	})
+	}
+	if kind == workspace.KindVG {
+		v, closeVG, err := newVG(ctx, wcfg, runID)
+		if err != nil {
+			a.errorf("%v", err)
+			return 2
+		}
+		defer closeVG()
+		for i := range cfg.Tasks {
+			if workspace.IsAddr(cfg.Tasks[i].Title) {
+				cfg.Tasks[i].Addr = strings.TrimSpace(cfg.Tasks[i].Title)
+			}
+		}
+		cfg.Workspace, cfg.MaxResubmits = v, maxResubmits(wcfg)
+	}
+	s, err := swarm.New(cfg)
 	if err != nil {
 		a.errorf("%v", err)
 		return 2
 	}
-	ctx, stop := a.interruptContext()
-	defer stop()
 	rep, err := s.Run(ctx)
 	if rep == nil {
 		a.errorf("%v", err)

@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/tidwall/gjson"
@@ -18,17 +19,21 @@ import (
 // ResponsesProvider speaks the OpenAI Responses API (also the ChatGPT sign-in
 // route). The transcript is the request's "input" item list.
 type ResponsesProvider struct {
-	Client *http.Client // nil: DefaultClient
+	Client *http.Client // nil: DefaultClient (also for the WebSocket upgrade)
+	// Steerable: someone types into this session, so a call may go over the
+	// WebSocket mode where Steer reaches the running response (see useWS).
+	Steerable bool
+
+	mu     sync.Mutex
+	wsOff  bool    // the WebSocket mode failed: HTTP SSE from now on
+	active *wsCall // the WebSocket call in flight
 }
 
-// NewResponses returns the Responses provider (HTTP SSE transport).
+// NewResponses returns the Responses provider (HTTP SSE; WebSocket when Steerable).
 func NewResponses() *ResponsesProvider { return &ResponsesProvider{} }
 
 // Format implements Provider.
 func (p *ResponsesProvider) Format() string { return Responses }
-
-// Steer implements Provider: the HTTP transport cannot steer a running response.
-func (p *ResponsesProvider) Steer(context.Context, string) error { return ErrUnsupported }
 
 // unsentID are item types that go out without their "id": with store=false nothing
 // refers to them, and an upstream that pools connections rejects an id minted on
@@ -115,11 +120,34 @@ func (p *ResponsesProvider) URL(req *Request) string {
 func (p *ResponsesProvider) Call(ctx context.Context, req *Request, sink func(Event)) (*Response, error) {
 	s := settings{req.Config}
 	r := &retrier{req: req, s: s}
+	lastWS := false
+	r.fallback = func(detail string) bool {
+		if !lastWS || p.httpOnly() {
+			return false
+		}
+		p.fallbackHTTP(sink, detail)
+		return true
+	}
 	return r.run(ctx, func(ctx context.Context, creds Credentials, st *attemptState) (*Response, error) {
 		t0 := time.Now()
 		body := p.Body(req, creds.Kind == "chatgpt")
 		if req.Hooks.OnSend != nil {
 			req.Hooks.OnSend(body, "input")
+		}
+		lastWS = false
+		if p.useWS(s) {
+			lastWS = true
+			resp, err := p.callWS(ctx, req, creds.Token, body, sink, st)
+			var fb *wsFallback
+			if !errors.As(err, &fb) {
+				if resp != nil {
+					resp.Transport = "websocket"
+					resp.Latency = time.Since(t0)
+				}
+				return resp, err
+			}
+			lastWS = false
+			p.fallbackHTTP(sink, fb.detail)
 		}
 		x := &exchange{
 			client: p.Client, url: p.URL(req), header: p.Headers(req, creds.Token), body: body,

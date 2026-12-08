@@ -55,6 +55,8 @@ func New(format string) (Provider, error) {
 		return NewResponses(), nil
 	case Chat:
 		return NewChat(), nil
+	case Anthropic:
+		return NewAnthropic(), nil
 	}
 	return nil, errors.New("provider: unknown provider " + format)
 }

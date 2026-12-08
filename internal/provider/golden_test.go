@@ -35,6 +35,8 @@ func formatOf(path string) (format, suffix string) {
 		return Responses, "/responses"
 	case strings.HasSuffix(path, "/chat/completions"):
 		return Chat, "/chat/completions"
+	case strings.HasSuffix(path, "/v1/messages?beta=true"):
+		return Anthropic, "/v1/messages?beta=true"
 	}
 	return "", ""
 }
@@ -80,8 +82,45 @@ func requestInputs(t *testing.T, format string, body []byte) (cfg map[string]any
 				cfg["max_output_tokens"] = v.Int()
 			}
 		}
+	case Anthropic:
+		prompt = b.Get("system").String()
+		for _, m := range b.Get("messages").Array() {
+			items = append(items, json.RawMessage(m.Raw))
+		}
+		for _, x := range b.Get("tools").Array() {
+			spec := `{"type": "function"}`
+			spec, _ = sjson.SetRaw(spec, "name", x.Get("name").Raw)
+			spec, _ = sjson.SetRaw(spec, "description", x.Get("description").Raw)
+			spec, _ = sjson.SetRaw(spec, "parameters", x.Get("input_schema").Raw)
+			tools = append(tools, json.RawMessage(spec))
+		}
+		cfg["max_output_tokens"] = b.Get("max_tokens").Int()
+		if e := b.Get("output_config.effort"); e.Exists() {
+			cfg["reasoning_effort"] = e.String()
+		} else if b.Get("thinking.type").String() == "disabled" {
+			cfg["reasoning_effort"] = "none"
+		}
+		if b.Get("thinking.display").Exists() {
+			cfg["reasoning_summary"] = "auto"
+		}
+		if b.Get("tool_choice.disable_parallel_tool_use").Bool() {
+			cfg["parallel_tool_calls"] = false
+		}
 	}
 	return
+}
+
+// newProvider: Anthropic requests of one scenario share a provider (its cache
+// breakpoints follow the earlier requests).
+func newProvider(format string, shared *Provider) Provider {
+	if format != Anthropic {
+		p, _ := New(format)
+		return p
+	}
+	if *shared == nil {
+		*shared = NewAnthropic()
+	}
+	return *shared
 }
 
 func TestGoldenHTTP(t *testing.T) {
@@ -135,6 +174,7 @@ func runGolden(t *testing.T, sc *golden.Scenario, format string) {
 	}
 	_, rw := rewritten[sc.Name]
 	ok := 0
+	var shared Provider
 	for _, ex := range sc.Exchanges {
 		srv := golden.NewServer(t, ex.Reply)
 		_, suffix := formatOf(ex.Path)
@@ -156,13 +196,19 @@ func runGolden(t *testing.T, sc *golden.Scenario, format string) {
 		if a := ex.Headers["authorization"]; a != "" {
 			token = "fake-key"
 		}
+		if a := ex.Headers["x-api-key"]; a != "" { // recorded as <KEY:last4>
+			token = "fake-" + strings.TrimSuffix(strings.TrimPrefix(a, "<KEY:"), ">")
+		}
 		req := &Request{Items: items, Prompt: prompt, Tools: tools, Config: doc, SessionID: testSession,
 			UserAgent: "freehand/0.1.3", Hooks: Hooks{
 				Credentials: func(context.Context, bool) (Credentials, error) {
 					return Credentials{Token: token, Kind: "api_key"}, nil
 				},
 			}}
-		p, _ := New(format)
+		p := newProvider(format, &shared)
+		if a, isA := p.(*AnthropicProvider); isA && rw {
+			a.ResetCachePoints() // the harness replaced the history between these requests
+		}
 		var events []Event
 		resp, callErr := p.Call(context.Background(), req, func(e Event) { events = append(events, e) })
 
@@ -178,13 +224,22 @@ func runGolden(t *testing.T, sc *golden.Scenario, format string) {
 		if eq, d := golden.EqualOrdered(body, ex.Body); !eq {
 			t.Errorf("request %d body differs (items from transcript prefix: %v): %s", ex.N, fromPrefix, d)
 		}
-		if got[0].Path != ex.Path {
-			t.Errorf("request %d path %q, want %q", ex.N, got[0].Path, ex.Path)
+		wantPath := ex.Path
+		if format == Anthropic { // the replay server records the path only; the query is checked in anthropic_test.go
+			wantPath, _, _ = strings.Cut(wantPath, "?")
+		}
+		if got[0].Path != wantPath {
+			t.Errorf("request %d path %q, want %q", ex.N, got[0].Path, wantPath)
 		}
 		for h, want := range ex.Headers {
 			v := got[0].Header.Get(h)
-			if h == "authorization" {
+			switch {
+			case h == "authorization":
 				v = "Bearer " + golden.MaskKey(strings.TrimPrefix(v, "Bearer "))
+			case h == "x-api-key":
+				v = golden.MaskKey(v)
+			case h == "user-agent" && format == Anthropic: // recorded from another client; this one names itself
+				want = req.UserAgent
 			}
 			if v != want {
 				t.Errorf("request %d header %s = %q, want %q", ex.N, h, v, want)

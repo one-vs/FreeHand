@@ -46,6 +46,9 @@ type retrier struct {
 	req    *Request
 	s      settings
 	waited time.Duration
+	// fallback, once stream retries are spent, may switch the call to another
+	// transport (WebSocket to HTTP SSE); true restarts the retry count.
+	fallback func(detail string) bool
 }
 
 func (c *retrier) delay(n int) time.Duration {
@@ -238,7 +241,28 @@ func (c *retrier) run(ctx context.Context, send sendFunc) (*Response, error) {
 			return nil, err
 		}
 		if retries >= limit {
-			break
+			if c.fallback == nil {
+				break
+			}
+			if wait != nil {
+				ok, serr := c.backoff(ctx, RetryInfo{Reason: reason, Status: status, Wait: *wait, Attempt: retries,
+					Detail: detail, Layer: "stream", MaxRetries: limit})
+				if serr != nil {
+					return nil, serr
+				}
+				if !ok {
+					break
+				}
+			}
+			fd := detail
+			if fd == "" {
+				fd = reason
+			}
+			if !c.fallback(fd) {
+				break
+			}
+			retries = 0
+			continue
 		}
 		d := c.delay(retries)
 		if wait != nil {

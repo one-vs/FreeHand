@@ -32,6 +32,7 @@ import (
 	"time"
 
 	"github.com/one-vs/freehand-go/internal/control"
+	"github.com/one-vs/freehand-go/internal/workbench"
 )
 
 // BodyMax is the largest request body (a message may carry a few images).
@@ -49,9 +50,20 @@ type Server struct {
 	// Workbench, when set, serves /api/workbench/... (after the same checks as
 	// every other route). It may reach sessions through Session.
 	Workbench http.Handler
+	// Export serves GET /api/sessions/{id}/export, PDF serves GET
+	// /api/sessions/{id}/pdf and MCP serves /api/mcp and /api/mcp/...; each is
+	// called after the same checks as every other route, and a nil one is not found.
+	Export, PDF, MCP http.Handler
+	// HTMLPreview, when set, is the address an HTML file of a session is shown at.
+	HTMLPreview func(path string) string
+	// OnShutdown, when set, is how POST /api/shutdown stops a background server.
+	OnShutdown func()
 
-	port   atomic.Int64
-	active atomic.Int64 // unix nanoseconds of the last request
+	bench   *workbench.Workbench
+	signin  signin
+	started float64
+	port    atomic.Int64
+	active  atomic.Int64 // unix nanoseconds of the last request
 
 	mu       sync.Mutex
 	sessions map[string]*control.Session
@@ -71,6 +83,9 @@ func New(cwd string) (*Server, error) {
 		return nil, err
 	}
 	s.static = static
+	s.started = float64(time.Now().UnixNano()) / 1e9
+	s.bench = workbench.New(workbench.Options{Host: benchHost{s}, Fallback: http.HandlerFunc(s.benchFallback)})
+	s.Workbench = s.bench
 	s.active.Store(time.Now().UnixNano())
 	return s, nil
 }
@@ -110,6 +125,9 @@ func (s *Server) Close() {
 	s.mu.Unlock()
 	for _, c := range open {
 		c.Close()
+	}
+	if s.bench != nil {
+		_ = s.bench.Close()
 	}
 }
 
@@ -209,6 +227,10 @@ func (s *Server) servePost(w http.ResponseWriter, r *http.Request) {
 	if s.workbench(w, r) {
 		return
 	}
+	if p := parts(r.URL.Path); len(p) >= 2 && p[0] == "api" && p[1] == "mcp" && s.MCP != nil {
+		s.MCP.ServeHTTP(w, r)
+		return
+	}
 	s.guard(w, func() error {
 		data, err := body(r)
 		if err != nil {
@@ -240,12 +262,15 @@ func (s *Server) guard(w http.ResponseWriter, route func() error) {
 	}
 	var api *APIError
 	var refused *control.Error
+	var bench *workbench.Error
 	switch {
 	case errors.As(err, &api):
 		if api.Status == http.StatusBadRequest || api.Status == http.StatusRequestEntityTooLarge {
 			w.Header().Set("Connection", "close") // perhaps refused before the body was read
 		}
 		writeJSON(w, api.Status, api.payload())
+	case errors.As(err, &bench):
+		writeJSON(w, bench.Status, map[string]any{"error": bench.Msg, "code": bench.Code})
 	case errors.As(err, &refused):
 		writeJSON(w, http.StatusConflict, map[string]any{"error": refused.Msg, "code": "refused",
 			"detail": refused.Detail})
@@ -356,4 +381,34 @@ func parts(path string) []string {
 		}
 	}
 	return out
+}
+
+// terminalsRunning reports whether a terminal of the workbench still runs.
+func (s *Server) terminalsRunning() bool { return s.bench != nil && s.bench.TerminalsRunning() }
+
+// terminalsOf reports whether a terminal of conversation sid still runs.
+func (s *Server) terminalsOf(sid string) bool {
+	if s.bench == nil || s.bench.TerminalsOf(sid) == 0 {
+		return false
+	}
+	out, err := s.bench.Do(http.MethodGet, "terminals", map[string]any{"session": sid})
+	if err != nil {
+		return true
+	}
+	items, _ := out.(map[string]any)["items"].([]any)
+	for _, it := range items {
+		if t, _ := it.(map[string]any); t["exit"] == nil {
+			return true
+		}
+	}
+	return false
+}
+
+// settingsAt is the settings panel for the folder a request names.
+func (s *Server) settingsAt(data map[string]any) (any, error) {
+	cwd, none, err := s.location(data)
+	if err != nil {
+		return nil, err
+	}
+	return s.settings(cwd, none), nil
 }

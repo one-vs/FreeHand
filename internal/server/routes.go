@@ -6,10 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
 	"strings"
 
 	"github.com/one-vs/freehand-go/internal/agent"
@@ -81,9 +81,15 @@ func (s *Server) location(data map[string]any) (string, bool, error) {
 
 func queryMap(r *http.Request) map[string]any {
 	out := map[string]any{}
-	for k, v := range r.URL.Query() {
-		if len(v) > 0 {
-			out[k] = v[0]
+	for _, pair := range strings.Split(r.URL.RawQuery, "&") {
+		raw, val, _ := strings.Cut(pair, "=")
+		k, err1 := url.QueryUnescape(raw)
+		v, err2 := url.QueryUnescape(val)
+		if err1 != nil || err2 != nil || v == "" {
+			continue // a blank value is no value
+		}
+		if _, seen := out[k]; !seen {
+			out[k] = v
 		}
 	}
 	return out
@@ -122,14 +128,73 @@ func (s *Server) get(w http.ResponseWriter, r *http.Request, p []string) error {
 	query := queryMap(r)
 	switch {
 	case eq(p, "api", "ping"):
-		writeJSON(w, http.StatusOK, map[string]any{"build": s.Build, "version": agent.Version, "busy": s.busy(),
+		writeJSON(w, http.StatusOK, map[string]any{"build": s.Build, "version": agent.Version, "busy": s.busy() || s.terminalsRunning(),
 			"pid": os.Getpid()})
 	case eq(p, "api", "state"):
 		cwd, none, err := s.location(query)
 		if err != nil {
 			return err
 		}
-		writeJSON(w, http.StatusOK, s.overview(cwd, none))
+		limit := MaxListed
+		if raw, ok := query["projects"].(string); ok {
+			if n, ok := digits(raw); ok {
+				limit = int(n)
+			}
+		}
+		every := map[string]bool{}
+		all, _ := query["all"].(string)
+		for _, p := range strings.Split(all, "\n") {
+			if p != "" {
+				every[p] = true
+			}
+		}
+		writeJSON(w, http.StatusOK, s.overview(cwd, none, limit, every, query["all_no_project"] == "1"))
+	case eq(p, "api", "settings"):
+		cwd, none, err := s.location(query)
+		if err != nil {
+			return err
+		}
+		writeJSON(w, http.StatusOK, s.settings(cwd, none))
+	case eq(p, "api", "search"):
+		cwd, none, err := s.location(query)
+		if err != nil {
+			return err
+		}
+		q, _ := query["q"].(string)
+		if r := []rune(q); len(r) > 200 {
+			q = string(r[:200])
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"hits": s.search(q, 40), "projects": s.foundProjects(q, cwd, none)})
+	case eq(p, "api", "files"):
+		cwd, none, err := s.location(query)
+		if err != nil {
+			return err
+		}
+		list := []string{}
+		if !none {
+			q, _ := query["q"].(string)
+			list = files(cwd, q)
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"files": list})
+	case eq(p, "api", "archived"):
+		path, _ := query["path"].(string)
+		writeJSON(w, http.StatusOK, map[string]any{"hits": s.archivedRows(path, query["no_project"] == "1")})
+	case len(p) >= 2 && p[0] == "api" && p[1] == "mcp":
+		if s.MCP == nil {
+			return apiErr(http.StatusNotFound, "Not found.")
+		}
+		s.MCP.ServeHTTP(w, r)
+	case len(p) == 4 && p[0] == "api" && p[1] == "sessions" && (p[3] == "export" || p[3] == "pdf"):
+		h := s.Export
+		if p[3] == "pdf" {
+			h = s.PDF
+		}
+		if h == nil {
+			return apiErr(http.StatusNotFound, "Not found.")
+		}
+		h.ServeHTTP(w, r)
+	case len(p) == 4 && p[0] == "api" && p[1] == "sessions" && p[3] != "events":
+		return s.sessionGet(w, p[2], p[3], query)
 	case eq(p, "api", "commands"):
 		cwd, none, err := s.location(query)
 		if err != nil {
@@ -262,120 +327,6 @@ func (s *Server) row(in session.Info) map[string]any {
 		"busy": c != nil && c.Busy(), "pinned": in.Raw.Get("pinned").Bool(), "archived": in.Raw.Get("archived").Bool()}
 }
 
-// overview is what the page shows before a session is open: the sidebar's
-// projects and sessions, and what a new session here would get.
-func (s *Server) overview(cwd string, none bool) map[string]any {
-	found := session.All()
-	sort.SliceStable(found, func(i, j int) bool { return found[i].Asked.After(found[j].Asked) })
-	rows := map[string][]map[string]any{}
-	archived := map[string]int{}
-	var order []string
-	loose := []map[string]any{}
-	looseArchived := 0
-	pinned := []map[string]any{}
-	for _, in := range found {
-		if !in.Interactive {
-			continue
-		}
-		r := s.row(in)
-		if in.Project == "" {
-			if r["archived"] == true {
-				looseArchived++
-				continue
-			}
-			loose = append(loose, r)
-		} else {
-			if _, ok := rows[in.Project]; !ok {
-				order = append(order, in.Project)
-				rows[in.Project] = []map[string]any{}
-			}
-			if r["archived"] == true {
-				archived[in.Project]++
-				continue
-			}
-			rows[in.Project] = append(rows[in.Project], r)
-		}
-		if r["pinned"] == true && r["archived"] != true {
-			pinned = append(pinned, r)
-		}
-	}
-	if !none && cwd != "" {
-		if _, ok := rows[cwd]; !ok {
-			order = append(order, cwd)
-		}
-	}
-	projects := []map[string]any{}
-	for _, p := range order {
-		list := rows[p]
-		sort.SliceStable(list, func(i, j int) bool { return list[i]["pinned"] == true && list[j]["pinned"] != true })
-		count := len(list)
-		if len(list) > MaxListed {
-			list = list[:MaxListed]
-		}
-		if list == nil {
-			list = []map[string]any{}
-		}
-		_, err := os.Stat(p)
-		projects = append(projects, map[string]any{"path": p, "name": filepath.Base(p), "missing": err != nil,
-			"sessions": list, "count": count, "archived": archived[p]})
-	}
-	total := len(projects)
-	if len(projects) > MaxListed {
-		projects = projects[:MaxListed]
-	}
-	sessions := loose
-	var cwdOut, trust, projectKey any
-	if !none {
-		cwdOut = cwd
-		sessions = rows[cwd]
-		if sessions == nil {
-			sessions = []map[string]any{}
-		}
-		if t, ok := session.Trust(cwd); ok {
-			trust = t
-		}
-		projectKey = session.ProjectKey(cwd)
-	}
-	start := cwd
-	if none || start == "" {
-		start = s.Cwd
-	}
-	fresh, _ := session.NewConfig(start, true, nil)
-	if fresh == nil {
-		fresh = config.NewDoc()
-	}
-	efforts := session.ModelEfforts(fresh, "")
-	if efforts == nil {
-		efforts = []string{}
-	}
-	settings := config.LoadSettings()
-	theme := settings.Get("web_theme").String()
-	if theme == "" {
-		theme = "dark"
-	}
-	thinking := settings.Get("show_thinking").String()
-	if thinking == "" {
-		thinking = "full"
-	}
-	provider := fresh.String("provider")
-	connection := fresh.String("connection_id")
-	if connection == "" {
-		connection = "current"
-	}
-	userHome, _ := os.UserHomeDir()
-	return map[string]any{"version": agent.Version, "message_modes": []string{"steer", "queue"},
-		"cwd": cwdOut, "no_project": map[string]any{"path": nil, "name": "No project", "missing": false,
-			"sessions": loose, "count": len(loose), "archived": looseArchived},
-		"home": userHome, "sessions": sessions,
-		"model": jsonValue(fresh.Get("model")), "reasoning_effort": jsonValue(fresh.Get("reasoning_effort")),
-		"models_scope": provider, "service": "", "connection": connection,
-		"projects": projects, "projects_total": total, "pinned": pinned,
-		"trust": trust, "project": projectKey, "efforts": efforts,
-		"default_efforts": []string{"minimal", "low", "medium", "high", "xhigh"},
-		"theme":           theme, "show_thinking": thinking, "ready": session.CredentialsProblem(fresh) == "",
-		"git": !none && session.GitRoot(cwd) != ""}
-}
-
 func jsonValue(r gjson.Result) any {
 	if !r.Exists() {
 		return nil
@@ -404,14 +355,55 @@ func (s *Server) post(p []string, data map[string]any) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		if w, ok := data["worktree"]; ok && w != nil && w != false {
-			return nil, apiErr(http.StatusBadRequest, "Worktrees cannot be made from this build yet.")
-		}
-		c, err := s.create(cwd, none)
+		c, err := s.create(cwd, none, data["worktree"])
 		if err != nil {
 			return nil, err
 		}
 		return map[string]any{"id": filepath.Base(c.Dir)}, nil
+	case eq(p, "api", "projects"):
+		path, err := s.listProject(data["path"], !truthy(data["remove"]))
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"path": path}, nil
+	case eq(p, "api", "settings"):
+		key := fmt.Sprint(data["key"])
+		if err := setSetting(key, data["value"]); err != nil {
+			return nil, err
+		}
+		return s.settingsAt(data)
+	case eq(p, "api", "login"):
+		switch data["service"] {
+		case "chatgpt":
+			return map[string]any{"signin": s.signIn()}, nil
+		case "copilot":
+			return nil, apiErr(http.StatusBadRequest, "GitHub Copilot sign-in is not available in this build.")
+		}
+		key, _ := data["key"].(string)
+		if err := saveKey(fmt.Sprint(data["service"]), key, truthy(data["default"])); err != nil {
+			return nil, err
+		}
+		return s.settingsAt(data)
+	case eq(p, "api", "provider"):
+		service, _ := data["service"].(string)
+		if err := useService(service); err != nil {
+			return nil, err
+		}
+		return s.settingsAt(data)
+	case eq(p, "api", "logout"):
+		if err := signOut(fmt.Sprint(data["service"])); err != nil {
+			return nil, err
+		}
+		return s.settingsAt(data)
+	case eq(p, "api", "shutdown"):
+		if s.OnShutdown == nil {
+			return nil, apiErr(http.StatusNotFound, "Not found.")
+		}
+		if s.busy() {
+			return nil, apiErr(http.StatusConflict, "Something is running here.")
+		}
+		s.OnShutdown()
+		return map[string]any{"ok": true}, nil
 	case len(p) == 4 && p[0] == "api" && p[1] == "sessions":
 		return s.sessionPost(p[2], p[3], data)
 	}
@@ -420,7 +412,10 @@ func (s *Server) post(p []string, data map[string]any) (any, error) {
 
 // create starts a session in cwd ("" with none: a workspace of its own). A
 // folder nobody has decided about is asked about first (code "needs_trust").
-func (s *Server) create(cwd string, none bool) (*control.Session, error) {
+func (s *Server) create(cwd string, none bool, worktree any) (*control.Session, error) {
+	if s.configProblem() != nil {
+		return nil, apiErr(http.StatusConflict, "Fix the invalid configuration in Service health before starting a conversation.")
+	}
 	if !none {
 		if _, ok := session.Trust(cwd); !ok {
 			return nil, &APIError{Status: http.StatusConflict, Msg: "Do you trust the files in this folder?",
@@ -431,9 +426,33 @@ func (s *Server) create(cwd string, none bool) (*control.Session, error) {
 	if none {
 		at = ""
 	}
-	d, err := session.Create(at, session.CreateOptions{Interactive: true, Web: true})
+	opts := session.CreateOptions{Interactive: true, Web: true}
+	if truthy(worktree) && !none {
+		w, ok := worktree.(map[string]any)
+		if !ok {
+			return nil, apiErr(http.StatusBadRequest, "Invalid worktree.")
+		}
+		base := fmt.Sprint(w["base"])
+		if w["base"] == nil {
+			base = ""
+		}
+		target, err := newWorktree(cwd, w["branch"], base)
+		if err != nil {
+			return nil, err
+		}
+		branch, _ := w["branch"].(string)
+		opts.Worktree = &session.Worktree{Project: cwd, Branch: branch, Base: base}
+		at = target
+	}
+	d, err := session.Create(at, opts)
 	if err != nil {
 		return nil, err
+	}
+	_, hidden := savedProjects()
+	for _, h := range hidden {
+		if !none && h == cwd {
+			_, _ = s.listProject(cwd, true)
+		}
 	}
 	return s.Session(filepath.Base(d))
 }
@@ -529,6 +548,12 @@ func (s *Server) sessionPost(sid, action string, data map[string]any) (any, erro
 		if c.Busy() {
 			return nil, &control.Error{Msg: "This waits until the model is done."}
 		}
+		if s.terminalsOf(sid) {
+			return nil, apiErr(http.StatusConflict, "Close this conversation's integrated terminals before deleting it.")
+		}
+		if s.bench != nil {
+			s.bench.CloseTerminalsOf(sid)
+		}
 		c.Emit(control.Event{"type": "deleted"}) // a page open on it elsewhere moves on, and says why
 		s.mu.Lock()
 		delete(s.sessions, sid)
@@ -542,6 +567,9 @@ func (s *Server) sessionPost(sid, action string, data map[string]any) (any, erro
 			return nil, err
 		}
 		return map[string]any{"ok": true}, nil
+	}
+	if out, ok, err := s.sessionMore(c, sid, action, data); ok {
+		return out, err
 	}
 	return nil, apiErr(http.StatusNotFound, "Not found.")
 }

@@ -100,6 +100,7 @@ type Session struct {
 	askedAt        float64
 	suggestionTurn any
 	pending        map[string]any
+	shellCancel    context.CancelFunc
 	snap           snapshot
 }
 
@@ -476,6 +477,11 @@ func (s *Session) send(text string, images []Image, mode string) (string, error)
 
 // Interrupt stops the running turn (the person pressed Stop).
 func (s *Session) Interrupt() error {
+	s.mu.Lock()
+	if s.shellCancel != nil {
+		s.shellCancel()
+	}
+	s.mu.Unlock()
 	return s.do(func() {
 		s.mu.Lock()
 		if !s.busy {
@@ -818,8 +824,9 @@ func (s *Session) applyPending() string {
 	pending := s.pending
 	s.pending = map[string]any{}
 	s.mu.Unlock()
-	if Configure == nil {
-		return ""
+	apply := Configure
+	if apply == nil {
+		apply = func(a *agent.Agent, k string, v any) error { return configure(s.Dir, a, k, v) }
 	}
 	keys := []string{}
 	if _, ok := pending["model"]; ok {
@@ -831,7 +838,7 @@ func (s *Session) applyPending() string {
 		}
 	}
 	for _, k := range keys {
-		if err := Configure(s.ag, k, pending[k]); err != nil {
+		if err := apply(s.ag, k, pending[k]); err != nil {
 			return err.Error()
 		}
 	}

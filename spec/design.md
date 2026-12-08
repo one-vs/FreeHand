@@ -209,3 +209,54 @@ type Swarm struct { Prefix *Prefix; Max int; Client *http.Client; Workers []*ses
 | R18 | 16 worktree на большом репо — диск и время | `git worktree add` использует общий object store; лимит `max_parallel`; очистка `freehand gc` |
 | R19 | 507 в цикле (чекпоинт не помогает) | после чекпоинта 507 повторяется → ход завершается ошибкой `kv_exhausted`, без бесконечного цикла |
 | R20 | pwsh: другой синтаксис завершения дерева процессов не нужен (Job Object общий), но кодировка вывода UTF-16/OEM | запуск `pwsh -NoProfile -NonInteractive -Command` с `[Console]::OutputEncoding=UTF8` |
+
+## 6. Executor: `local` и `wsl` + bwrap
+
+### 6.1 Отвергнутые альтернативы
+- **Docker/Podman.** Дополнительная прослойка (демон, образы, Docker Desktop на Windows) при уже имеющемся WSL2. Снят решением владельца.
+- **Отдельный дистрибутив на агента (`wsl --import`).** ~200+ МБ на каждый из 16; надёжно убить всё, что запустил агент, можно только `wsl --terminate <distro>` (рестарт дистрибутива, секунды); `/mnt/c` отключается через `wsl.conf` + перезапуск. Тяжелее и медленнее отменяется, чем bwrap.
+- **WSL без песочницы, только `cd` в worktree.** Агент видит весь `/mnt/c` и соседние worktree — изоляции нет; оставлено только как отладочный режим `wsl.sandbox: false`.
+- **Windows Sandbox.** Одна инстанция на машину — несовместимо со Swarm.
+
+### 6.2 Решение
+```go
+// internal/tool
+type Executor interface {
+    // Start prepares the environment for one session (checks, paths). Errors here fail the session early.
+    Start(ctx context.Context, s SessionEnv) error
+    // Exec runs one command; output streams into outFile; ctx/timeout kill the whole tree.
+    Exec(ctx context.Context, cmd string, timeout time.Duration, outFile string) (exit int, killed bool, err error)
+    Describe() ShellInfo // shell name for the tool description
+    Close() error
+}
+// local:  proc.Start + Job Object/pgid (как сейчас) + shell auto (W.1)
+// wsl:    internal/sandbox
+```
+**Запуск в `wsl`:**
+```
+wsl.exe -d <distro> --cd / -e bwrap
+  --die-with-parent --unshare-pid --unshare-ipc --unshare-uts [--unshare-net]
+  --ro-bind /usr /usr --ro-bind /etc /etc --symlink usr/bin /bin --symlink usr/lib /lib ...
+  --proc /proc --dev /dev --tmpfs /tmp --tmpfs /home
+  --bind <worktree-in-wsl> /work --chdir /work
+  --setenv FREEHAND_RUN <id> --info-fd 3
+  bash -lc '<cmd>'
+```
+- Путь worktree Windows → WSL: `A:\x` → `/mnt/a/x` (только для bind-источника; сам `/mnt` внутрь не монтируется).
+- **Убийство:** `--info-fd` даёт PID дочернего процесса (PID 1 в новом PID-пространстве) → сохраняем; при отмене/таймауте: `wsl.exe -d <distro> -e kill -KILL <pid>` (смерть PID 1 убивает всё пространство) **и** kill Job Object на стороне Windows (`wsl.exe`). Резервно: `pkill -KILL -f FREEHAND_RUN=<id>`.
+- Переиспользование: одна команда = одна песочница (bwrap стартует за ~десятки мс), состояние между командами — только в `/work` (и `/tmp` не сохраняется — фиксируется в описании инструмента).
+
+### 6.3 Инварианты
+- **X1.** Харнесс никогда не исполняет команды агента вне выбранного Executor.
+- **X2.** В `wsl`+sandbox внутри песочницы нет путей хоста, кроме worktree агента.
+- **X3.** После отмены/таймаута в дистрибутиве не остаётся процессов с меткой запуска.
+
+### 6.4 Риски
+| # | Риск | Перехват |
+|---|---|---|
+| R22 | Worktree на диске Windows (`/mnt/a`, 9p) — медленный ввод-вывод (сборки, `node_modules`) | опция `wsl.worktree_root` в ФС дистрибутива (`~/.freehand/worktrees`); хост обращается через `\\wsl$\<distro>\…`; по умолчанию — Windows-диск (простота), замер в A20 |
+| R23 | Смерть `wsl.exe` не доставляет сигнал в Linux → сироты | X3: явный `kill` по PID из `--info-fd` + `pkill` по метке; тест A19 |
+| R24 | Нет `bwrap`/userns (старое ядро, политика AppArmor Ubuntu 24.04+ `kernel.apparmor_restrict_unprivileged_userns`) | проверка в `Start`: пробный `bwrap --unshare-user true`; ошибка с подсказкой (профиль AppArmor для bwrap) |
+| R25 | Кодировки/CRLF между Windows и WSL, пути с пробелами и не-ASCII | аргументы передаются через `wsl.exe -e` без shell-интерполяции на стороне Windows; тест с кириллицей в пути |
+| R26 | W.1: синтаксис PowerShell 5.1 ≠ bash, модель пишет bash-команды | описание инструмента явно называет шелл и версию; A17 |
+| R27 | Первый вызов `wsl.exe` при остановленной VM — холодный старт 2–5 с | `Start` прогревает дистрибутив при открытии сессии |

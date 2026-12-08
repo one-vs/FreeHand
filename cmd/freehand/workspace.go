@@ -246,6 +246,12 @@ func workspaceConfig(cfg *config.Doc) *config.Doc {
 // workspace, and the executor the agent needs in the draft.
 func setVGSession(doc, wcfg *config.Doc) {
 	_ = doc.Set("workspace", workspace.KindVG)
+	setExecutor(doc, wcfg)
+}
+
+// setExecutor copies the executor keys of wcfg (executor, wsl) into a
+// session config doc: they are not among the settings a new session takes.
+func setExecutor(doc, wcfg *config.Doc) {
 	for _, k := range []string{"executor", "wsl"} {
 		if r := wcfg.Get(k); r.Exists() {
 			_ = doc.SetRaw(k, []byte(r.Raw))

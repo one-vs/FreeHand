@@ -1,0 +1,2 @@
+$ echo hi > a.txt && cat a.txt
+hi

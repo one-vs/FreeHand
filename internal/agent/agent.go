@@ -41,6 +41,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/one-vs/freehand-go/internal/assets"
 	"github.com/one-vs/freehand-go/internal/auth"
 	"github.com/one-vs/freehand-go/internal/calltrace"
 	"github.com/one-vs/freehand-go/internal/config"
@@ -65,6 +66,9 @@ const (
 	StatusMaxCost     = "stopped_max_cost"
 	StatusRefusal     = "stopped_refusal"
 	StatusUsageLimit  = "stopped_usage_limit"
+	// StatusKVExhausted: the engine's KV cache stayed exhausted right after a
+	// checkpoint (or no checkpoint is possible in this profile).
+	StatusKVExhausted = "kv_exhausted"
 )
 
 // Harness texts the model sees.
@@ -100,8 +104,17 @@ type queued struct {
 type Agent struct {
 	// Dir is the session directory.
 	Dir string
-	// Profile selects transcript handling; the zero value is the cloud profile.
+	// Profile selects transcript handling. The zero value is chosen by Start from
+	// the session config key "profile" ("cloud", the default, or "local-engine");
+	// a Profile with a Name is used as given.
 	Profile Profile
+	// Prefix are items shared by several sessions: a new headless run starts with
+	// them before the task, and a checkpoint keeps them at the start of the new
+	// chain.
+	Prefix transcript.Items
+	// LoraAdapter names the LoRA adapter of the engine for this agent; empty
+	// falls back to the config key "lora_adapter".
+	LoraAdapter string
 	// User is the account named in the bash tool description (default: the
 	// current user).
 	User string
@@ -154,6 +167,11 @@ type Agent struct {
 	summaries  []string
 	chain      []gjson.Result // completed responses of a WebSocket chain
 	compacting bool
+
+	filter        tool.OutputFilter // nil: the default filter of tool.Bash
+	checkpointing bool              // a checkpoint summary call is in flight
+	checkpointed  bool              // a checkpoint was made and no call succeeded since
+	trainLogged   int               // items of the current chain written to train.jsonl
 
 	mu      sync.Mutex
 	inbox   []queued
@@ -352,6 +370,13 @@ func (a *Agent) loadPrompt() {
 		}
 	}
 	text := string(raw)
+	if a.Profile.StaticPrompt && (err != nil || strings.Contains(text, "{transcript_path}")) {
+		// No prompt of the session's own: the static template, the same for every session.
+		text = assets.PromptLocal
+		if errors.Is(err, fs.ErrNotExist) {
+			_ = os.WriteFile(p, []byte(text), 0o644)
+		}
+	}
 	if !a.Profile.StaticPrompt {
 		text = strings.ReplaceAll(text, "{transcript_path}", a.transcriptPathForPrompt())
 		text = strings.ReplaceAll(text, "{image_part}", imagePartName(a.format))
@@ -379,7 +404,7 @@ func (a *Agent) user() string {
 	return "the current user"
 }
 
-func (a *Agent) tools() []json.RawMessage { return ToolSpecs(a.user()) }
+func (a *Agent) tools() []json.RawMessage { return ToolSpecsFor(a.user(), a.cfg.String("shell")) }
 
 func (a *Agent) newProvider(format string) (provider.Provider, error) {
 	mk := a.NewProvider
@@ -590,6 +615,8 @@ func (a *Agent) Start() (bool, error) {
 		return resumed, err
 	}
 	a.loadConfig()
+	a.selectProfile()
+	a.trainLogged = len(a.items)
 	format := a.cfg.String("provider")
 	if format == "" {
 		format = provider.Responses
@@ -683,7 +710,7 @@ func (a *Agent) Run(ctx context.Context) (int, error) {
 		if b, err := os.ReadFile(filepath.Join(a.Dir, "task.md")); err == nil {
 			task = string(b)
 		}
-		a.items = transcript.Items{userItem(a.format, []json.RawMessage{textPart(task)})}
+		a.items = append(append(transcript.Items(nil), a.Prefix...), userItem(a.format, []json.RawMessage{textPart(task)}))
 		if err := a.saveTranscript(true); err != nil {
 			return 1, err
 		}
@@ -699,7 +726,7 @@ func (a *Agent) Run(ctx context.Context) (int, error) {
 	if err := a.Finish(status, summary); err != nil {
 		return 1, err
 	}
-	if status == StatusError || status == StatusUsageLimit {
+	if status == StatusError || status == StatusUsageLimit || status == StatusKVExhausted {
 		return 1, nil
 	}
 	return 0, nil
@@ -967,16 +994,22 @@ type summaryCall struct {
 	prov  provider.Provider
 	items transcript.Items
 	cfg   *config.Doc
+	// sameRequest keeps the session's prompt and tools, so the call extends the
+	// cached prefix of the session's own requests.
+	sameRequest bool
 }
 
 func (a *Agent) callModel(ctx context.Context, sc *summaryCall) (*provider.Response, error) {
 	p, items, prompt, tools, cfg := a.prov, a.items, a.prompt, a.tools(), a.cfg
 	if sc != nil {
 		p, items, prompt, tools, cfg = sc.prov, sc.items, compactionSystem, []json.RawMessage{}, sc.cfg
+		if sc.sameRequest {
+			prompt, tools = a.prompt, a.tools()
+		}
 	}
 	req := &provider.Request{
 		Items: items, Prompt: prompt, Tools: tools, Config: cfg, SessionID: a.SessionID(),
-		UserAgent: "freehand/" + Version, EditedPending: a.editedPending,
+		UserAgent: "freehand/" + Version, EditedPending: a.editedPending, LoraAdapter: a.LoraAdapter,
 	}
 	req.Hooks = provider.Hooks{
 		Credentials: func(ctx context.Context, force bool) (provider.Credentials, error) {
@@ -1051,7 +1084,7 @@ func (a *Agent) callModel(ctx context.Context, sc *summaryCall) (*provider.Respo
 				a.chain = append(a.chain, r)
 			}
 		}
-		if a.compacting {
+		if a.compacting || a.checkpointing {
 			return
 		}
 		switch ev.Kind {
@@ -1184,6 +1217,8 @@ func (a *Agent) account(r accounting) {
 	kv := []any{"request", nilIfZero(a.reqN), "model", nilIfEmpty(r.model), "request_model", a.cfgText("model")}
 	if a.compacting {
 		kv = append(kv, "purpose", "compaction")
+	} else if a.checkpointing {
+		kv = append(kv, "purpose", "checkpoint")
 	}
 	var incomplete any
 	if r.incomplete != nil {
@@ -1424,6 +1459,18 @@ func (a *Agent) RunTurn(ctx context.Context, interactive bool) (string, string, 
 			if errors.Is(err, provider.ErrNeedLogin) {
 				return StatusError, err.Error(), nil
 			}
+			if errors.Is(err, provider.ErrNoAdapter) {
+				return StatusError, a.noAdapterText(err), nil
+			}
+			if errors.Is(err, provider.ErrKVExhausted) {
+				if a.Profile.Checkpoint == nil || a.checkpointed {
+					return StatusKVExhausted, a.kvExhaustedText(), nil
+				}
+				if err := a.checkpoint(ctx, "kv_exhausted"); err != nil {
+					return "", "", err
+				}
+				continue
+			}
 			var me *provider.ModelError
 			if !errors.As(err, &me) {
 				return "", "", err
@@ -1438,6 +1485,7 @@ func (a *Agent) RunTurn(ctx context.Context, interactive bool) (string, string, 
 			return status, summary, nil
 		}
 		a.editedPending = false // the API accepted what was sent
+		a.checkpointed = false
 		a.accountResponse(resp, a.chain)
 		overflowCompacted = false
 		if checkpoint != nil {
@@ -1487,6 +1535,7 @@ func (a *Agent) RunTurn(ctx context.Context, interactive bool) (string, string, 
 			progress.observe(reply)
 		}
 		a.items = append(a.items, newItems...)
+		a.writeTrain(resp)
 		if resp.Status == "incomplete" {
 			inc := "null"
 			if resp.Incomplete != nil {
@@ -1519,6 +1568,12 @@ func (a *Agent) RunTurn(ctx context.Context, interactive bool) (string, string, 
 			return "", "", err
 		}
 		a.log(a.StatusLine()[10:] + fmt.Sprintf(" | %d tool calls | %d items", len(calls), len(a.items)))
+		a.writeTrain(nil)
+		if a.checkpointDue(resp.Usage.InputTokens) {
+			if err := a.checkpoint(ctx, "threshold"); err != nil {
+				return "", "", err
+			}
+		}
 		// A reply cut off by the output limit is not the model's decision to stop: it gets another call.
 		if len(calls) == 0 && resp.Status != "incomplete" {
 			if interactive {
@@ -1742,7 +1797,7 @@ func (a *Agent) toolBash(ctx context.Context, args *node, k int) (string, error)
 	res, err := tool.Bash(ctx, tool.BashRequest{
 		Command: command, Timeout: timeout, ConfigTimeoutS: cfgTimeout, Workdir: workdir, OutFile: a.outPath(k),
 		EnvPolicy: policy, SessionDir: a.Dir, MaxChars: maxChars, PreBash: a.PreBash, PostBash: a.PostBash,
-		Shell: a.Shell,
+		Shell: a.Shell, ShellName: a.cfg.String("shell"), Filter: a.filter,
 	})
 	if err != nil {
 		return "", err

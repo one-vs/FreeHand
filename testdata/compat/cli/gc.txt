@@ -1,0 +1,6 @@
+usage: freehand gc [-h] [--days DAYS] [--dry-run]
+
+options:
+  -h, --help   show this help message and exit
+  --days DAYS  clean trash and outputs older than this many days (default 30)
+  --dry-run    show what would be removed without deleting anything

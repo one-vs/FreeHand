@@ -1,0 +1,53 @@
+usage: freehand [-h] [--version] [-p TASK] [--json] [-c] [--resume [SESSION]] [--fork]
+                [--model SESSION_MODEL] [--effort {none,low,medium,high,xhigh,max}]
+                [--provider {openai-responses,openai-chat,anthropic,copilot}]
+                [--api-base API_BASE] [--api-key-env API_KEY_ENV]
+                {login,logout,status,models,sessions,trace,skills,mcp,acp,web,stats,doctor,gc,update,check} ...
+
+An agent harness that leaves the decisions to the model. Run without a command for an interactive
+session in the current directory.
+
+positional arguments:
+  {login,logout,status,models,sessions,trace,skills,mcp,acp,web,stats,doctor,gc,update,check}
+    login               Continue with ChatGPT (your ChatGPT plan), or save an API key: `login
+                        openai`, `login anthropic`, or sign in with `login copilot`
+    logout              revoke and remove the ChatGPT sign-in, or remove a saved API key
+    status              show the sign-in and which API keys are there
+    models              list the models you can use, or sync pricing/context windows
+    sessions            list, export or delete sessions
+    trace               what each model call of a session was sent and got back
+    skills              list the skills a session here is told about
+    mcp                 MCP servers: list, add, remove; `tools` and `call` reach one from a
+                        command
+    acp                 ACP v1 agent over stdio for editors and other clients
+    web                 the interface in a browser window, served to this machine only
+    stats               token use: Freehand, and Codex and Claude Code from their local logs
+    doctor              offline environment and security self-check (no API calls)
+    gc                  reclaim disk space under ~/.freehand (old trash, orphan traces, snapshots)
+    update              upgrade Freehand with the tool that installed it (uv, pipx or pip)
+    check               live check of a provider or sign-in with a tiny agent run
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit
+  -p, --print TASK      run TASK without the interactive UI; activity goes to stderr, the final
+                        summary to stdout. `-p -` reads TASK from standard input
+  --json                with -p: print one JSON event per line on stdout (text, tool_start,
+                        tool_end, context_edit, ..., then result)
+  -c, --continue        continue the most recent session in this directory (with -p: TASK is its
+                        next message)
+  --resume [SESSION]    resume a session by ID (prefix), or pick one from this directory
+  --fork, --fork-session
+                        with --resume or -c: go on in a copy of the session, leaving it as it was
+  --model SESSION_MODEL
+                        model for this session
+  --effort {none,low,medium,high,xhigh,max}
+                        reasoning effort for this session, among those the model takes (none:
+                        thinking off)
+  --provider {openai-responses,openai-chat,anthropic,copilot}
+                        the model API: OpenAI Responses (default; ChatGPT sign-in or
+                        OPENAI_API_KEY), Anthropic (ANTHROPIC_API_KEY), Copilot (official SDK), or
+                        OpenAI-compatible Chat Completions (--api-base)
+  --api-base API_BASE   API base URL, e.g. https://openrouter.ai/api/v1 for --provider openai-chat
+  --api-key-env API_KEY_ENV
+                        environment variable that holds the API key

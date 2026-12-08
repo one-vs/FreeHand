@@ -1,0 +1,11 @@
+usage: freehand models [-h] [--provider {openai-responses,openai-chat,anthropic,copilot}] [--sync]
+                       [--catalog-url CATALOG_URL]
+
+options:
+  -h, --help            show this help message and exit
+  --provider {openai-responses,openai-chat,anthropic,copilot}
+                        default: the provider of new sessions
+  --sync                refresh models.json context windows and pricing from the model catalog
+                        (models.dev)
+  --catalog-url CATALOG_URL
+                        override the catalog JSON URL for --sync

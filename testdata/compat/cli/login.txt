@@ -1,0 +1,25 @@
+usage: freehand login [-h] [--key-env NAME] [--default] [--region REGION] [--resource RESOURCE]
+                      [--deployment DEPLOYMENT] [--project PROJECT] [--new-account] [--port PORT]
+                      [--no-browser]
+                      [{chatgpt,copilot,openai,anthropic,openrouter,gemini,deepseek,kimi,kimi-cn,qwen,qwen-cn,zai,zhipu,minimax,minimax-cn,xai,groq,mistral,bedrock,bedrock-openai,azure,azure-claude,vertex,vertex-claude}]
+
+positional arguments:
+  {chatgpt,copilot,openai,anthropic,openrouter,gemini,deepseek,kimi,kimi-cn,qwen,qwen-cn,zai,zhipu,minimax,minimax-cn,xai,groq,mistral,bedrock,bedrock-openai,azure,azure-claude,vertex,vertex-claude}
+                        chatgpt (the default) signs in through the browser; openai and anthropic
+                        ask for an API key; vertex and vertex-claude use the Google Cloud sign-in
+
+options:
+  -h, --help            show this help message and exit
+  --key-env NAME        save a key under this variable's name instead, for a gateway or another
+                        service that config.json names with "api_key_env"
+  --default             make this the provider of new sessions
+  --region REGION       the region of a regional service (bedrock: default AWS_REGION or us-
+                        east-1)
+  --resource RESOURCE   the resource name in an Azure service's address (azure, azure-claude)
+  --deployment DEPLOYMENT
+                        the deployment name an Azure service calls the model by
+  --project PROJECT     the Google Cloud project of a Vertex AI service (default
+                        GOOGLE_CLOUD_PROJECT)
+  --new-account         register another ChatGPT account
+  --port PORT           local callback port (default 1455)
+  --no-browser          print the sign-in link instead of opening a browser

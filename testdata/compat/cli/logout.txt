@@ -1,0 +1,9 @@
+usage: freehand logout [-h] [--key-env NAME]
+                       [{chatgpt,copilot,openai,anthropic,openrouter,gemini,deepseek,kimi,kimi-cn,qwen,qwen-cn,zai,zhipu,minimax,minimax-cn,xai,groq,mistral,bedrock,bedrock-openai,azure,azure-claude}]
+
+positional arguments:
+  {chatgpt,copilot,openai,anthropic,openrouter,gemini,deepseek,kimi,kimi-cn,qwen,qwen-cn,zai,zhipu,minimax,minimax-cn,xai,groq,mistral,bedrock,bedrock-openai,azure,azure-claude}
+
+options:
+  -h, --help            show this help message and exit
+  --key-env NAME        remove the key saved under this variable's name

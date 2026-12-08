@@ -1,0 +1,3 @@
+20:34:27 start: model=fake effort=high api=http://127.0.0.1:44723/v1
+20:34:27 turn 1 | context 1,000 tokens | total in 1,000 (cached 900) out 50 | 0.0 min elapsed | 0 tool calls | 4 items
+20:34:27 finished: done after 1 turns, cost unknown

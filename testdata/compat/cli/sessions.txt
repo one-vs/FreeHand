@@ -1,0 +1,14 @@
+usage: freehand sessions [-h] [--all] [--limit LIMIT] [-o OUTPUT] [--html] [-y]
+                         [{list,export,rm}] [id]
+
+positional arguments:
+  {list,export,rm}
+  id                   session ID (a unique prefix is enough)
+
+options:
+  -h, --help           show this help message and exit
+  --all                list sessions from every directory
+  --limit LIMIT
+  -o, --output OUTPUT  export: write to this file instead of stdout (.html for a web page)
+  --html               export: a self-contained web page instead of Markdown
+  -y, --yes            rm: do not ask

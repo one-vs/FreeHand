@@ -9,6 +9,10 @@ const bashDescription = "Run a bash command (bash -lc) as %s in the workdir from
 	"exit code; the process group is killed after timeout_s seconds (default from config.json). For a job that " +
 	"should keep running, start it detached and log to a file: nohup CMD > LOG 2>&1 &  then read LOG later."
 
+const pwshDescription = "Run a PowerShell command (pwsh -Command) as %s in the workdir from config.json. Returns combined " +
+	"stdout+stderr and the exit code; the process tree is killed after timeout_s seconds (default from config.json). " +
+	"For a job that should keep running, start it detached and log to a file, then read the file later."
+
 const descriptionDescription = "Required: a clear, concise description of what this command does, in active voice and in the " +
 	"person's language. Never use words like 'complex' or 'risk'; just describe what it does. " +
 	"Use plain words, not internal reasoning. Do not echo the command's text, flags or file paths: " +
@@ -24,7 +28,15 @@ const descriptionDescription = "Required: a clear, concise description of what t
 
 // ToolSpecs is the one tool, bash, in function-tool form. Its description names
 // the account commands run as.
-func ToolSpecs(user string) []json.RawMessage {
+func ToolSpecs(user string) []json.RawMessage { return ToolSpecsFor(user, "") }
+
+// ToolSpecsFor is ToolSpecs for a shell: "" or "bash", or "pwsh". The tool is
+// named bash either way.
+func ToolSpecsFor(user, shell string) []json.RawMessage {
+	desc := bashDescription
+	if shell == "pwsh" {
+		desc = pwshDescription
+	}
 	props := newObj(
 		"command", newObj("type", "string"),
 		"timeout_s", newObj("type", "integer", "description", "seconds before the command is killed"),
@@ -32,7 +44,7 @@ func ToolSpecs(user string) []json.RawMessage {
 	)
 	params := newObj("type", "object", "properties", props, "required", []string{"command", "description"},
 		"additionalProperties", false)
-	spec := newObj("type", "function", "name", "bash", "description", fmt.Sprintf(bashDescription, user),
+	spec := newObj("type", "function", "name", "bash", "description", fmt.Sprintf(desc, user),
 		"parameters", params)
 	return []json.RawMessage{spec.rawMsg()}
 }

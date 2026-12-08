@@ -484,3 +484,72 @@ RCA F-3d-1 (замер после сужения): ожидали — после
 Результат F-3d (после RCA F-3d-1; Windows, без параллельной нагрузки, один и тот же `TestSharedFolderCheckpoints` с `FREEHAND_SNAPSHOT_FILES=2000`, разогрев каждой сессии): до правки (код HEAD во временном worktree) — одна папка: в одиночку 320 мс, медиана 2.81 с, последний 4.98 с; 16 папок: 339 мс / 951 мс / 981 мс. После — одна папка: 260 мс / 1.08 с / 1.13 с; 16 папок: 372 мс / 1.37 с / 1.41 с (16 параллельных git упираются в диск и CPU — тот же потолок). Ожидание последнего хода одной папки уменьшилось в 4.4 раза и сравнялось с разными папками. Linux (WSL, ext4): одна папка 17 мс / 38 мс / 49 мс, 16 папок 17 / 15 / 22 мс — там замок был незаметен. Тесты: `TestCheckpointsShareTheStoreLock` (снимок идёт, пока другая сессия держит замок shared; `Undo` ждёт; у сессий свои индекс и ссылка; HEAD хранилища не сдвинулся; новая сессия начинает с индекса хранилища), `TestStoreOfAnEarlierVersion` (хранилище прежней версии: старые коммиты видны, HEAD не двигается), `TestSharedLock` (home), весь пакет snapshots (R10, превью kept/conflict, перекрытие сессий) — без изменений; control/server/agent/session зелёные; `-race` в WSL — PASS. Design §8 дополнен.
 RCA F-4-1 (A2, первый из трёх прогонов `go test -race ./...` в WSL: `TestTerminalInteractionInterruptAndOwnerIsolation` (internal/workbench) — «timed out waiting for output after an interrupt»; второй и третий прогоны зелёные): ожидали — Ctrl+C через 300 мс после `sleep 30` прерывает `sleep`, следующая команда печатает `after-interrupt` → случилось — воспроизведено под нагрузкой (два параллельных `go test -race ./...` + 20 прогонов теста: 2 падения; без нагрузки 30/30 зелёные). Вывод терминала при падении (`WB_DEBUG=1`): строка `sleep 30` принята (bracketed paste выключен — команда стартовала), эхо `^C`, дальше — ни приглашения, ни `after-interrupt` → причина в тесте: SIGINT от терминала уходит в группу переднего плана, а в эти 300 мс под нагрузкой ей ещё был интерактивный bash (в этой системе с ble.sh из ~/.bashrc — у него свой шаг перед запуском команды), а не `sleep`; оболочка сигнал обработала, драйвер терминала сбросил очередь ввода, `sleep 30` стал передним заданием и проработал свои 30 с, а строка `after` ждала в очереди дольше 15 с ожидания. Код workbench ни при чём — так же повёл бы себя терминал под рукой человека. Исправление теста: Ctrl+C и следующая команда повторяются, пока `after-interrupt` не появится (до 5 раз по 3 с): если первый Ctrl+C попал в оболочку, второй прерывает уже `sleep`.
 Результат F-4-1: под той же нагрузкой (два параллельных `go test -race ./...` в WSL) 40/40 PASS, без нагрузки на Windows 2/2; путь повтора проверен отдельно (Ctrl+C без паузы после `sleep 30`) — 10/10 PASS. Продукт не менялся.
+RCA F-4-2 (A9 в WSL, `scripts/bench.sh`: «старт web → /api/ping 200» медиана 444 мс при цели ≤ 300 мс, No-Go; на Windows 32 мс): ожидали — как в 7.1 (26.6 мс) → случилось — 444 / 478 мс → причина в окружении, не в коде: bench собирает `dist/freehand` в каталоге репозитория, а он в WSL лежит на смонтированном диске Windows (`/mnt/a`, 9p/DrvFs); страницы бинарника при запуске подкачиваются через этот мост. Проверка до любых правок: один и тот же код, собранный в `/tmp` (ext4), стартует за 29–31 мс; копия того же бинарника в `/mnt/a/…/dist` — 350–463 мс; бинарник коммита 7.1 (`935e125`) ведёт себя так же (из `/tmp` 27–68 мс, из `/mnt/a` 280–464 мс) — регрессии кода между 7.1 и HEAD нет; изменилось поведение моста WSL (ядро 6.18.33.2) по сравнению с замером 7.1. Правок кода нет; для Linux бинарник берётся с файловой системы дистрибутива: `scripts/bench.sh -bin /tmp/fhnow` (как его и ставят: `~/.local/bin`).
+
+## F итог: финальная приёмка A1–A35 (2026-12-08)
+Прогон на ветке `go` после F-1…F-3d и F-4-1 (коммит `b59c1f8` и следующий, меняющий только spec). Windows 11 (Go без cgo → `-race` только в WSL), WSL Ubuntu-26.04 (ядро 6.18.33.2). Каждый критерий — его командой из requirements.md, `-count=1`; каждый `-run` сверен через `go test -list`: совпадает хотя бы с одним тестом. Выводы прогонов — в рабочем каталоге проверки, числа ниже переписаны из них.
+
+| # | Команда | Результат | Доказательство |
+|---|---|---|---|
+| A1 | `go vet ./... && staticcheck ./... && go build ./...` | **Go** | код 0 у всех трёх (Windows); staticcheck чист и под GOOS=linux/darwin; повторно внутри `make ci` |
+| A2 | `go test -race ./...` (WSL) | **Go** после RCA F-4-1 | до правки теста: 1 из 3 прогонов — FAIL `TestTerminalInteractionInterruptAndOwnerIsolation` (RCA F-4-1, тест); после — 3 прогона подряд `go test -race -count=1 ./...`: в каждом 27 пакетов ok, 0 FAIL, 0 DATA RACE |
+| A3 | `go test ./internal/agent -run Golden` | **Go** | 16/16 сценариев |
+| A4 | `go test ./internal/agent -run TranscriptEdit` | **Go** | 2/2 |
+| A5 | `go test ./internal/tool -run KillTree` | **Go** Windows + Linux; macOS — не проверено здесь | Windows 2/2; WSL `TestKillTree` PASS 3.0 с, pwsh-вариант SKIP (нет pwsh в WSL) |
+| A6 | `pytest --suite=browser --require-browser` (testdata/browser, `FREEHAND_BIN=dist\freehand.exe`, Chrome headless) | **Go** | 41 passed, 5 skipped (`inprocess`), 6 deselected, 0 failed, 245 с; Chrome и freehand после прогона не остались |
+| A7 | `go test ./internal/compat` (+ `FREEHAND_COMPAT_PY=1` для обратного) | **Go** | прямое 2/2; обратное PASS 9.4 с (с `FHGOLDEN_WSL_UV`; первый запуск из Git Bash — exit 127 от перевода путей MSYS в переменной, повтор из PowerShell — PASS; продукт ни при чём) |
+| A8 | `FREEHAND_DESKTOP_SMOKE=1 Freehand.exe` (свежий `wails build`) | **Go** Windows; macOS/Linux — не проверено здесь | код 0; `{"bridge":13,"command":312,"page":true,"ready":true,"signedIn":true,"stream":3,"title":"Freehand"}`; окно скрыто, процесс не остался |
+| A9 | `scripts/bench.ps1` / `scripts/bench.sh` | **Go** после RCA F-4-2 (окружение); NSIS/AppImage/dmg — не проверено здесь | Windows: 18.9 MiB, `--version` 15.0 мс, старт web 32.3 мс, RSS простоя 22.7 MiB, пик хода 29.1 MiB — всё Go. WSL с бинарником на `/mnt/a`: старт web 444 мс — No-Go (RCA F-4-2: бинарник на диске Windows); `bench.sh -bin` с бинарником в ФС дистрибутива: 18.7 MiB, 4.0 мс, 24.2 мс, 23.1 MiB, 24.8 MiB — всё Go |
+| A10 | `go test ./internal/server -run Auth` | **Go** | 3/3 |
+| A11 | `go test ./internal/agent -run AppendOnly` | **Go** | 5/5 |
+| A12 | `go test ./internal/swarm -run SharedPrefix` | **Go** | 1/1 (16 агентов, один sha256 префикса) |
+| A13 | `go test -race ./internal/swarm` (WSL) | **Go** | 9/9 PASS (вкл. ParallelCancelOne, CancelAll, VGPrefix, VGFaults, ReasonInTheReport) |
+| A14 | `go test ./internal/provider -run LocalEngine` | **Go** | 8/8 |
+| A15 | `go test ./internal/tool -run Filter` | **Go** | 11/11 |
+| A16 | `go test ./internal/agent -run TrainLog` | **Go** | 2/2 |
+| A17 | `go test ./cmd/freehand -run CleanWindows` | **Go** (Windows) | 1/1 |
+| A18 | `go test ./internal/sandbox -run Isolation` | **Go** (Windows → WSL) | 1/1 |
+| A19 | `go test ./internal/sandbox -run Parallel` | **Go** (Windows → WSL) | 1/1 |
+| A20 | `go test ./internal/agent -run Executors` | **Go** | 2/2 |
+| A21 | `go test ./... -run 'Golden\|Swarm'` | **Go** | 9 тестов (Golden, GoldenHTTP, WSGoldenSteer, Swarm*, вкл. новый TestSwarmWorktreeRootInDistro — реальный WSL) |
+| A22 | `go test ./internal/workspace -run VG` | **Go** | 2/2 |
+| A23 | `go test ./internal/workspace -run Resubmit` | **Go** | 4/4 |
+| A24 | `go test ./internal/swarm -run VGPrefix` | **Go** | 1/1 |
+| A25 | `go test ./internal/workspace -run Secrets` | **Go** | 1/1 |
+| A26 | вручную на стенде владельца (`vg-pult`) | **ожидает владельца** | настоящие vg/vg-pult/pult по правилам не запускались |
+| A27 | `go test ./internal/server -run Load -race` (WSL) | **Go** | 32 сессии, 64 потока, 96 ходов (по 16) за 2.3 с, 0 ошибок; горутины 3 → 3; RSS 360.3 → 394.4 MiB (+9.5 %, предел +10 %), пик 474 MiB |
+| A28 | `go run ./scripts/soak -d 10m` (Windows) | **Go** | 3097 ходов, 1387 переподключений, 0 ошибок; максимум RSS по окнам 96.1 96.9 98.1 98.1 97.9 98.6 98.4 98.5 99.5 MiB — рост +3.5 %, не монотонный (последние окна — плато, `-profile` не понадобился); дескрипторы по окнам 478–491 без роста; остановка 611 мс |
+| A29 | `go test ./internal/control ./internal/server -run Panic` | **Go** | 4/4 |
+| A30 | `go test ./cmd/freehand -run Crash` | **Go** Windows + Linux | Windows 2/2, WSL 2/2 (+ помощник TestCrashChild — SKIP по построению) |
+| A31 | `go test ./internal/server -run Shutdown` | **Go** | 1/1 |
+| A32 | `go test ./internal/server -run Limits` | **Go** | 1/1 |
+| A33 | `go test ./internal/home ./internal/session -run Disk` | **Go** | 4/4 |
+| A34 | `go test ./internal/swarm -run VGFaults` | **Go** | 1/1; строки отчёта теперь с причиной (F-3c) |
+| A35 | `make ci` | **Go** (Windows) | vet, staticcheck, `go test ./...` — 27 пакетов ok, 0 FAIL; оба файла `.github/workflows/*.yml` разбираются (jobs check/release, build/release); Linux-часть шагов (`go test -race ./...`) — A2 |
+
+Не проверено здесь (и не засчитывается): A26 (стенд владельца); macOS/Linux GUI (A8); macOS kill-tree (A5) и bench (A9); пакеты NSIS/AppImage/deb/dmg; CI на GitHub не запускался (только локально те же шаги); реальные провайдеры (тесты к ним не ходят). Процессы после приёмки: freehand, Freehand, chrome от тестов, `*.test` — не осталось; временный worktree для сравнения с 7.1 удалён.
+
+## Итог проекта (обновлён после V, H, F)
+**С первого раза (гипотеза подтвердилась без изменения дизайна)** — к списку «Итога проекта (Фазы 0–7)» добавляются: V.1 (workspace за интерфейсом), V.3 (цикл сдачи), H.1 (паники), H.2 (лимиты), H.3 (остановка), H.4 (диск, ENOSPC), H.5 (health), H.9-1 (Swarm+vg с отказами), F-1 (замок вывода: гонка подтверждена и закрыта, `-race -count=20` чисто), F-2 (`wsl.worktree_root` в swarm — с первого прогона, в т.ч. в реальном WSL), F-3a (закрытие простаивающих сессий), F-3c (причина в отчёте swarm без секретов).
+
+**Где дизайн пришлось менять** — к 13 пунктам Фаз 0–7 добавляются:
+14. **Workspace (§7/§8): настройки `vg.*` и `workspace` читаются из того же конфига, что doctor/`-p`/swarm (RCA V.5-1, V.5-2)**; в черновике `vg` снапшоты и git-панель выключены (RCA V.4-1); справка CLI с `--workspace` (RCA V.5-3).
+15. **Защита от настоящего `vg` в тестах (H.9-3)** — заглушка проверяет, что `vg.run`/`vg.bin` разрешаются в её файлы; ключи настроек без точек (RCA H.9-2).
+16. **Утечки под нагрузкой (§9, RCA H.6-1…H.6-3)** — стеки и кучи после остановки, рост RSS в соаке; соак заменяет сессии по кругу.
+17. **Аварийное завершение (RCA H.7-1…H.7-3)** — заглушка результата инструмента при `--resume`, запись transcript до хода, на Linux команда хода — в группе, которую убивает смерть харнесса.
+18. **Один хост на дистрибутив (RCA H.8-1)** и заметка о смене исполнителя только при реальной смене (RCA H.8-2).
+19. **Вывод CLI под замком (F-1)** — горутины swarm писали в общий stderr без синхронизации; `app.main` оборачивает stdout/stderr в `lockedWriter`.
+20. **`wsl.worktree_root` подключён (F-2, R22)** — worktree swarm/сессий в режиме `executor: wsl` создаются в ФС дистрибутива; замеры R22 в design.
+21. **Журнал для `asked` читается приращением (F-3b, RCA F-3b-1)** — `session.UserLog`: на журнале 20.7 МБ было 20.7 мс и 52.3 МБ аллокаций на каждое сообщение (WSL 260 мс), стало 67 КБ (0.07 мс).
+22. **Снапшоты одной папки под общим замком (F-3d, RCA F-3d-1)** — свой индекс и ссылка `refs/sessions/<id>` у сессии, `write-tree`/`commit-tree`, общий (shared) замок для снимков и исключительный для восстановления; 16 одновременных ходов в одной папке на Windows: последний 4.98 с → 1.13 с.
+23. **Тест терминала: повтор Ctrl+C (RCA F-4-1)** — первый Ctrl+C под нагрузкой мог попасть в оболочку раньше команды.
+24. **Замер старта в WSL — с бинарником в ФС дистрибутива (RCA F-4-2)** — запуск с `/mnt/*` даёт 0.3–0.5 с на подкачке страниц через мост; код ни при чём.
+
+**Открытые пункты / риски** (к списку Фаз 0–7, из которого снят пункт `wsl.worktree_root`):
+- A26 — живая проверка на стенде владельца с `vg-pult` не выполнялась.
+- Worktree веб-сессий (`/api/.../worktree` из страницы) по-прежнему создаются рядом с репозиторием, а не в ФС дистрибутива; `worktree_root` подключён только для worktree агентов swarm.
+- F-3d: у каждой сессии свой индекс снапшотов (`.state/snapshots.index`) — на большой папке это лишние мегабайты на сессию; 16 параллельных git на Windows упираются в диск (1.1–1.4 с на ход при 2 000 файлов).
+- Закрытие простаивающих сессий по умолчанию 30 мин; на долгих страницах без подписки сессия откроется заново при следующем запросе (`seq` событий продолжается).
+- Редакция секретов в причине отчёта — по шаблонам и значениям секретов из окружения; секрет иного вида, не попавший в окружение, может пройти.
+- Замер bench в WSL зависит от места бинарника (RCA F-4-2); на `/mnt/*` старт web выше цели.
+- `-race` на Windows невозможен без C-компилятора; гонки — только в WSL/Linux.

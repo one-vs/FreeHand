@@ -236,7 +236,7 @@ func cutPoint(items transcript.Items, rec *session.Message, text string, nth int
 // have the same first line.
 func (s *Session) message(n int) (shown []session.UserMessage, records []session.Message, rec *session.Message,
 	offset, nth int, ok bool) {
-	shown = asked(s.Dir)
+	shown = s.asked()
 	if n < 0 || n >= len(shown) {
 		return shown, nil, nil, 0, 0, false
 	}

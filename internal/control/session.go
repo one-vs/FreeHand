@@ -115,6 +115,8 @@ type Session struct {
 	opts    Options
 	// active is when something last happened here (an event, a shell command).
 	active time.Time
+	// users follows the person's messages in the journal.
+	users *session.UserLog
 }
 
 // Open starts the session in directory dir, working in cwd.
@@ -128,7 +130,7 @@ func OpenWith(dir, cwd string, o Options) (*Session, error) {
 	}
 	s := &Session{Dir: dir, Cwd: cwd, Events: NewEventLog(), inbox: make(chan func()),
 		quit: make(chan struct{}), done: make(chan struct{}), ag: ag, pending: map[string]any{}, opts: o,
-		active: time.Now()}
+		active: time.Now(), users: session.NewUserLog(dir)}
 	s.Events.seq = o.Seq
 	ag.Steerable = true
 	ag.LoginHint = "Settings"
@@ -535,7 +537,7 @@ func (s *Session) send(text string, images []Image, mode string) (string, error)
 	s.busy, s.stopping = true, false
 	s.askedAt = session.Now()
 	s.mu.Unlock()
-	s.Emit(Event{"type": "user", "text": text, "images": len(images), "n": len(asked(s.Dir))})
+	s.Emit(Event{"type": "user", "text": text, "images": len(images), "n": len(s.asked())})
 	s.startTurn(text, images, held)
 	return "started", nil
 }
@@ -853,7 +855,7 @@ func (s *Session) afterTurn(res turnResult) {
 		if next := s.nextWaiting(); next != nil {
 			end()
 			s.Emit(Event{"type": "user", "text": next.Text, "images": len(next.data), "queue_id": next.ID,
-				"n": len(asked(s.Dir))})
+				"n": len(s.asked())})
 			s.startTurn(next.Text, next.data, false)
 			return
 		}
@@ -998,9 +1000,9 @@ func (s *Session) markOutcome(status, summary string) {
 }
 
 // asked is the messages the person sent as turns.
-func asked(dir string) []session.UserMessage {
+func (s *Session) asked() []session.UserMessage {
 	var out []session.UserMessage
-	for _, m := range session.UserMessages(dir) {
+	for _, m := range s.users.Read() {
 		if !m.Queued {
 			out = append(out, m)
 		}

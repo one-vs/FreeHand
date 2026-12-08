@@ -24,6 +24,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"slices"
@@ -32,6 +33,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/one-vs/freehand-go/internal/config"
 	"github.com/one-vs/freehand-go/internal/control"
 	"github.com/one-vs/freehand-go/internal/preview"
 	"github.com/one-vs/freehand-go/internal/workbench"
@@ -64,6 +66,11 @@ type Server struct {
 	// answers, by Host and Origin, besides its own loopback address: the
 	// desktop window's. Empty for `freehand web`.
 	Origins []string
+	// Limits bound bodies, streams, turns and queues (see LimitsFrom); set them
+	// before the first request.
+	Limits Limits
+	// Log is the journal (see NewLogger); nil writes nothing.
+	Log *slog.Logger
 
 	bench    *workbench.Workbench
 	previews *preview.Previews
@@ -71,6 +78,9 @@ type Server struct {
 	started  float64
 	port     atomic.Int64
 	active   atomic.Int64 // unix nanoseconds of the last request
+	closing  atomic.Bool
+	gateOnce sync.Once
+	gate     *control.Gate
 
 	mu       sync.Mutex
 	sessions map[string]*control.Session
@@ -84,7 +94,7 @@ func New(cwd string) (*Server, error) {
 		return nil, err
 	}
 	s := &Server{Token: base64.RawURLEncoding.EncodeToString(b), Cwd: resolveDir(cwd),
-		sessions: map[string]*control.Session{}}
+		sessions: map[string]*control.Session{}, Limits: LimitsFrom(config.LoadSettings())}
 	static, err := loadStatic()
 	if err != nil {
 		return nil, err
@@ -114,8 +124,7 @@ func (s *Server) Serve(l net.Listener) error {
 	if a, ok := l.Addr().(*net.TCPAddr); ok {
 		s.SetPort(a.Port)
 	}
-	srv := &http.Server{Handler: s, ReadHeaderTimeout: 30 * time.Second}
-	return srv.Serve(l)
+	return s.HTTPServer(nil).Serve(l)
 }
 
 // Address is what `freehand web` opens: the page with the token, once.
@@ -126,7 +135,7 @@ func (s *Server) Address() string {
 // IdleSince is when the last request came.
 func (s *Server) IdleSince() time.Time { return time.Unix(0, s.active.Load()) }
 
-// Close stops every session the server opened.
+// Close stops every session the server opened, all at once.
 func (s *Server) Close() {
 	s.mu.Lock()
 	open := make([]*control.Session, 0, len(s.sessions))
@@ -135,9 +144,15 @@ func (s *Server) Close() {
 	}
 	s.sessions = map[string]*control.Session{}
 	s.mu.Unlock()
+	var wg sync.WaitGroup
 	for _, c := range open {
-		c.Close()
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			c.Close()
+		}()
 	}
+	wg.Wait()
 	if s.bench != nil {
 		_ = s.bench.Close()
 	}
@@ -208,7 +223,9 @@ func (s *Server) allowed(r *http.Request, changing bool) bool {
 }
 
 // ServeHTTP checks who is asking, then routes.
-func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) { s.serve(w, r, s.route) }
+
+func (s *Server) route(w http.ResponseWriter, r *http.Request) {
 	s.active.Store(time.Now().UnixNano())
 	switch r.Method {
 	case http.MethodGet, http.MethodHead:
@@ -250,6 +267,9 @@ func (s *Server) serveGet(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) servePost(w http.ResponseWriter, r *http.Request) {
+	if s.Limits.Body > 0 {
+		r.Body = http.MaxBytesReader(w, r.Body, s.Limits.Body+1)
+	}
 	if !s.allowed(r, true) {
 		// the body is not read: the connection cannot carry another request, which would start inside it
 		w.Header().Set("Connection", "close")
@@ -265,7 +285,7 @@ func (s *Server) servePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.guard(w, func() error {
-		data, err := body(r)
+		data, err := s.body(w, r)
 		if err != nil {
 			return err
 		}
@@ -378,16 +398,26 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	reply(w, status, marshal(v), "application/json; charset=utf-8", nil)
 }
 
-// body reads a request's JSON object.
-func body(r *http.Request) (map[string]any, error) {
-	if r.ContentLength > BodyMax {
+// body reads a request's JSON object, within the size and time limits.
+func (s *Server) body(w http.ResponseWriter, r *http.Request) (map[string]any, error) {
+	limit := s.Limits.Body
+	if limit <= 0 {
+		limit = BodyMax
+	}
+	if s.Limits.BodyRead > 0 {
+		_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(s.Limits.BodyRead))
+	}
+	if r.ContentLength > limit {
 		return nil, apiErr(http.StatusRequestEntityTooLarge, "The request is too large.")
 	}
-	raw, err := io.ReadAll(io.LimitReader(r.Body, BodyMax+1))
+	raw, err := io.ReadAll(io.LimitReader(r.Body, limit+1))
+	if s.Limits.BodyRead > 0 {
+		_ = http.NewResponseController(w).SetReadDeadline(time.Time{}) // a long route must not be cut by it
+	}
 	if err != nil {
 		return nil, apiErr(http.StatusBadRequest, "The request body could not be read.")
 	}
-	if len(raw) > BodyMax {
+	if int64(len(raw)) > limit {
 		return nil, apiErr(http.StatusRequestEntityTooLarge, "The request is too large.")
 	}
 	if len(bytes.TrimSpace(raw)) == 0 {

@@ -2,6 +2,7 @@ package desktop
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
@@ -75,7 +76,7 @@ func (s *Service) start(cwd string, port int) error {
 	s.port = l.Addr().(*net.TCPAddr).Port
 	srv.SetPort(s.port)
 	srv.Origins = WindowOrigins
-	hs := &http.Server{Handler: s.front(srv), ReadHeaderTimeout: 30 * time.Second}
+	hs := srv.HTTPServer(s.front(srv))
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
@@ -115,12 +116,13 @@ func (s *Service) Stop() {
 	s.mu.Lock()
 	srv, hs, done := s.srv, s.hs, s.done
 	s.mu.Unlock()
-	if hs != nil {
-		_ = hs.Close()
-		<-done
-	}
 	if srv != nil {
-		srv.Close()
+		ctx, cancel := context.WithTimeout(context.Background(), server.ShutdownTimeout)
+		_ = srv.Shutdown(ctx, hs)
+		cancel()
+	}
+	if hs != nil {
+		<-done
 	}
 }
 

@@ -17,24 +17,32 @@ var PingEvery = 15 * time.Second
 // longer covers gets a hello with resumed false: the page reads the session
 // again.
 func (s *Server) events(w http.ResponseWriter, r *http.Request, c *control.Session, after *int64) {
-	sub, missed, resumed, seq := c.Events.Subscribe(after)
+	sub, missed, resumed, seq, ok := c.Events.SubscribeAtMost(after, s.Limits.Subscribers)
+	if !ok {
+		writeJSON(w, http.StatusTooManyRequests, map[string]any{"code": "too_many_streams",
+			"error": fmt.Sprintf("This conversation is open in %d places already; close one of them.", s.Limits.Subscribers)})
+		return
+	}
 	defer sub.Close()
+	rc := http.NewResponseController(w)
 	h := w.Header()
 	h.Set("Content-Type", "text/event-stream; charset=utf-8")
 	h.Set("Cache-Control", "no-store")
 	h.Set("Connection", "close")
 	h.Set("X-Content-Type-Options", "nosniff")
 	w.WriteHeader(http.StatusOK)
-	flusher, _ := w.(http.Flusher)
 	send := func(ev control.Event) bool {
+		if s.Limits.EventWrite > 0 {
+			_ = rc.SetWriteDeadline(time.Now().Add(s.Limits.EventWrite))
+		}
 		var err error
 		if n, ok := ev["seq"]; ok {
 			_, err = fmt.Fprintf(w, "id: %v\ndata: %s\n\n", n, marshal(ev))
 		} else {
 			_, err = fmt.Fprintf(w, "data: %s\n\n", marshal(ev))
 		}
-		if flusher != nil {
-			flusher.Flush()
+		if err == nil {
+			err = rc.Flush()
 		}
 		return err == nil
 	}
@@ -58,11 +66,11 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request, c *control.Sessi
 				return
 			}
 		case <-ping.C:
-			if _, err := fmt.Fprint(w, ": ping\n\n"); err != nil {
-				return
+			if s.Limits.EventWrite > 0 {
+				_ = rc.SetWriteDeadline(time.Now().Add(s.Limits.EventWrite))
 			}
-			if flusher != nil {
-				flusher.Flush()
+			if _, err := fmt.Fprint(w, ": ping\n\n"); err != nil || rc.Flush() != nil {
+				return
 			}
 		case <-r.Context().Done():
 			return

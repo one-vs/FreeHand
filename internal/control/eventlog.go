@@ -148,6 +148,10 @@ func (l *EventLog) ReplayAfter(last int64) (events []Event, ok bool) {
 func (l *EventLog) Subscribe(after *int64) (sub *Subscription, missed []Event, resumed bool, seq int64) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	return l.subscribeLocked(after)
+}
+
+func (l *EventLog) subscribeLocked(after *int64) (sub *Subscription, missed []Event, resumed bool, seq int64) {
 	if after != nil {
 		missed, resumed = l.replayLocked(*after)
 	}
@@ -170,4 +174,16 @@ func (l *EventLog) CloseAll() {
 	for s := range l.subs {
 		l.drop(s)
 	}
+}
+
+// SubscribeAtMost is Subscribe while fewer than limit subscriptions are open
+// (limit < 1: no bound); ok is false when the log has that many already.
+func (l *EventLog) SubscribeAtMost(after *int64, limit int) (sub *Subscription, missed []Event, resumed bool, seq int64, ok bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if limit > 0 && len(l.subs) >= limit {
+		return nil, nil, false, 0, false
+	}
+	sub, missed, resumed, seq = l.subscribeLocked(after)
+	return sub, missed, resumed, seq, true
 }

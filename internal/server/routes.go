@@ -104,6 +104,9 @@ func (s *Server) Session(sid string) (*control.Session, error) {
 	if c, ok := s.sessions[sid]; ok {
 		return c, nil
 	}
+	if s.closing.Load() {
+		return nil, apiErr(http.StatusServiceUnavailable, "Freehand is stopping.")
+	}
 	d := filepath.Join(session.Dir(), sid)
 	if sid == "" || strings.ContainsAny(sid, `/\:`) || sid == "." || sid == ".." {
 		return nil, apiErr(http.StatusNotFound, "No such session.")
@@ -116,7 +119,7 @@ func (s *Server) Session(sid string) (*control.Session, error) {
 	if cwd == "" {
 		cwd = s.Cwd
 	}
-	c, err := control.Open(d, cwd)
+	c, err := control.OpenWith(d, cwd, control.Options{Gate: s.turnGate(), Queue: s.Limits.Queue})
 	if err != nil {
 		return nil, err
 	}
@@ -129,6 +132,8 @@ func (s *Server) Session(sid string) (*control.Session, error) {
 func (s *Server) get(w http.ResponseWriter, r *http.Request, p []string) error {
 	query := queryMap(r)
 	switch {
+	case eq(p, "api", "health"):
+		writeJSON(w, http.StatusOK, s.health())
 	case eq(p, "api", "ping"):
 		writeJSON(w, http.StatusOK, map[string]any{"build": s.Build, "version": agent.Version, "busy": s.busy() || s.terminalsRunning(),
 			"pid": os.Getpid()})

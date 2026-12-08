@@ -112,16 +112,20 @@ type Session struct {
 	bg      sync.WaitGroup
 	titling bool
 	sugg    *suggestions
+	opts    Options
 }
 
 // Open starts the session in directory dir, working in cwd.
-func Open(dir, cwd string) (*Session, error) {
+func Open(dir, cwd string) (*Session, error) { return OpenWith(dir, cwd, Options{}) }
+
+// OpenWith is Open within the bounds o.
+func OpenWith(dir, cwd string, o Options) (*Session, error) {
 	ag, err := agent.New(dir)
 	if err != nil {
 		return nil, err
 	}
 	s := &Session{Dir: dir, Cwd: cwd, Events: NewEventLog(), inbox: make(chan func()),
-		quit: make(chan struct{}), done: make(chan struct{}), ag: ag, pending: map[string]any{}}
+		quit: make(chan struct{}), done: make(chan struct{}), ag: ag, pending: map[string]any{}, opts: o}
 	ag.Steerable = true
 	ag.LoginHint = "Settings"
 	ag.Observer = s.observe
@@ -170,7 +174,9 @@ func (s *Session) run() {
 	for {
 		select {
 		case f := <-s.inbox:
-			f()
+			if err := safely("the session", f); err != nil {
+				s.recovered(err)
+			}
 		case <-s.quit:
 			if s.cancel != nil {
 				s.cancel()
@@ -188,15 +194,15 @@ func (s *Session) run() {
 
 // do runs f on the actor and waits for it.
 func (s *Session) do(f func()) error {
-	ran := make(chan struct{})
+	ran := make(chan error, 1)
 	select {
-	case s.inbox <- func() { f(); close(ran) }:
+	case s.inbox <- func() { ran <- safely("a command", f) }:
 	case <-s.done:
 		return ErrClosed
 	}
 	select {
-	case <-ran:
-		return nil
+	case err := <-ran:
+		return err
 	case <-s.done:
 		return ErrClosed
 	}
@@ -462,6 +468,12 @@ func (s *Session) send(text string, images []Image, mode string) (string, error)
 	busy := s.busy
 	s.mu.Unlock()
 	if busy {
+		s.mu.Lock()
+		full := s.opts.Queue > 0 && len(s.waiting) >= s.opts.Queue
+		s.mu.Unlock()
+		if full {
+			return "", refuse("%d messages already wait for the model; send this one once it is done.", s.opts.Queue)
+		}
 		w := waiting{ID: randomID(), Text: text, Mode: mode, Images: []map[string]any{}, data: images}
 		for _, img := range images {
 			name, err := storeImage(filepath.Join(s.Dir, ".state", "queue"), img.Data)
@@ -492,12 +504,19 @@ func (s *Session) send(text string, images []Image, mode string) (string, error)
 	if problem := session.CredentialsProblem(s.ag.Config()); problem != "" {
 		return "", &Error{Msg: problem}
 	}
+	held := false
+	if g := s.opts.Gate; g != nil && g.refuse {
+		if !g.try() {
+			return "", refuse("%d turns already run at once; send this again when one of them is done.", g.Size())
+		}
+		held = true
+	}
 	s.mu.Lock()
 	s.busy, s.stopping = true, false
 	s.askedAt = session.Now()
 	s.mu.Unlock()
 	s.Emit(Event{"type": "user", "text": text, "images": len(images), "n": len(asked(s.Dir))})
-	s.startTurn(text, images)
+	s.startTurn(text, images, held)
 	return "started", nil
 }
 
@@ -629,14 +648,33 @@ type turnResult struct {
 	end Event
 }
 
-// startTurn hands the agent to a new turn goroutine; the actor calls it.
-func (s *Session) startTurn(text string, images []Image) {
+// startTurn hands the agent to a new turn goroutine; the actor calls it. held
+// reports that the turn already has its place at the gate.
+func (s *Session) startTurn(text string, images []Image, held bool) {
 	ctx, cancel := context.WithCancel(context.Background())
 	s.cancel = cancel
 	s.turns.Add(1)
 	go func() {
 		defer s.turns.Done()
-		res := s.turn(ctx, text, images)
+		var res turnResult
+		if g := s.opts.Gate; g != nil {
+			if !held {
+				if !g.try() {
+					s.Emit(Event{"type": "turn_wait", "running": g.Running()})
+					if g.acquire(ctx) != nil {
+						cancel()
+						s.post(func() {
+							s.afterTurn(turnResult{interrupted: Event{"type": "turn_end", "status": "interrupted", "summary": "", "kept": false}})
+						})
+						return
+					}
+				}
+			}
+			defer g.release()
+		}
+		if err := safely("the turn", func() { res = s.turn(ctx, text, images) }); err != nil {
+			res = turnResult{end: Event{"type": "turn_end", "status": "error", "summary": err.Error()}}
+		}
 		cancel()
 		s.post(func() { s.afterTurn(res) })
 	}()
@@ -796,7 +834,7 @@ func (s *Session) afterTurn(res turnResult) {
 			end()
 			s.Emit(Event{"type": "user", "text": next.Text, "images": len(next.data), "queue_id": next.ID,
 				"n": len(asked(s.Dir))})
-			s.startTurn(next.Text, next.data)
+			s.startTurn(next.Text, next.data, false)
 			return
 		}
 	}

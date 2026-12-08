@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -23,6 +24,7 @@ import (
 
 	"github.com/one-vs/freehand-go/internal/agent"
 	"github.com/one-vs/freehand-go/internal/auth"
+	"github.com/one-vs/freehand-go/internal/config"
 	"github.com/one-vs/freehand-go/internal/home"
 	"github.com/one-vs/freehand-go/internal/server"
 )
@@ -151,19 +153,34 @@ func (a *app) cmdWeb(p *args) int {
 			_ = auth.OpenBrowser(url)
 		}
 	}
-	hs := &http.Server{Handler: srv, ReadHeaderTimeout: 30 * time.Second}
+	srv.Log = webLogger(a.stderr)
+	hs := srv.HTTPServer(nil)
+	term := make(chan os.Signal, 1)
+	signal.Notify(term, syscall.SIGTERM)
+	defer signal.Stop(term)
+	interrupts := a.interrupts
+	if interrupts == nil {
+		stop := make(chan os.Signal, 1)
+		signal.Notify(stop, os.Interrupt)
+		defer signal.Stop(stop)
+		interrupts = stop
+	}
+	stopped := make(chan struct{})
 	go func() {
-		if a.interrupts != nil {
-			<-a.interrupts
-		} else {
-			stop := make(chan os.Signal, 1)
-			signal.Notify(stop, os.Interrupt)
-			<-stop
+		defer close(stopped)
+		select {
+		case <-interrupts:
+		case <-term:
 		}
-		_ = hs.Close()
+		webShutdown(srv, hs)
 	}()
-	_ = hs.Serve(l)
-	srv.Close()
+	srv.Log.Info("started", "port", srv.Port(), "pid", os.Getpid(), "version", agent.Version)
+	if err := hs.Serve(l); !errors.Is(err, http.ErrServerClosed) {
+		srv.Close()
+		a.errorf("%v", err)
+		return 1
+	}
+	<-stopped
 	return 0
 }
 
@@ -201,9 +218,18 @@ func (a *app) webDaemon() int {
 		a.errorf("%v", err)
 		return 1
 	}
-	hs := &http.Server{Handler: srv, ReadHeaderTimeout: 30 * time.Second}
+	srv.Log = webLogger(a.stderr)
+	hs := srv.HTTPServer(nil)
 	var once sync.Once
-	stop := func() { once.Do(func() { go func() { _ = hs.Shutdown(context.Background()) }() }) }
+	stopped := make(chan struct{})
+	stop := func() {
+		once.Do(func() {
+			go func() {
+				defer close(stopped)
+				webShutdown(srv, hs)
+			}()
+		})
+	}
 	srv.OnShutdown = stop
 	idle := webIdle()
 	done := make(chan struct{})
@@ -230,10 +256,15 @@ func (a *app) webDaemon() int {
 		case <-done:
 		}
 	}()
+	srv.Log.Info("started", "port", srv.Port(), "pid", os.Getpid(), "version", agent.Version, "daemon", true)
 	err = hs.Serve(l)
 	close(done)
 	signal.Stop(sig)
-	srv.Close() // stops what runs, so every transcript is left closed
+	if errors.Is(err, http.ErrServerClosed) {
+		<-stopped // every session closed, so every transcript is left complete
+	} else {
+		srv.Close()
+	}
 	if cur := readWebState(); cur != nil && cur.PID == os.Getpid() {
 		_ = os.Remove(home.WebPath())
 	}
@@ -308,4 +339,17 @@ func webEnsure(cwd string) (map[string]any, error) {
 		}
 	}
 	return nil, fmt.Errorf("the background server did not start; see %s%s", filepath.Clean(logPath), detail)
+}
+
+// webLogger is the server's journal on w, at the level the settings name
+// (log_level; info without one).
+func webLogger(w io.Writer) *slog.Logger {
+	return server.NewLogger(w, config.LoadSettings().String("log_level"))
+}
+
+// webShutdown stops the server within server.ShutdownTimeout.
+func webShutdown(srv *server.Server, hs *http.Server) {
+	ctx, cancel := context.WithTimeout(context.Background(), server.ShutdownTimeout)
+	defer cancel()
+	_ = srv.Shutdown(ctx, hs)
 }

@@ -322,19 +322,20 @@ func (w *WSL) ExecArgs(run, command string) []string {
 	)
 }
 
-// Describe names the shell and the sandbox for the tool description.
+// Describe names the shell and the sandbox for the tool description; the note
+// follows the bash description, so it says only where commands run.
 func (w *WSL) Describe() tool.ShellInfo {
 	d := w.distroName()
 	if w.NoSandbox {
-		return tool.ShellInfo{Name: "bash", Note: "Commands run with bash in WSL (" + d + "), starting in the project directory " + w.worktree + "."}
+		return tool.ShellInfo{Name: "bash", Note: "They run in WSL (" + d + "), where the workdir is " + w.worktree + "."}
 	}
 	net := "the network is available"
 	if w.Network == NetworkNone {
 		net = "there is no network"
 	}
-	return tool.ShellInfo{Name: "bash", Note: "Commands run with bash in an isolated Linux sandbox (WSL " + d +
-		"): only the project is visible, at /work (the working directory); each command starts with empty /tmp and $HOME, " +
-		"so only files under /work persist between commands; " + net + "."}
+	return tool.ShellInfo{Name: "bash", Note: "They run in an isolated Linux sandbox (WSL " + d + "), where the workdir " +
+		"is /work and nothing else of this machine is visible; /tmp and $HOME start empty for each command, so only " +
+		"files under /work persist; " + net + "."}
 }
 
 // Close releases the sandbox host; the last executor using it stops it.

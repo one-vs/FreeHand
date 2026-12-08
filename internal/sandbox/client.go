@@ -46,19 +46,27 @@ type pendingReq struct {
 
 var (
 	hostsMu sync.Mutex
-	hosts   = map[string]*hostConn{}
+	// hosts holds the running hosts by the lower-case name of their
+	// distribution; defaultDistro is that name for the default one, once a
+	// host has said it.
+	hosts         = map[string]*hostConn{}
+	defaultDistro string
 )
 
 // hostStartTimeout bounds the start of a host, including a cold VM boot.
 const hostStartTimeout = 90 * time.Second
 
-// acquireHost returns the running host for distro, starting one when there
-// is none or the previous one has exited.
+// acquireHost returns the running host for distro ("" for the default one),
+// starting one when there is none or the previous one has exited: one host per
+// distribution, whether it is named or the default.
 func acquireHost(ctx context.Context, exe, distro, binary string, maxParallel int) (*hostConn, error) {
-	key := strings.ToLower(distro)
 	hostsMu.Lock()
 	defer hostsMu.Unlock()
-	if h := hosts[key]; h != nil {
+	key := strings.ToLower(distro)
+	if key == "" {
+		key = defaultDistro
+	}
+	if h := hosts[key]; h != nil && key != "" {
 		if h.err() == nil {
 			h.refs++
 			return h, nil
@@ -69,9 +77,21 @@ func acquireHost(ctx context.Context, exe, distro, binary string, maxParallel in
 	if err != nil {
 		return nil, err
 	}
-	h.key = key
+	name := strings.ToLower(h.info.Distro)
+	if name == "" {
+		name = strings.ToLower(distro)
+	}
+	if distro == "" {
+		defaultDistro = name
+	}
+	if old := hosts[name]; old != nil && old.err() == nil {
+		h.stop() // the default distribution is one that already has a host
+		old.refs++
+		return old, nil
+	}
+	h.key = name
 	h.refs = 1
-	hosts[key] = h
+	hosts[name] = h
 	return h, nil
 }
 

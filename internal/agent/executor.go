@@ -76,6 +76,7 @@ func (a *Agent) StartExecutor(ctx context.Context) error {
 	}
 	if ex == nil {
 		a.execStarted = true
+		a.noteExecutor(nil)
 		return nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, executorStartTimeout)
@@ -84,8 +85,41 @@ func (a *Agent) StartExecutor(ctx context.Context) error {
 		return err
 	}
 	a.exec, a.execStarted = ex, true
+	a.noteExecutor(ex)
 	a.log(fmt.Sprintf("executor: %s", ex.Describe().Note))
 	return nil
+}
+
+// noteExecutor keeps in meta.json where commands run (only when not on the
+// host, so a local session's meta is as before) and, when a resumed session
+// runs them elsewhere than it did, tells the model at the next call: paths
+// and tools of earlier turns may not apply.
+func (a *Agent) noteExecutor(ex tool.Executor) {
+	now := ""
+	if ex != nil {
+		now = ex.Describe().Note
+	}
+	was, _ := a.meta.vals["executor"].(string)
+	if was == now {
+		return
+	}
+	if now == "" {
+		a.meta.del("executor")
+	} else {
+		a.meta.set("executor", now)
+	}
+	if a.mInt("turn") == 0 {
+		return // no turn ran yet (the executor starts with the first one): nothing ran elsewhere before
+	}
+	before, after := was, now
+	if before == "" {
+		before = "on this machine"
+	}
+	if after == "" {
+		after = "They now run on this machine, in the workdir from config.json."
+	}
+	a.notes = append(a.notes, "[harness] commands now run elsewhere than in the earlier turns of this session "+
+		"(before: "+before+") "+after+" Paths, files outside the workdir and installed tools from earlier turns may differ.")
 }
 
 // Close releases what the agent holds beyond its session files: the started

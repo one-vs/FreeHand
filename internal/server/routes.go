@@ -190,7 +190,7 @@ func (s *Server) get(w http.ResponseWriter, r *http.Request, p []string) error {
 			h = s.PDF
 		}
 		if h == nil {
-			return apiErr(http.StatusNotFound, "Not found.")
+			return s.sessionGet(w, p[2], p[3], query)
 		}
 		h.ServeHTTP(w, r)
 	case len(p) == 4 && p[0] == "api" && p[1] == "sessions" && p[3] != "events":

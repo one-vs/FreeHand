@@ -101,6 +101,7 @@ type Session struct {
 	suggestionTurn any
 	pending        map[string]any
 	shellCancel    context.CancelFunc
+	mcp            []string
 	snap           snapshot
 }
 
@@ -635,7 +636,7 @@ func (s *Session) turn(ctx context.Context, text string, images []Image) turnRes
 	}
 	if s.fresh {
 		trusted := s.ag.Config().Get("project_instructions").Type != gjson.False
-		text = session.ContextBlock(s.Cwd, 0, trusted, nil) + text
+		text = session.ContextBlock(s.Cwd, 0, trusted, s.mcpNames()) + text
 		s.fresh = false
 	}
 	t0 := time.Now()

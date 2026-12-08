@@ -32,6 +32,7 @@ import (
 	"time"
 
 	"github.com/one-vs/freehand-go/internal/control"
+	"github.com/one-vs/freehand-go/internal/preview"
 	"github.com/one-vs/freehand-go/internal/workbench"
 )
 
@@ -59,11 +60,12 @@ type Server struct {
 	// OnShutdown, when set, is how POST /api/shutdown stops a background server.
 	OnShutdown func()
 
-	bench   *workbench.Workbench
-	signin  signin
-	started float64
-	port    atomic.Int64
-	active  atomic.Int64 // unix nanoseconds of the last request
+	bench    *workbench.Workbench
+	previews *preview.Previews
+	signin   signin
+	started  float64
+	port     atomic.Int64
+	active   atomic.Int64 // unix nanoseconds of the last request
 
 	mu       sync.Mutex
 	sessions map[string]*control.Session
@@ -86,6 +88,11 @@ func New(cwd string) (*Server, error) {
 	s.started = float64(time.Now().UnixNano()) / 1e9
 	s.bench = workbench.New(workbench.Options{Host: benchHost{s}, Fallback: http.HandlerFunc(s.benchFallback)})
 	s.Workbench = s.bench
+	s.previews = preview.New()
+	s.HTMLPreview = func(path string) string {
+		u, _ := s.previews.URL(path)
+		return u
+	}
 	s.active.Store(time.Now().UnixNano())
 	return s, nil
 }
@@ -128,6 +135,9 @@ func (s *Server) Close() {
 	}
 	if s.bench != nil {
 		_ = s.bench.Close()
+	}
+	if s.previews != nil {
+		s.previews.Close()
 	}
 }
 

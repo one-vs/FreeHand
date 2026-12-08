@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -445,5 +446,37 @@ func TestAWorktreeSessionGetsABranchAndFolderOfItsOwn(t *testing.T) {
 	}
 	if st, out := c.request("/api/sessions", map[string]any{"worktree": map[string]any{"branch": "feature/x"}}); st != 409 {
 		t.Fatalf("the same branch again: %d %v", st, out)
+	}
+}
+
+func TestASessionIsExportedUnderItsTitleAndAnHTMLFileGetsAPreview(t *testing.T) {
+	c := newClient(t, filepath.Join(tmpHome(t), "work"))
+	engine(t, controltest.Step{Text: "Hello."})
+	trust(t, c.cwd)
+	_, made := c.request("/api/sessions", map[string]any{})
+	sid := made["id"].(string)
+	ev := c.events(sid, "")
+	c.request("/api/sessions/"+sid+"/message", map[string]any{"text": "hi there"})
+	ev.wait(t, "idle")
+	c.request("/api/sessions/"+sid+"/title", map[string]any{"title": "Cart: fix / tidy"})
+	h, page, st := c.raw("/api/sessions/" + sid + "/export")
+	if st != 200 || !strings.Contains(h.Get("Content-Disposition"), `filename="freehand-Cart-fix-tidy.html"`) ||
+		!strings.Contains(string(page), "hi there") || h.Get("Content-Security-Policy") != "sandbox" {
+		t.Fatalf("export: %d %v", st, h)
+	}
+	c.request("/api/sessions/"+sid+"/title", map[string]any{"title": "购物车 修复"})
+	h, _, _ = c.raw("/api/sessions/" + sid + "/export")
+	if cd := h.Get("Content-Disposition"); !strings.Contains(cd, `filename="freehand-`+sid+`.html"`) ||
+		!strings.Contains(cd, "filename*=UTF-8''freehand-%E8%B4%AD%E7%89%A9%E8%BD%A6-%E4%BF%AE%E5%A4%8D.html") {
+		t.Fatalf("wide name: %s", cd)
+	}
+	h, md, _ := c.raw("/api/sessions/" + sid + "/export?format=md")
+	if !strings.HasPrefix(h.Get("Content-Type"), "text/markdown") || !strings.Contains(string(md), "Hello.") {
+		t.Fatalf("markdown: %v", h)
+	}
+	_ = os.WriteFile(filepath.Join(c.cwd, "page.html"), []byte("<p>x</p>"), 0o644)
+	st, info := c.request("/api/sessions/"+sid+"/file-preview?path=page.html", nil)
+	if st != 200 || info["kind"] != "html" || !strings.HasPrefix(fmt.Sprint(info["preview_url"]), "http://127.0.0.1:") {
+		t.Fatalf("preview: %d %v", st, info)
 	}
 }

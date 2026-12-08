@@ -13,6 +13,7 @@ import (
 
 	"github.com/one-vs/freehand-go/internal/agent"
 	"github.com/one-vs/freehand-go/internal/config"
+	"github.com/one-vs/freehand-go/internal/mcp"
 	"github.com/one-vs/freehand-go/internal/sandbox"
 )
 
@@ -93,6 +94,9 @@ func (a *app) main(argv []string) int {
 	}
 	root := a.parser()
 	a.root = root
+	if len(argv) > 0 && argv[0] == "mcp" && !(len(argv) > 1 && (argv[1] == "-h" || argv[1] == "--help")) {
+		return mcp.Command(argv[1:], a.stdin, a.stdout, a.stderr)
+	}
 	for _, x := range argv {
 		if x == "--version" {
 			a.printf("freehand %s", Version)
@@ -260,7 +264,7 @@ func (a *app) parser() *command {
 
 	p = root.sub("mcp", "MCP servers: list, add, remove; `tools` and `call` reach one from a command")
 	p.subDest = "action"
-	p.run = notImplemented(a, "mcp")
+	p.run = func(*args) int { return mcp.Command(nil, a.stdin, a.stdout, a.stderr) }
 	m := p.sub("list", "the servers in config.json")
 	m.run = p.run
 	m = p.sub("add", "add a server: `add NAME -- COMMAND [ARGS...]` or `add NAME --url URL`")
@@ -289,7 +293,7 @@ func (a *app) parser() *command {
 		help: "seconds to wait for the server (default 120)"})
 	m.run = p.run
 
-	root.sub("acp", "ACP v1 agent over stdio for editors and other clients").run = notImplemented(a, "acp")
+	root.sub("acp", "ACP v1 agent over stdio for editors and other clients").run = a.cmdACP
 
 	p = root.sub("web", "the interface in a browser window, served to this machine only")
 	p.add(&option{names: []string{"--port"}, dest: "port", kind: flagValue, isInt: true, def: "0",

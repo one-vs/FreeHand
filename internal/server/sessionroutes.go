@@ -18,6 +18,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/one-vs/freehand-go/internal/control"
+	"github.com/one-vs/freehand-go/internal/export"
 	"github.com/one-vs/freehand-go/internal/home"
 	"github.com/one-vs/freehand-go/internal/session"
 	"github.com/one-vs/freehand-go/internal/workbench"
@@ -369,6 +370,10 @@ func (s *Server) sessionGet(w http.ResponseWriter, sid, action string, query map
 	}
 	q := func(k string) string { v, _ := query[k].(string); return v }
 	switch action {
+	case "export":
+		exportReply(w, c, q("format") == "md")
+	case "pdf":
+		return pdfReply(w, c, q("path"))
 	case "file":
 		data, kind, err := imageFile(c, q("path"))
 		if err != nil {
@@ -679,4 +684,65 @@ func runGit(cwd string, timeout time.Duration, args ...string) (string, error) {
 		return "", benchFail(409, msg)
 	}
 	return out.String(), nil
+}
+
+var (
+	unfit    = regexp.MustCompile(`[\/:*?"<>|\x00-\x1f]+`)
+	gaps     = regexp.MustCompile(`[\s.]+`)
+	nonASCII = regexp.MustCompile(`[^A-Za-z0-9_-]+`)
+)
+
+// exportReply is the session as a page (or Markdown with format=md), named
+// after its title.
+func exportReply(w http.ResponseWriter, c *control.Session, md bool) {
+	var body, ext, kind string
+	if md {
+		body, ext, kind = session.ExportMarkdown(c.Dir, 60), "md", "text/markdown; charset=utf-8"
+	} else {
+		body, ext, kind = export.HTML(c.Dir), "html", "text/html; charset=utf-8"
+	}
+	info, _ := session.ReadInfo(c.Dir)
+	title := info.Raw.Get("title").String()
+	title = strings.Trim(gaps.ReplaceAllString(unfit.ReplaceAllString(title, ""), "-"), "-_")
+	if r := []rune(title); len(r) > 80 {
+		title = string(r[:80])
+	}
+	id := filepath.Base(c.Dir)
+	plain := strings.Trim(nonASCII.ReplaceAllString(title, ""), "-_")
+	if plain == "" {
+		plain = id
+	}
+	name := title
+	if name == "" {
+		name = id
+	}
+	wide := strings.ReplaceAll(url.PathEscape("freehand-"+name+"."+ext), "+", "%2B")
+	reply(w, 200, []byte(body), kind, map[string]string{
+		"Content-Disposition":     fmt.Sprintf(`attachment; filename="freehand-%s.%s"; filename*=UTF-8''%s`, plain, ext, wide),
+		"Content-Security-Policy": "sandbox"})
+}
+
+// pdfReply serves a linked PDF for the page's viewer.
+func pdfReply(w http.ResponseWriter, c *control.Session, raw string) error {
+	p, err := linkedFile(c, raw)
+	if err != nil {
+		return err
+	}
+	info, err := filePreview(p)
+	if err != nil {
+		return err
+	}
+	if info["kind"] != "pdf" {
+		return apiErr(415, "Not a PDF.")
+	}
+	data, err := os.ReadFile(p)
+	if err != nil {
+		return apiErr(404, "This file could not be found or read.")
+	}
+	if len(data) > 30_000_000 {
+		return apiErr(413, "PDF is too large.")
+	}
+	reply(w, 200, data, "application/pdf", map[string]string{"Content-Disposition": "inline",
+		"Content-Security-Policy": "sandbox; frame-ancestors 'self'"})
+	return nil
 }

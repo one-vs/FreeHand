@@ -769,3 +769,37 @@ func (s *Session) Shell(command string, share bool) (Event, error) {
 	s.Emit(ev)
 	return ev, nil
 }
+
+// Fresh reports that the session has no turns yet: its first message carries
+// the context block.
+func (s *Session) Fresh() bool {
+	var fresh bool
+	if s.do(func() { fresh = s.fresh }) != nil {
+		return false
+	}
+	return fresh
+}
+
+// SetMCP names the MCP servers the first message's context lists, and, when
+// refresh is not "", adds it as a note to the next message.
+func (s *Session) SetMCP(names []string, refresh string) {
+	s.mu.Lock()
+	s.mcp = append([]string(nil), names...)
+	s.mu.Unlock()
+	if refresh != "" {
+		_ = s.do(func() { s.ag.AddNote(refresh) })
+	}
+}
+
+func (s *Session) mcpNames() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]string(nil), s.mcp...)
+}
+
+// CredentialsProblem is why the session cannot reach its model, or "".
+func (s *Session) CredentialsProblem() string {
+	var p string
+	_ = s.do(func() { p = session.CredentialsProblem(s.ag.Config()) })
+	return p
+}

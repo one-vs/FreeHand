@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http/httptest"
 	"os"
@@ -31,6 +32,18 @@ func vgSettings(t *testing.T, st *vgstub.Stub, extra map[string]any) {
 	if err := os.WriteFile(config.SettingsPath(), raw, 0o644); err != nil {
 		t.Fatal(err)
 	}
+	if runtime.GOOS == "windows" {
+		return // vg runs through WSL there; the tests check that it does not run at all
+	}
+	// The workspace the commands will build from these settings must run the
+	// stub and nothing else: a key that is not read would fall back to a vg
+	// found on PATH.
+	v, done, err := newVG(context.Background(), workspaceConfig(nil), "guard")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer done()
+	st.Check(t, v)
 }
 
 func runApp(t *testing.T, cwd string, argv ...string) (int, string, string) {

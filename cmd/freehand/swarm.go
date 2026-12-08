@@ -41,7 +41,7 @@ func (a *app) cmdSwarm(args *args) int {
 	}
 	jobs := args.int("jobs")
 	if !args.has("jobs") {
-		jobs = int(config.LoadSettings().Get("swarm.max_parallel").Int())
+		jobs = swarmJobs(config.LoadSettings())
 	}
 	if jobs < 0 || jobs > swarm.MaxParallel {
 		a.errorf("-j takes 1 to %d.", swarm.MaxParallel)
@@ -135,4 +135,10 @@ func (a *app) abs(p string) string {
 		return p
 	}
 	return filepath.Join(a.cwd, strings.TrimSpace(p))
+}
+
+// swarmJobs is the setting swarm.max_parallel (the field max_parallel of the
+// object swarm); 0 when unset.
+func swarmJobs(settings *config.Doc) int {
+	return int(settings.GetPath(config.Path("swarm", "max_parallel")).Int())
 }

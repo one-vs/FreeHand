@@ -13,6 +13,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/one-vs/freehand-go/internal/config"
 	"github.com/one-vs/freehand-go/internal/home"
 	"github.com/tidwall/gjson"
 )
@@ -119,5 +120,18 @@ func TestSwarmNeedsFiles(t *testing.T) {
 	a := &app{stdin: strings.NewReader(""), stdout: &out, stderr: &errb, cwd: t.TempDir()}
 	if rc := a.main([]string{"swarm"}); rc != 2 || !strings.Contains(errb.String(), "--plan") {
 		t.Fatalf("rc=%d %q", rc, errb.String())
+	}
+}
+
+// The default of -j is the field max_parallel of the settings object swarm.
+func TestSwarmJobsFromSettings(t *testing.T) {
+	for raw, want := range map[string]int{`{"swarm":{"max_parallel":4}}`: 4, `{}`: 0, `{"swarm":{}}`: 0} {
+		d, err := config.ParseDoc([]byte(raw))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := swarmJobs(d); got != want {
+			t.Errorf("%s: %d, want %d", raw, got, want)
+		}
 	}
 }

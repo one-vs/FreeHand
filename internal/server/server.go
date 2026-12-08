@@ -26,6 +26,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -59,6 +60,10 @@ type Server struct {
 	HTMLPreview func(path string) string
 	// OnShutdown, when set, is how POST /api/shutdown stops a background server.
 	OnShutdown func()
+	// Origins are further origins (scheme://host) whose pages the server
+	// answers, by Host and Origin, besides its own loopback address: the
+	// desktop window's. Empty for `freehand web`.
+	Origins []string
 
 	bench    *workbench.Workbench
 	previews *preview.Previews
@@ -150,16 +155,34 @@ func (s *Server) cookie() string { return fmt.Sprintf("freehand_token_%d", s.Por
 
 func (s *Server) ownOrigin(origin string) bool {
 	p := s.Port()
-	return origin == fmt.Sprintf("http://127.0.0.1:%d", p) || origin == fmt.Sprintf("http://localhost:%d", p)
+	return origin == fmt.Sprintf("http://127.0.0.1:%d", p) || origin == fmt.Sprintf("http://localhost:%d", p) ||
+		slices.Contains(s.Origins, origin)
+}
+
+// ownHost reports whether host (a Host header) names this server.
+func (s *Server) ownHost(host string) bool {
+	if s.ownOrigin("http://" + host) {
+		return true
+	}
+	for _, o := range s.Origins {
+		if _, h, ok := strings.Cut(o, "://"); ok && h == host {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *Server) tokenOK(given string) bool {
 	return subtle.ConstantTimeCompare([]byte(given), []byte(s.Token)) == 1
 }
 
+// Allowed is the check every route makes, for a handler mounted in front of
+// the server: changing is a request that changes something (POST).
+func (s *Server) Allowed(r *http.Request, changing bool) bool { return s.allowed(r, changing) }
+
 // allowed reports whether a request comes from this server's own page.
 func (s *Server) allowed(r *http.Request, changing bool) bool {
-	if !s.ownOrigin("http://" + r.Host) {
+	if !s.ownHost(r.Host) {
 		return false
 	}
 	if origin, ok := r.Header["Origin"]; ok && (len(origin) != 1 || !s.ownOrigin(origin[0])) {

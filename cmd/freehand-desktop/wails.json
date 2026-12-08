@@ -1,0 +1,16 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Freehand",
+  "outputfilename": "Freehand",
+  "frontend:install": "",
+  "frontend:build": "",
+  "frontend:dir": ".",
+  "wailsjsdir": "",
+  "author": {"name": "Freehand"},
+  "info": {
+    "companyName": "Freehand",
+    "productName": "Freehand",
+    "productVersion": "0.1.3",
+    "comments": "A local-first AI workbench"
+  }
+}

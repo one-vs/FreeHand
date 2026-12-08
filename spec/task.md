@@ -77,6 +77,8 @@
 | 6.5 | Автообновление через GitHub Releases, sha512, busy-guard | тест с fake GitHub API | — |
 | 6.6 | Пакеты: dmg/zip, AppImage/deb, NSIS для Windows; CI `desktop-release` | артефакты собираются, A9 по размерам | — |
 
+Статус фазы 6: 6.1, 6.2 — готово (A8 на Windows: код 0; откат R: прямая навигация на 127.0.0.1, мост — HTTP `/desktop/*`); 6.3 — готово, ручной чек-лист pending; 6.4 — нативные уведомления Wails, fallback — attention (второго окна в Wails v2 нет), ручная проверка 3 ОС pending; 6.5 — готово (fake GitHub API); 6.6 — Windows exe/zip собраны локально, NSIS — нет makensis (CI), AppImage/deb не собираются (tar.gz), CI-файл не запускался.
+
 ## Фаза 7. Приёмка
 
 | # | Что меняем | V |

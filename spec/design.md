@@ -259,7 +259,7 @@ wsl.exe -d <distro> --cd / -e bwrap
 ### 6.4 Риски
 | # | Риск | Перехват |
 |---|---|---|
-| R22 | Worktree на диске Windows (`/mnt/a`, 9p) — медленный ввод-вывод (сборки, `node_modules`) | опция `wsl.worktree_root` в ФС дистрибутива (`~/.freehand/worktrees`); хост обращается через `\\wsl$\<distro>\…`; по умолчанию — Windows-диск (простота), замер в A20 |
+| R22 | Worktree на диске Windows (`/mnt/a`, 9p) — медленный ввод-вывод (сборки, `node_modules`) | опция `wsl.worktree_root` в ФС дистрибутива (`~/.freehand/worktrees`); хост обращается через `\\wsl.localhost\<distro>\…` (`sandbox.WorktreeRoot`); по умолчанию — Windows-диск (простота). Замер H.8 (300 файлов, git): в песочнице /mnt 10.6 с против 45 мс в ФС дистрибутива; со стороны харнесса диск 130 мс против 492 мс по `\\wsl.localhost` |
 | R23 | Смерть `wsl.exe` не доставляет сигнал в Linux → сироты | X3: явный `kill` по PID из `--info-fd` + `pkill` по метке; тест A19 |
 | R24 | Нет `bwrap`/userns (старое ядро, политика AppArmor Ubuntu 24.04+ `kernel.apparmor_restrict_unprivileged_userns`) | проверка в `Start`: пробный `bwrap --unshare-user true`; ошибка с подсказкой (профиль AppArmor для bwrap) |
 | R25 | Кодировки/CRLF между Windows и WSL, пути с пробелами и не-ASCII | аргументы передаются через `wsl.exe -e` без shell-интерполяции на стороне Windows; тест с кириллицей в пути |

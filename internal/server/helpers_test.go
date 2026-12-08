@@ -15,7 +15,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/one-vs/freehand-go/internal/control"
 	"github.com/one-vs/freehand-go/internal/control/controltest"
 	"github.com/one-vs/freehand-go/internal/session"
 	"go.uber.org/goleak"
@@ -255,17 +254,6 @@ func (st *stream) waitAfter(skip int, kind string, d time.Duration) bool {
 		}
 	}
 	return false
-}
-
-// closeSessions closes every open session and keeps the server serving.
-func (c *client) closeSessions() {
-	c.srv.mu.Lock()
-	open := c.srv.sessions
-	c.srv.sessions = map[string]*control.Session{}
-	c.srv.mu.Unlock()
-	for _, s := range open {
-		s.Close()
-	}
 }
 
 // forget drops the events kept so far.

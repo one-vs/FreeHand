@@ -347,3 +347,13 @@ func TestMain(m *testing.M) {
 	}
 	os.Exit(m.Run())
 }
+
+// scan lists the processes in the distribution that carry run's label.
+func (w *WSL) scan(ctx context.Context, run string) ([]int, error) {
+	h, err := w.conn(ctx)
+	if err != nil {
+		return nil, err
+	}
+	r, err := h.call(ctx, message{Op: "scan", Run: run})
+	return r.PIDs, err
+}

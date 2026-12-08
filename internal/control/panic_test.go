@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/one-vs/freehand-go/internal/agent"
 	"github.com/one-vs/freehand-go/internal/control/controltest"
@@ -13,7 +14,7 @@ import (
 // turn with an error and leaves the session usable; a turn of another session
 // running at the same time ends normally.
 func TestPanicInTurnEndsOnlyThatTurn(t *testing.T) {
-	_, project := setup(t, controltest.Step{Command: "echo one"}, controltest.Step{Command: "echo two"},
+	e, project := setup(t, controltest.Step{Command: "echo one"}, controltest.Step{Command: "echo two"},
 		controltest.Step{Text: "done"}, controltest.Step{Text: "again"})
 	bad, good := open(t, project), open(t, project)
 	if err := bad.Edit(func(a *agent.Agent) error {
@@ -28,6 +29,9 @@ func TestPanicInTurnEndsOnlyThatTurn(t *testing.T) {
 	defer subGood.Close()
 	if _, err := bad.Send("go", nil, "steer"); err != nil {
 		t.Fatal(err)
+	}
+	for e.Count() < 1 { // the first step (a command) goes to the panicking session
+		time.Sleep(time.Millisecond)
 	}
 	if _, err := good.Send("go", nil, "steer"); err != nil {
 		t.Fatal(err)

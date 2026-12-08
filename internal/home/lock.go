@@ -9,7 +9,7 @@ import (
 // ErrLocked is returned by TryLock when another process holds the lock.
 var ErrLocked = errors.New("home: file is locked by another process")
 
-// FileLock is an exclusive advisory lock on a file, held across processes
+// FileLock is an advisory lock on a file (exclusive unless taken by SharedLock), held across processes
 // (flock on unix, LockFileEx on Windows). The lock file is created if missing and
 // is never removed. A FileLock is not reentrant and must not be shared between
 // goroutines that each expect to own it.
@@ -25,18 +25,22 @@ func openLockFile(path string) (*os.File, error) {
 }
 
 // Lock blocks until it holds the exclusive lock on path.
-func Lock(path string) (*FileLock, error) { return acquire(path, true) }
+func Lock(path string) (*FileLock, error) { return acquire(path, true, true) }
 
 // TryLock takes the exclusive lock on path without waiting; it returns ErrLocked
 // when another holder has it.
-func TryLock(path string) (*FileLock, error) { return acquire(path, false) }
+func TryLock(path string) (*FileLock, error) { return acquire(path, false, true) }
 
-func acquire(path string, wait bool) (*FileLock, error) {
+// SharedLock blocks until it holds a shared lock on path: any number of
+// shared holders at once, none while the exclusive lock is held.
+func SharedLock(path string) (*FileLock, error) { return acquire(path, true, false) }
+
+func acquire(path string, wait, exclusive bool) (*FileLock, error) {
 	f, err := openLockFile(path)
 	if err != nil {
 		return nil, err
 	}
-	if err := lockFile(f, wait); err != nil {
+	if err := lockFile(f, wait, exclusive); err != nil {
 		_ = f.Close()
 		return nil, err
 	}
@@ -54,6 +58,16 @@ func (l *FileLock) Unlock() error {
 	}
 	l.f = nil
 	return err
+}
+
+// WithSharedLock runs fn while holding a shared lock on path.
+func WithSharedLock(path string, fn func() error) error {
+	l, err := SharedLock(path)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = l.Unlock() }()
+	return fn()
 }
 
 // WithLock runs fn while holding the exclusive lock on path.

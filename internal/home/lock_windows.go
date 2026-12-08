@@ -12,8 +12,11 @@ import (
 // The whole file is locked by locking its maximal byte range.
 const lockAll = ^uint32(0)
 
-func lockFile(f *os.File, wait bool) error {
-	flags := uint32(windows.LOCKFILE_EXCLUSIVE_LOCK)
+func lockFile(f *os.File, wait, exclusive bool) error {
+	var flags uint32
+	if exclusive {
+		flags = windows.LOCKFILE_EXCLUSIVE_LOCK
+	}
 	if !wait {
 		flags |= windows.LOCKFILE_FAIL_IMMEDIATELY
 	}

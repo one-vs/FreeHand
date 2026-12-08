@@ -9,8 +9,11 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-func lockFile(f *os.File, wait bool) error {
-	how := unix.LOCK_EX
+func lockFile(f *os.File, wait, exclusive bool) error {
+	how := unix.LOCK_SH
+	if exclusive {
+		how = unix.LOCK_EX
+	}
 	if !wait {
 		how |= unix.LOCK_NB
 	}

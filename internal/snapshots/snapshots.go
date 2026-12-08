@@ -5,7 +5,11 @@
 // $FREEHAND_HOME/snapshots/, shared by all its sessions: its work tree is the
 // folder, and before every turn the current files are committed there; undo
 // compares that checkpoint with the files now and restores what the turn changed.
-// A session keeps only the list of its own checkpoints (snapshots.json). In a git
+// A session keeps the list of its own checkpoints (snapshots.json), its own
+// index of the store (.state/snapshots.index) and its own chain of commits
+// (refs/sessions/<session>), so sessions of one folder take their checkpoints
+// at the same time; what changes the folder's files (undo, rewind, restore)
+// runs alone. In a git
 // repository the private one borrows the project's object store
 // (objects/info/alternates), so files the project has committed are not stored
 // again. Nothing is ever written to the project's own repository, index or
@@ -24,6 +28,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -166,6 +171,13 @@ type Snapshots struct {
 	Overwritten *Overwritten
 	// LeftOut counts files left out for their size.
 	LeftOut int
+	// indexFile is the session's own index of the store ("" uses the store's).
+	indexFile string
+	// parent is the last commit of the session's chain, once read.
+	parent     string
+	parentRead bool
+	// commits counts this session's commits, for gc --auto now and then.
+	commits int
 
 	mu sync.Mutex
 }
@@ -199,7 +211,8 @@ func inDraft(sessionDir string) bool {
 
 // New returns the snapshots of the session in sessionDir working in workdir.
 func New(sessionDir, workdir string) *Snapshots {
-	s := &Snapshots{Index: filepath.Join(sessionDir, "snapshots.json"), Workdir: workdir}
+	s := &Snapshots{Index: filepath.Join(sessionDir, "snapshots.json"), Workdir: workdir,
+		indexFile: filepath.Join(sessionDir, ".state", "snapshots.index")}
 	own := filepath.Join(sessionDir, "snapshots.git")
 	if _, err := os.Stat(filepath.Join(own, "HEAD")); err == nil {
 		s.GitDir = own
@@ -217,8 +230,8 @@ func New(sessionDir, workdir string) *Snapshots {
 	return s
 }
 
-// locked runs fn with one git at a time in the repository: across goroutines and
-// across processes.
+// locked runs fn alone in the repository, across goroutines and processes: for
+// what changes the folder's files or reads every session's checkpoints.
 func (s *Snapshots) locked(fn func() error) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -229,7 +242,35 @@ func (s *Snapshots) locked(fn func() error) error {
 	if err := os.MkdirAll(s.GitDir, 0o755); err != nil {
 		return &Error{err.Error()}
 	}
-	return home.WithLock(filepath.Join(s.GitDir, "freehand.lock"), fn)
+	return home.WithLock(s.lockPath(), fn)
+}
+
+// shared runs fn alongside other sessions' shared work, never alongside locked
+// work: for taking checkpoints and reading diffs, which write only objects (as
+// git does, safely at once), the session's own index, ref and list. The store
+// is made first, alone.
+func (s *Snapshots) shared(fn func() error) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.Disabled == InDraft {
+		return fn()
+	}
+	if err := os.MkdirAll(s.GitDir, 0o755); err != nil {
+		return &Error{err.Error()}
+	}
+	if !s.hasStore() {
+		if err := home.WithLock(s.lockPath(), s.makeStore); err != nil {
+			return err
+		}
+	}
+	return home.WithSharedLock(s.lockPath(), fn)
+}
+
+func (s *Snapshots) lockPath() string { return filepath.Join(s.GitDir, "freehand.lock") }
+
+func (s *Snapshots) hasStore() bool {
+	_, err := os.Stat(filepath.Join(s.GitDir, "HEAD"))
+	return err == nil
 }
 
 func cleanEnv() []string {
@@ -243,6 +284,11 @@ func cleanEnv() []string {
 }
 
 func (s *Snapshots) run(dir string, stdin []byte, args ...string) ([]byte, []byte, int, error) {
+	return s.runEnv(dir, stdin, nil, args...)
+}
+
+// runEnv is run with more environment variables.
+func (s *Snapshots) runEnv(dir string, stdin []byte, extra []string, args ...string) ([]byte, []byte, int, error) {
 	if s.Disabled == InDraft {
 		return nil, nil, -1, &Error{InDraft}
 	}
@@ -250,7 +296,7 @@ func (s *Snapshots) run(dir string, stdin []byte, args ...string) ([]byte, []byt
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "git", args...)
 	cmd.Dir = dir
-	cmd.Env = cleanEnv()
+	cmd.Env = append(cleanEnv(), extra...)
 	var out, errb bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errb
 	if stdin != nil {
@@ -282,7 +328,11 @@ func (s *Snapshots) gitCheck(check bool, args ...string) (string, error) {
 	full := append(append(append([]string{}, gitBase...), "--git-dir="+s.GitDir, "--work-tree="+s.Workdir),
 		identity...)
 	full = append(full, args...)
-	out, errb, code, err := s.run(s.Workdir, nil, full...)
+	var env []string
+	if s.indexFile != "" {
+		env = []string{"GIT_INDEX_FILE=" + s.indexFile}
+	}
+	out, errb, code, err := s.runEnv(s.Workdir, nil, env, full...)
 	if err != nil {
 		return "", err
 	}
@@ -342,20 +392,85 @@ func (s *Snapshots) Drop(n int) error {
 	})
 }
 
-func (s *Snapshots) commit(message string) (string, error) {
-	if _, err := os.Stat(filepath.Join(s.GitDir, "HEAD")); err != nil {
-		if _, err := s.git("init", "-q"); err != nil {
-			return "", err
-		}
-		_ = os.MkdirAll(filepath.Join(s.GitDir, "info"), 0o755)
-		f, err := os.OpenFile(filepath.Join(s.GitDir, "info", "exclude"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
-		if err == nil {
-			_, _ = f.WriteString(strings.Join(AlwaysLeftOut, "\n") + "\n")
-			_ = f.Close()
-		}
-		_ = os.WriteFile(filepath.Join(s.GitDir, "workdir"), []byte(resolve(s.Workdir)+"\n"), 0o644)
-		s.borrowObjects()
+// makeStore makes the snapshot repository when it is not there; run alone.
+func (s *Snapshots) makeStore() error {
+	if s.hasStore() {
+		return nil
 	}
+	if _, err := s.git("init", "-q"); err != nil {
+		return err
+	}
+	_ = os.MkdirAll(filepath.Join(s.GitDir, "info"), 0o755)
+	f, err := os.OpenFile(filepath.Join(s.GitDir, "info", "exclude"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err == nil {
+		_, _ = f.WriteString(strings.Join(AlwaysLeftOut, "\n") + "\n")
+		_ = f.Close()
+	}
+	_ = os.WriteFile(filepath.Join(s.GitDir, "workdir"), []byte(resolve(s.Workdir)+"\n"), 0o644)
+	s.borrowObjects()
+	return nil
+}
+
+// ref is the session's chain of checkpoints in the store: it keeps them from
+// being pruned.
+func (s *Snapshots) ref() string {
+	name := refUnsafe.ReplaceAllString(filepath.Base(filepath.Dir(s.Index)), "-")
+	if name == "" || strings.HasPrefix(name, ".") || strings.HasPrefix(name, "-") {
+		name = "s" + name
+	}
+	return "refs/sessions/" + name
+}
+
+var refUnsafe = regexp.MustCompile(`[^A-Za-z0-9_-]+`)
+
+// seedIndex starts the session's own index as a copy of the store's, which
+// the latest checkpoint of any session left (see publishIndex), so its first
+// checkpoint does not read every file of the folder again.
+func (s *Snapshots) seedIndex() {
+	if s.indexFile == "" {
+		return
+	}
+	if _, err := os.Stat(s.indexFile); err == nil {
+		return
+	}
+	if os.MkdirAll(filepath.Dir(s.indexFile), 0o755) == nil {
+		copyAtomic(filepath.Join(s.GitDir, "index"), s.indexFile)
+	}
+}
+
+// publishIndex leaves the session's index as the store's, for the next new
+// session to start from; best effort.
+func (s *Snapshots) publishIndex() {
+	if s.indexFile != "" {
+		copyAtomic(s.indexFile, filepath.Join(s.GitDir, "index"))
+	}
+}
+
+// copyAtomic replaces dst by a copy of src (through a temporary file and a
+// rename, so a reader sees one or the other); errors leave dst as it was.
+func copyAtomic(src, dst string) {
+	raw, err := os.ReadFile(src)
+	if err != nil {
+		return
+	}
+	tmp := fmt.Sprintf("%s.%d.%d.tmp", dst, os.Getpid(), time.Now().UnixNano())
+	if os.WriteFile(tmp, raw, 0o644) == nil {
+		_ = os.Rename(tmp, dst)
+	}
+	_ = os.Remove(tmp)
+}
+
+// gcEvery is how many checkpoints of a session pass between two gc --auto
+// (which git commit would run every time).
+const gcEvery = 64
+
+// commit records the files as they are now and returns the commit: on the
+// session's chain, never moving the store's HEAD, which other sessions share.
+func (s *Snapshots) commit(message string) (string, error) {
+	if err := s.makeStore(); err != nil {
+		return "", err
+	}
+	s.seedIndex()
 	nested, err := s.leaveOutLarge()
 	if err != nil {
 		return "", err
@@ -369,11 +484,47 @@ func (s *Snapshots) commit(message string) (string, error) {
 	if _, err := s.git(args...); err != nil {
 		return "", err
 	}
-	if _, err := s.git("commit", "-q", "--allow-empty", "--no-verify", "-m", message); err != nil {
+	tree, err := s.git("write-tree")
+	if err != nil {
 		return "", err
 	}
-	out, err := s.git("rev-parse", "HEAD")
-	return strings.TrimSpace(out), err
+	if !s.parentRead {
+		out, _ := s.gitCheck(false, "rev-parse", "--verify", "-q", s.ref()+"^{commit}")
+		if p := strings.TrimSpace(out); isOID(p) {
+			s.parent = p
+		}
+		s.parentRead = true
+	}
+	ct := []string{"commit-tree", strings.TrimSpace(tree), "-m", message}
+	if s.parent != "" {
+		ct = append(ct, "-p", s.parent)
+	}
+	out, err := s.git(ct...)
+	if err != nil {
+		return "", err
+	}
+	c := strings.TrimSpace(out)
+	if _, err := s.git("update-ref", s.ref(), c); err != nil {
+		return "", err
+	}
+	s.parent = c
+	s.publishIndex()
+	if s.commits++; s.commits%gcEvery == 0 {
+		_, _ = s.gitCheck(false, "gc", "--auto", "--quiet") // packs loose objects now and then
+	}
+	return c, nil
+}
+
+func isOID(s string) bool {
+	if len(s) != 40 && len(s) != 64 {
+		return false
+	}
+	for _, r := range s {
+		if !strings.ContainsRune("0123456789abcdef", r) {
+			return false
+		}
+	}
+	return true
 }
 
 // borrowObjects: in a git repository, read the project's objects instead of
@@ -441,7 +592,7 @@ func (s *Snapshots) Checkpoint(label string) string {
 		return ""
 	}
 	var c string
-	err := s.locked(func() error {
+	err := s.shared(func() error {
 		var err error
 		if c, err = s.commit("before: " + clipStr(label, 200)); err != nil {
 			return err
@@ -459,7 +610,7 @@ func (s *Snapshots) Checkpoint(label string) string {
 
 // Finish records the end of a turn, so undo cannot claim later edits as that turn's work.
 func (s *Snapshots) Finish(commit, end string) error {
-	return s.locked(func() error {
+	return s.shared(func() error {
 		e := s.Entries()
 		for i := range e {
 			if e[i].Commit == commit {
@@ -475,7 +626,7 @@ func (s *Snapshots) FinishLast() error {
 	if s.Disabled != "" {
 		return nil
 	}
-	return s.locked(func() error {
+	return s.shared(func() error {
 		e := s.Entries()
 		if len(e) == 0 || e[len(e)-1].End != "" {
 			return nil
@@ -767,7 +918,7 @@ func status(now, result version) string {
 // ChangesSince is every file that differs between commit and the files now.
 func (s *Snapshots) ChangesSince(commit string) ([]Change, error) {
 	var res []Change
-	err := s.locked(func() error {
+	err := s.shared(func() error {
 		var err error
 		res, err = s.changesSince(commit)
 		return err
@@ -811,7 +962,7 @@ type DiffResult struct {
 // path narrows it to a file or a folder.
 func (s *Snapshots) Diff(commit, to string, maxChars int, path string) (DiffResult, error) {
 	var res DiffResult
-	err := s.locked(func() error {
+	err := s.shared(func() error {
 		var err error
 		if to == "" {
 			if to, err = s.commit("now"); err != nil {

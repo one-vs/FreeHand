@@ -176,6 +176,47 @@ func TestTryLockInProcess(t *testing.T) {
 	_ = l2.Unlock()
 }
 
+// Shared holders hold at once; the exclusive lock waits for all of them, and
+// a shared one waits for the exclusive holder.
+func TestSharedLock(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "x.lock")
+	a, err := SharedLock(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := SharedLock(p)
+	if err != nil {
+		t.Fatal("a second shared holder:", err)
+	}
+	if _, err := TryLock(p); !errors.Is(err, ErrLocked) {
+		t.Fatalf("exclusive while shared: %v, want ErrLocked", err)
+	}
+	_ = a.Unlock()
+	if _, err := TryLock(p); !errors.Is(err, ErrLocked) {
+		t.Fatalf("exclusive while one shared holder is left: %v", err)
+	}
+	_ = b.Unlock()
+	x, err := TryLock(p)
+	if err != nil {
+		t.Fatal("exclusive after the shared holders:", err)
+	}
+	got := make(chan struct{})
+	go func() {
+		s, err := SharedLock(p)
+		if err == nil {
+			_ = s.Unlock()
+		}
+		close(got)
+	}()
+	select {
+	case <-got:
+		t.Fatal("shared lock taken while held exclusively")
+	case <-time.After(200 * time.Millisecond):
+	}
+	_ = x.Unlock()
+	<-got
+}
+
 // Another process holds the lock: TryLock fails, Lock waits until it is released.
 func TestLockAcrossProcesses(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "config.lock")

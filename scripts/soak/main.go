@@ -2,7 +2,9 @@
 // fake model engine, runs turns in a circle for a while (each a command and a
 // reply), while every session's event streams drop and reconnect with
 // Last-Event-ID. Every few seconds it notes resident memory, open handles and
-// goroutines. It fails when resident memory grows window after window
+// goroutines. Every -rotate turns a session is replaced by a new one in the
+// same folder and the old one deleted, so what the server must keep stays
+// bounded and growth means a leak. It fails when resident memory grows window after window
 // (one-minute windows after a warm-up minute) or handles grow.
 //
 // Usage: go run ./scripts/soak [-d 10m] [-sessions 8] [-every 10s]
@@ -46,6 +48,12 @@ type sample struct {
 	Goroutines int    `json:"goroutines"`
 	Turns      int64  `json:"turns"`
 	Reconnects int64  `json:"reconnects"`
+	// Go runtime memory: live heap objects, heap spans in use, stacks, and all
+	// the runtime got from the system minus what it gave back.
+	Heap   uint64 `json:"heap"`
+	InUse  uint64 `json:"heap_inuse"`
+	Stacks uint64 `json:"stacks"`
+	Mapped uint64 `json:"mapped"`
 }
 
 func main() {
@@ -55,8 +63,9 @@ func main() {
 	warm := flag.Duration("warm", time.Minute, "warm-up left out of the verdict")
 	window := flag.Duration("window", time.Minute, "window of the verdict")
 	profiles := flag.String("profile", "", "folder to write heap profiles to (after the warm-up and at the end)")
+	rotate := flag.Int("rotate", 25, "turns before a session is replaced by a new one")
 	flag.Parse()
-	ok, err := run(*d, *sessions, *every, *warm, *window, *profiles)
+	ok, err := run(*d, *sessions, *rotate, *every, *warm, *window, *profiles)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "soak:", err)
 		os.Exit(2)
@@ -66,7 +75,7 @@ func main() {
 	}
 }
 
-func run(d time.Duration, n int, every, warm, window time.Duration, profiles string) (bool, error) {
+func run(d time.Duration, n, rotate int, every, warm, window time.Duration, profiles string) (bool, error) {
 	tmp, err := os.MkdirTemp("", "freehand-soak-")
 	if err != nil {
 		return false, err
@@ -95,8 +104,17 @@ func run(d time.Duration, n int, every, warm, window time.Duration, profiles str
 	c := &client{base: "http://" + l.Addr().String(), token: srv.Token,
 		http: &http.Client{Transport: http.DefaultTransport.(*http.Transport).Clone()}}
 
-	ids := make([]string, n)
-	for i := range ids {
+	open := func(dir string) (string, error) {
+		var made map[string]any
+		if err := c.post("/api/sessions", map[string]any{"cwd": dir}, &made); err != nil {
+			return "", err
+		}
+		id, _ := made["id"].(string)
+		return id, nil
+	}
+	dirs := make([]string, n)
+	slots := make([]*atomic.Value, n) // the session each slot runs now
+	for i := range slots {
 		dir := filepath.Join(work, fmt.Sprint("s", i))
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return false, err
@@ -104,11 +122,12 @@ func run(d time.Duration, n int, every, warm, window time.Duration, profiles str
 		if err := session.SetTrust(dir, true); err != nil {
 			return false, err
 		}
-		var made map[string]any
-		if err := c.post("/api/sessions", map[string]any{"cwd": dir}, &made); err != nil {
+		id, err := open(dir)
+		if err != nil {
 			return false, err
 		}
-		ids[i], _ = made["id"].(string)
+		dirs[i], slots[i] = dir, &atomic.Value{}
+		slots[i].Store(id)
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), d)
@@ -120,14 +139,18 @@ func run(d time.Duration, n int, every, warm, window time.Duration, profiles str
 		lastErr.Store(err.Error())
 	}
 	var wg sync.WaitGroup
-	for _, sid := range ids {
+	for i, cur := range slots {
 		// two streams per session that drop and reconnect where they left off
 		for range 2 {
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
-				last := ""
+				last, was := "", ""
 				for ctx.Err() == nil {
+					sid := cur.Load().(string)
+					if sid != was {
+						last, was = "", sid
+					}
 					hold := time.Duration(3+rand.IntN(10)) * time.Second
 					sctx, scancel := context.WithTimeout(ctx, hold)
 					id, err := c.stream(sctx, sid, last, nil)
@@ -135,7 +158,7 @@ func run(d time.Duration, n int, every, warm, window time.Duration, profiles str
 					if id != "" {
 						last = id
 					}
-					if err != nil && ctx.Err() == nil {
+					if err != nil && ctx.Err() == nil && sid == cur.Load().(string) { // not a session just replaced
 						fail(err)
 						time.Sleep(time.Second)
 					}
@@ -147,7 +170,8 @@ func run(d time.Duration, n int, every, warm, window time.Duration, profiles str
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			for i := 0; ctx.Err() == nil; i++ {
+			for k := 0; ctx.Err() == nil; k++ {
+				sid := cur.Load().(string)
 				idle := make(chan struct{})
 				sctx, scancel := context.WithCancel(ctx)
 				ready := make(chan struct{})
@@ -169,7 +193,7 @@ func run(d time.Duration, n int, every, warm, window time.Duration, profiles str
 				case <-ctx.Done():
 				}
 				var out map[string]any
-				if err := c.post("/api/sessions/"+sid+"/message", map[string]any{"text": fmt.Sprint("turn ", i)}, &out); err != nil {
+				if err := c.post("/api/sessions/"+sid+"/message", map[string]any{"text": fmt.Sprint("turn ", k)}, &out); err != nil {
 					scancel()
 					if ctx.Err() == nil {
 						fail(err)
@@ -183,6 +207,17 @@ func run(d time.Duration, n int, every, warm, window time.Duration, profiles str
 				case <-ctx.Done():
 				}
 				scancel()
+				if (k+1)%max(1, rotate) == 0 && ctx.Err() == nil {
+					next, err := open(dirs[i])
+					if err != nil {
+						fail(err)
+						continue
+					}
+					cur.Store(next)
+					if err := c.post("/api/sessions/"+sid+"/delete", map[string]any{}, &map[string]any{}); err != nil && ctx.Err() == nil {
+						fail(err)
+					}
+				}
 			}
 		}()
 	}
@@ -194,9 +229,13 @@ func run(d time.Duration, n int, every, warm, window time.Duration, profiles str
 			Turns: turns.Load(), Reconnects: reconnects.Load()}
 		s.RSS, _ = proc.RSS()
 		s.Handles, _ = proc.Handles()
+		var m runtime.MemStats
+		runtime.ReadMemStats(&m)
+		s.Heap, s.InUse, s.Stacks, s.Mapped = m.HeapAlloc, m.HeapInuse, m.StackSys, m.Sys-m.HeapReleased
 		samples = append(samples, s)
-		fmt.Printf("%4ds  RSS %6.1f MiB  handles %5d  goroutines %5d  turns %6d  reconnects %6d  failures %d\n",
-			s.At, float64(s.RSS)/mib, s.Handles, s.Goroutines, s.Turns, s.Reconnects, failures.Load())
+		fmt.Printf("%4ds  RSS %6.1f MiB  handles %5d  goroutines %5d  turns %6d  reconnects %6d  failures %d  heap %5.1f inuse %5.1f stacks %4.1f mapped %5.1f MiB\n",
+			s.At, float64(s.RSS)/mib, s.Handles, s.Goroutines, s.Turns, s.Reconnects, failures.Load(),
+			float64(s.Heap)/mib, float64(s.InUse)/mib, float64(s.Stacks)/mib, float64(s.Mapped)/mib)
 	}
 	take()
 	tick := time.NewTicker(every)
@@ -331,7 +370,7 @@ func (c *client) stream(ctx context.Context, sid, last string, each func(map[str
 		return "", fmt.Errorf("events: %d", resp.StatusCode)
 	}
 	sc := bufio.NewScanner(resp.Body)
-	sc.Buffer(make([]byte, 1<<20), 1<<26)
+	sc.Buffer(make([]byte, 0, 64<<10), 1<<26)
 	id := ""
 	for sc.Scan() {
 		line := sc.Text()

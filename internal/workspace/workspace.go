@@ -62,6 +62,8 @@ type Handle struct {
 	Base       string
 	// ExecDir is Dir as the vg tool sees it.
 	ExecDir string
+	// Session is the value the wrapper tells this task's agent by.
+	Session string
 }
 
 // Result is what the agent hands in.

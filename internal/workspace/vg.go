@@ -3,6 +3,8 @@ package workspace
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -26,8 +28,14 @@ const (
 	DefaultVGBin     = "vg"
 	DefaultVGLease   = 1800
 	DefaultVGTimeout = 9 * time.Minute
-	DefaultVGDrafts  = "~/.cache/freehand/vg-drafts"
 )
+
+// vgDraftsScript prints the directory drafts go to when none is configured:
+// $PW_WORK, else $VG_SCRATCH_DIR/work, else ~/vg-work. It runs behind the
+// wrapper, where these variables are set.
+const vgDraftsScript = `if [ -n "$PW_WORK" ]; then printf '%s\n' "$PW_WORK"; ` +
+	`elif [ -n "$VG_SCRATCH_DIR" ]; then printf '%s\n' "$VG_SCRATCH_DIR/work"; ` +
+	`else printf '%s\n' "$HOME/vg-work"; fi`
 
 // Exit codes of `vg task next`.
 const (
@@ -68,8 +76,13 @@ type VG struct {
 	// Timeout bounds waiting for a task (default DefaultVGTimeout).
 	Timeout time.Duration
 	// Drafts is the directory, as Exec sees it, that holds the drafts; a
-	// leading ~/ is the home directory there (default DefaultVGDrafts).
+	// leading ~/ is the home directory there. Empty asks the wrapper's
+	// environment (see vgDraftsScript).
 	Drafts string
+	// SessionEnv names the variable the wrapper reads to tell agents apart;
+	// when set, every call of one task carries the same 12-character value
+	// in it, so the lease and the submission come from one subject.
+	SessionEnv string
 	// RunID names the run's subdirectory of Drafts.
 	RunID string
 	// HostPath maps a directory as Exec sees it to the host; nil keeps it.
@@ -123,8 +136,8 @@ func (v *VG) Open(ctx context.Context, t Task) (Handle, error) {
 		timeout = DefaultVGTimeout
 	}
 	args = append(args, "--lease", strconv.Itoa(lease), "--timeout", timeout.String())
-	h := Handle{Label: addr}
-	c, err := v.call(ctx, args...)
+	h := Handle{Label: addr, Session: v.session(Name(t))}
+	c, err := v.call(ctx, h.Session, args...)
 	if err != nil {
 		return h, err
 	}
@@ -152,8 +165,11 @@ func (v *VG) Open(ctx context.Context, t Task) (Handle, error) {
 	if h.Base == "" || !c.doc.Get("generation").Exists() {
 		return h, fmt.Errorf("vg task next: no generation or open.base in %s", clip(c.text, 400))
 	}
-	dir := v.draftDir(Name(t))
-	c, err = v.callRaw(ctx, "draft open", []string{"draft", "open", "--base", h.Base, "--dir"}, dir)
+	dir, err := v.draftDir(ctx, h.Session, Name(t))
+	if err != nil {
+		return h, err
+	}
+	c, err = v.callRaw(ctx, h.Session, "draft open", []string{"draft", "open", "--base", h.Base, "--dir"}, dir)
 	if err != nil {
 		return h, err
 	}
@@ -181,7 +197,7 @@ func (v *VG) Submit(ctx context.Context, h Handle, r Result) (Outcome, error) {
 		title = "Work on " + h.Addr
 	}
 	result, _ := json.Marshal(map[string]string{"summary": clip(strings.TrimSpace(r.Summary), 1000)})
-	c, err := v.call(ctx, "task", "submit", "--addr", h.Addr, "--generation", strconv.FormatInt(h.Generation, 10),
+	c, err := v.call(ctx, h.Session, "task", "submit", "--addr", h.Addr, "--generation", strconv.FormatInt(h.Generation, 10),
 		"--dir", h.ExecDir, "--title", clip(title, 120), "--result", string(result))
 	if err != nil {
 		return Outcome{}, err
@@ -215,7 +231,7 @@ func (v *VG) Close(context.Context, Handle) error { return nil }
 
 // Version is the output of `vg version` (the contract version), for doctor.
 func (v *VG) Version(ctx context.Context) (string, error) {
-	c, err := v.call(ctx, "version")
+	c, err := v.call(ctx, v.session(""), "version")
 	if err != nil {
 		return "", err
 	}
@@ -228,28 +244,45 @@ func (v *VG) Version(ctx context.Context) (string, error) {
 	return clip(strings.TrimSpace(c.text), 200), nil
 }
 
-func (v *VG) draftDir(name string) string {
+// session is the value of SessionEnv for the task named name: 12 hex
+// characters, distinct per run and task.
+func (v *VG) session(name string) string {
+	if v.SessionEnv == "" {
+		return ""
+	}
+	sum := sha256.Sum256([]byte(v.RunID + "/" + name))
+	return hex.EncodeToString(sum[:6])
+}
+
+// draftDir is the draft directory of the task named name.
+func (v *VG) draftDir(ctx context.Context, session, name string) (string, error) {
 	d := strings.TrimRight(v.Drafts, "/")
 	if d == "" {
-		d = DefaultVGDrafts
+		words := append(append([]string{}, v.Run...), "sh", "-c", vgDraftsScript)
+		c, err := v.run(ctx, session, "drafts directory", quoteAll(words))
+		if err != nil {
+			return "", err
+		}
+		lines := strings.Split(strings.TrimSpace(c.text), "\n")
+		d = strings.TrimRight(strings.TrimSpace(lines[len(lines)-1]), "/")
+		if c.exit != 0 || !strings.HasPrefix(d, "/") {
+			return "", fmt.Errorf("vg drafts directory: exit %d: %s", c.exit, clip(strings.TrimSpace(c.text), 400))
+		}
 	}
 	if v.RunID != "" {
 		d += "/" + v.RunID
 	}
-	return d + "/" + name
+	return d + "/" + name, nil
 }
 
 // call runs the tool with args.
-func (v *VG) call(ctx context.Context, args ...string) (call, error) {
-	return v.callRaw(ctx, strings.Join(args[:min(2, len(args))], " "), args, "")
+func (v *VG) call(ctx context.Context, session string, args ...string) (call, error) {
+	return v.callRaw(ctx, session, strings.Join(args[:min(2, len(args))], " "), args, "")
 }
 
 // callRaw runs the tool with args and, when path is set, a last argument
 // path in which a leading ~/ is the home directory of the shell.
-func (v *VG) callRaw(ctx context.Context, what string, args []string, path string) (call, error) {
-	if v.Exec == nil {
-		return call{}, errors.New("vg: no executor to run the vg tool")
-	}
+func (v *VG) callRaw(ctx context.Context, session, what string, args []string, path string) (call, error) {
 	bin := v.Bin
 	if bin == "" {
 		bin = DefaultVGBin
@@ -258,6 +291,17 @@ func (v *VG) callRaw(ctx context.Context, what string, args []string, path strin
 	line := quoteAll(words)
 	if path != "" {
 		line += " " + quotePath(path)
+	}
+	return v.run(ctx, session, what, line)
+}
+
+// run runs one command line, with the task's session value in SessionEnv.
+func (v *VG) run(ctx context.Context, session, what, line string) (call, error) {
+	if v.Exec == nil {
+		return call{}, errors.New("vg: no executor to run the vg tool")
+	}
+	if v.SessionEnv != "" && session != "" {
+		line = v.SessionEnv + "=" + quote(session) + " " + line
 	}
 	var out bytes.Buffer
 	exit, killed, err := v.Exec.Exec(ctx, tool.ExecRequest{Command: line, Out: &out})

@@ -65,6 +65,8 @@ func newVG(ctx context.Context, cfg *config.Doc, runID string) (*workspace.VG, f
 		Timeout: time.Duration(cfg.GetPath(config.Path("vg", "timeout_s")).Float() * float64(time.Second)),
 		Drafts:  cfg.GetPath(config.Path("vg", "drafts")).String(),
 		RunID:   runID,
+
+		SessionEnv: cfg.GetPath(config.Path("vg", "session_env")).String(),
 	}
 	kind := strings.ToLower(strings.TrimSpace(cfg.String("executor")))
 	if runtime.GOOS != "windows" {

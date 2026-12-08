@@ -155,6 +155,9 @@ func (a *app) cmdWeb(p *args) int {
 	}
 	srv.Log = webLogger(a.stderr)
 	hs := srv.HTTPServer(nil)
+	maintain := make(chan struct{})
+	defer close(maintain)
+	go srv.Maintain(maintain)
 	term := make(chan os.Signal, 1)
 	signal.Notify(term, syscall.SIGTERM)
 	defer signal.Stop(term)
@@ -220,6 +223,9 @@ func (a *app) webDaemon() int {
 	}
 	srv.Log = webLogger(a.stderr)
 	hs := srv.HTTPServer(nil)
+	maintain := make(chan struct{})
+	defer close(maintain)
+	go srv.Maintain(maintain)
 	var once sync.Once
 	stopped := make(chan struct{})
 	stop := func() {

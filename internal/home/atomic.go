@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 )
@@ -19,7 +20,10 @@ const (
 // the same directory, which is synced, given perm and renamed over path. A reader
 // sees either the old file or the new one, never a partial write, even if the
 // process dies mid-way. Missing parent directories are created.
+// A full disk fails it with a *DiskFullError (errors.Is ErrDiskFull) and leaves
+// the previous file as it was.
 func WriteFile(path string, data []byte, perm os.FileMode) (err error) {
+	defer func() { err = asDiskFull(path, err) }()
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, ModeDir); err != nil {
 		return err
@@ -37,7 +41,11 @@ func WriteFile(path string, data []byte, perm os.FileMode) (err error) {
 			_ = os.Remove(tmp)
 		}
 	}()
-	if _, err = f.Write(data); err != nil {
+	var dst io.Writer = f
+	if FaultWriter != nil {
+		dst = FaultWriter(path, f)
+	}
+	if _, err = dst.Write(data); err != nil {
 		return err
 	}
 	if err = f.Sync(); err != nil {

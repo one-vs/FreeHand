@@ -44,7 +44,7 @@ var DefaultModels = map[string]string{
 }
 
 // TrashedAt is the file a trashed session gets, whose time says when.
-const TrashedAt = ".trashed-at"
+const TrashedAt = home.TrashedAtFile
 
 // DisplayNote is appended to the system prompt of web and desktop sessions, the
 // interfaces that render Markdown images.

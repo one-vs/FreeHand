@@ -16,6 +16,7 @@ import (
 	"github.com/one-vs/freehand-go/internal/agent"
 	"github.com/one-vs/freehand-go/internal/config"
 	"github.com/one-vs/freehand-go/internal/control"
+	"github.com/one-vs/freehand-go/internal/home"
 	"github.com/one-vs/freehand-go/internal/proc"
 )
 
@@ -258,3 +259,35 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, route func(http.R
 	route(rec, r)
 }
 
+
+// GCThreshold is how many bytes of trash, traces, command output and old logs
+// automatic GC lets pile up: settings key gc_threshold_mb (0 turns it off).
+func GCThreshold(d *config.Doc) int64 {
+	const def = 2048
+	if d == nil {
+		return def * 1_000_000
+	}
+	r := d.Get("gc_threshold_mb")
+	if !r.Exists() {
+		return def * 1_000_000
+	}
+	return r.Int() * 1_000_000
+}
+
+// MaintainEvery is how often Maintain checks the disk.
+var MaintainEvery = time.Hour
+
+// Maintain runs automatic GC now and every MaintainEvery until stop is closed.
+func (s *Server) Maintain(stop <-chan struct{}) {
+	for {
+		limit := GCThreshold(config.LoadSettings())
+		if rep, ran := home.AutoGC(limit); ran {
+			s.logger().Info("disk cleaned", "removed", len(rep.Removed), "freed_bytes", rep.Freed, "threshold_bytes", limit)
+		}
+		select {
+		case <-stop:
+			return
+		case <-time.After(MaintainEvery):
+		}
+	}
+}

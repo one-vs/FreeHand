@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io/fs"
 	"math"
@@ -684,108 +683,15 @@ func (a *app) cmdDoctor(*args) int {
 }
 
 func (a *app) cmdGC(args *args) int {
-	days := math.Max(0, args.float("days"))
-	cutoff := time.Now().Add(-time.Duration(days * 86400 * float64(time.Second)))
 	dry := args.flag("dry_run")
-	var freed int64
+	rep := home.GC(home.GCOptions{Days: math.Max(0, args.float("days")), DryRun: dry, Git: true})
+	verb := "removed"
+	if dry {
+		verb = "would remove"
+	}
 	var actions []string
-	remove := func(path, label string) {
-		size := dirBytes(path)
-		freed += size
-		verb := "removed"
-		if dry {
-			verb = "would remove"
-		}
-		actions = append(actions, fmt.Sprintf("  %s %s (%s)", verb, label, fmtBytes(size)))
-		if !dry {
-			_ = os.RemoveAll(path)
-		}
-	}
-	trashed := map[string]bool{}
-	if ents, err := os.ReadDir(home.TrashPath()); err == nil {
-		for _, e := range ents {
-			p := filepath.Join(home.TrashPath(), e.Name())
-			when := time.Time{}
-			if st, err := os.Stat(filepath.Join(p, session.TrashedAt)); err == nil {
-				when = st.ModTime()
-			} else if st, err := os.Stat(p); err == nil {
-				when = st.ModTime()
-			}
-			if when.Before(cutoff) {
-				remove(p, "trash/"+e.Name())
-				continue
-			}
-			trashed[e.Name()] = true
-			if i := strings.LastIndex(e.Name(), "-"); i > 0 {
-				tail := e.Name()[i+1:]
-				if _, err := strconv.Atoi(tail); err == nil && len(tail) == 10 {
-					trashed[e.Name()[:i]] = true
-				}
-			}
-		}
-	}
-	known := map[string]bool{}
-	for k := range trashed {
-		known[k] = true
-	}
-	sessEnts, _ := os.ReadDir(session.Dir())
-	for _, e := range sessEnts {
-		if e.IsDir() {
-			known[e.Name()] = true
-		}
-	}
-	if ents, err := os.ReadDir(home.TracePath()); err == nil {
-		for _, e := range ents {
-			if e.IsDir() && !known[e.Name()] {
-				remove(filepath.Join(home.TracePath(), e.Name()), "trace/"+e.Name()+" (orphaned)")
-			}
-		}
-	}
-	for _, e := range sessEnts {
-		d := filepath.Join(session.Dir(), e.Name())
-		out := filepath.Join(d, "log", "outputs")
-		files, err := os.ReadDir(out)
-		if err != nil {
-			continue
-		}
-		var mtime time.Time
-		if st, err := os.Stat(home.Session(d).Meta()); err == nil {
-			mtime = st.ModTime()
-		} else if st, err := os.Stat(d); err == nil {
-			mtime = st.ModTime()
-		} else {
-			continue
-		}
-		if mtime.Before(cutoff) && len(files) > 0 {
-			remove(out, "sessions/"+e.Name()+"/log/outputs")
-		}
-	}
-	if ents, err := os.ReadDir(home.SnapshotsPath()); err == nil {
-		_, gitErr := exec.LookPath("git")
-		for _, e := range ents {
-			repo := filepath.Join(home.SnapshotsPath(), e.Name())
-			if !e.IsDir() {
-				continue
-			}
-			if b, err := os.ReadFile(filepath.Join(repo, "workdir")); err == nil {
-				target := strings.TrimSpace(string(b))
-				st, _ := os.Stat(repo)
-				if _, err := os.Stat(target); errors.Is(err, fs.ErrNotExist) && st != nil && st.ModTime().Before(cutoff) {
-					remove(repo, "snapshots/"+e.Name()+" (missing workdir)")
-					continue
-				}
-			}
-			if _, err := os.Stat(filepath.Join(repo, "HEAD")); err == nil && !dry && gitErr == nil {
-				ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
-				_ = exec.CommandContext(ctx, "git", "--git-dir="+repo, "gc", "--auto", "--quiet").Run()
-				cancel()
-			}
-		}
-	}
-	logs, _ := filepath.Glob(home.Path("web.log.*"))
-	sort.Strings(logs)
-	for _, l := range logs {
-		remove(l, filepath.Base(l))
+	for _, r := range rep.Removed {
+		actions = append(actions, fmt.Sprintf("  %s %s (%s)", verb, r.Label, fmtBytes(r.Bytes)))
 	}
 	if len(actions) > 0 {
 		a.printf("%s", strings.Join(actions, "\n"))
@@ -793,7 +699,7 @@ func (a *app) cmdGC(args *args) int {
 		if dry {
 			verb = "Would free"
 		}
-		a.printf("%s %s.", verb, fmtBytes(freed))
+		a.printf("%s %s.", verb, fmtBytes(rep.Freed))
 	} else {
 		a.printf("Nothing to clean (threshold: %s days).", strconv.FormatFloat(args.float("days"), 'g', -1, 64))
 	}

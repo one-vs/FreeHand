@@ -5,6 +5,7 @@ package sandbox
 import (
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -84,7 +85,7 @@ func TestIsolation(t *testing.T) {
 	ctx := context.Background()
 	w := started(t, &WSL{Network: NetworkNone}, wt)
 	sibWSL, _, _ := DistroPath(sibling)
-	hostHome := strings.TrimSpace(mustOutput(t, w, "sh", "-c", `printf %s "$HOME"`))
+	hostHome := w.host.info.Home
 
 	r := run(t, ctx, w, "true", 0)
 	t.Logf("sandboxed `true`: %v", r.dur)
@@ -259,32 +260,90 @@ func TestParallel(t *testing.T) {
 }
 
 // assertGone checks that no process in the distribution carries the run
-// label, neither on its command line (pgrep -f) nor in its environment.
+// label, neither in its environment nor on its command line.
 func assertGone(t *testing.T, w *WSL, run string) {
 	t.Helper()
 	if len(run) != 16 {
 		t.Fatalf("bad run label %q", run)
 	}
-	// The bracket keeps the pattern from matching this checking shell.
-	pat := "[" + run[:1] + "]" + run[1:]
-	out, err := w.output(context.Background(), "sh", "-c",
-		`pgrep -af -- "$1"; run=$(printf %s "$1" | tr -d '[]'); grep -lsxzF -- "FREEHAND_RUN=$run" /proc/[0-9]*/environ; true`,
-		"sh", pat)
+	pids, err := w.scan(context.Background(), run)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.TrimSpace(out) != "" {
-		t.Errorf("run %s left processes:\n%s", run, out)
+	if len(pids) > 0 {
+		t.Errorf("run %s left processes %v", run, pids)
 	}
 }
 
-func mustOutput(t *testing.T, w *WSL, argv ...string) string {
-	t.Helper()
-	out, err := w.output(context.Background(), argv...)
-	if err != nil {
-		t.Fatalf("%v: %v: %s", argv, err, out)
+// TestHostCrash kills the sandbox host from inside: running commands fail
+// with an error, their sandboxes die with the host, and the next command
+// starts a new host.
+func TestHostCrash(t *testing.T) {
+	wt, _ := newWorktrees(t)
+	w := started(t, &WSL{}, wt)
+	p := started(t, &WSL{NoSandbox: true}, wt)
+	if w.host != p.host {
+		t.Fatal("two hosts for one distribution")
 	}
-	return out
+	f, err := os.Create(filepath.Join(t.TempDir(), "long"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	errc := make(chan error, 1)
+	go func() {
+		_, _, err := w.Exec(context.Background(), tool.ExecRequest{Command: `echo "$FREEHAND_RUN"; sleep 1000`, Out: f})
+		errc <- err
+	}()
+	var label string
+	for i := 0; i < 100 && label == ""; i++ {
+		time.Sleep(100 * time.Millisecond)
+		b, _ := os.ReadFile(f.Name())
+		label = strings.TrimSpace(string(b))
+	}
+	old := w.host
+	_, _, err = p.Exec(context.Background(), tool.ExecRequest{Command: `kill -KILL $PPID; sleep 5`, Out: io.Discard, Timeout: 20 * time.Second})
+	if err == nil {
+		t.Error("command of a crashed host: no error")
+	}
+	select {
+	case err := <-errc:
+		if err == nil || !strings.Contains(err.Error(), "sandbox host exited") {
+			t.Errorf("running command: %v", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("running command did not fail after the host crash")
+	}
+	r := run(t, context.Background(), w, "echo again", 30*time.Second)
+	if r.code != 0 || r.out != "again\n" {
+		t.Errorf("after restart: %+v", r)
+	}
+	if w.host == old {
+		t.Error("host not restarted")
+	}
+	assertGone(t, w, label)
 }
 
 func shq(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
+
+// TestMain builds the Linux sandbox host once for the tests.
+func TestMain(m *testing.M) {
+	if _, err := exec.LookPath("wsl.exe"); err == nil && os.Getenv(HostBinaryEnv) == "" {
+		dir, err := os.MkdirTemp("", "fh-host")
+		if err != nil {
+			panic(err)
+		}
+		bin := filepath.Join(dir, HostBinaryName)
+		cmd := exec.Command("go", "build", "-o", bin, "github.com/one-vs/freehand-go/cmd/freehand")
+		cmd.Env = append(os.Environ(), "GOOS=linux", "GOARCH=amd64", "CGO_ENABLED=0")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			fmt.Fprintf(os.Stderr, "building the sandbox host: %v\n%s", err, out)
+			os.Exit(1)
+		}
+		os.Setenv(HostBinaryEnv, bin)
+		code := m.Run()
+		os.RemoveAll(dir)
+		os.Exit(code)
+	}
+	os.Exit(m.Run())
+}

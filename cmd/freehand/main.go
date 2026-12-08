@@ -13,6 +13,7 @@ import (
 
 	"github.com/one-vs/freehand-go/internal/agent"
 	"github.com/one-vs/freehand-go/internal/config"
+	"github.com/one-vs/freehand-go/internal/sandbox"
 )
 
 // Version is the release version.
@@ -34,6 +35,9 @@ type app struct {
 }
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == sandbox.HostCommand {
+		os.Exit(sandbox.ServeHost(os.Stdin, os.Stdout, os.Stderr))
+	}
 	cwd, err := os.Getwd()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

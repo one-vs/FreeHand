@@ -209,10 +209,10 @@ func waitFor(t *testing.T, ok func() bool) {
 	t.Fatal("timed out")
 }
 
-// TestShutdownUnderLoadIsQuick (A31): eight sessions each run a command that
+// TestShutdownWithBusySessionsIsQuick (A31): eight sessions each run a command that
 // never ends and have two streams open; Shutdown takes at most 5 s, every
 // command stops, every stream ends and every transcript is valid JSON.
-func TestShutdownUnderLoadIsQuick(t *testing.T) {
+func TestShutdownWithBusySessionsIsQuick(t *testing.T) {
 	c := newClient(t, filepath.Join(tmpHome(t), "work"))
 	const n = 8
 	var script []controltest.Step

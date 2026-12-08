@@ -9,11 +9,13 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"runtime"
 	"strings"
 
 	"github.com/one-vs/freehand-go/internal/agent"
 	"github.com/one-vs/freehand-go/internal/config"
 	"github.com/one-vs/freehand-go/internal/mcp"
+	"github.com/one-vs/freehand-go/internal/proc"
 	"github.com/one-vs/freehand-go/internal/sandbox"
 	"github.com/one-vs/freehand-go/internal/workspace"
 )
@@ -44,6 +46,12 @@ type app struct {
 func main() {
 	if len(os.Args) == 2 && os.Args[1] == sandbox.HostCommand {
 		os.Exit(sandbox.ServeHost(os.Stdin, os.Stdout, os.Stderr))
+	}
+	if len(os.Args) > 1 && os.Args[1] == proc.GroupCommand {
+		os.Exit(proc.Supervise(os.Args[2:]))
+	}
+	if exe, err := os.Executable(); err == nil && runtime.GOOS != "windows" {
+		proc.Supervisor = exe // a command's group dies with this process, even killed (design 2.5a)
 	}
 	cwd, err := os.Getwd()
 	if err != nil {

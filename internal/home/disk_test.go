@@ -106,3 +106,21 @@ func TestDiskAutoGCByThreshold(t *testing.T) {
 		t.Fatalf("freed %d: %+v", rep.Freed, rep)
 	}
 }
+
+// TestDiskGCRemovesUnfinishedWrites: a temporary file a killed process left
+// next to a session file goes once it is an hour old; a fresh one stays.
+func TestDiskGCRemovesUnfinishedWrites(t *testing.T) {
+	t.Setenv(EnvHome, t.TempDir())
+	d := SessionPath("s")
+	old := filepath.Join(d, ".transcript.json.123.abcdef.tmp")
+	fresh := filepath.Join(d, ".state", ".meta.json.124.abcdef.tmp")
+	makeFile(t, old, 10, 2*time.Hour)
+	makeFile(t, fresh, 10, 0)
+	GC(GCOptions{Days: 30})
+	if _, err := os.Stat(old); err == nil {
+		t.Fatal("the old temporary file is still there")
+	}
+	if _, err := os.Stat(fresh); err != nil {
+		t.Fatal("a write in progress was removed")
+	}
+}

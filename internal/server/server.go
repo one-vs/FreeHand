@@ -36,6 +36,7 @@ import (
 	"github.com/one-vs/freehand-go/internal/config"
 	"github.com/one-vs/freehand-go/internal/control"
 	"github.com/one-vs/freehand-go/internal/preview"
+	"github.com/one-vs/freehand-go/internal/provider"
 	"github.com/one-vs/freehand-go/internal/workbench"
 )
 
@@ -153,6 +154,7 @@ func (s *Server) Close() {
 		}()
 	}
 	wg.Wait()
+	provider.SharedClient().CloseIdleConnections() // no turn is left to use them
 	if s.bench != nil {
 		_ = s.bench.Close()
 	}

@@ -11,7 +11,9 @@ import (
 type group struct{}
 
 func (g *group) start(cmd *exec.Cmd) error {
+	supervised(cmd)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	deathSignal(cmd.SysProcAttr)
 	return cmd.Start()
 }
 

@@ -112,6 +112,21 @@ func GC(o GCOptions) GCReport {
 			}
 		}
 	}
+	for _, e := range sessEnts { // files a process killed in the middle of a write left behind
+		if !e.IsDir() {
+			continue
+		}
+		d := SessionPath(e.Name())
+		for _, pattern := range []string{filepath.Join(d, ".*.tmp"), filepath.Join(d, ".state", ".*.tmp")} {
+			left, _ := filepath.Glob(pattern)
+			for _, p := range left {
+				if st, err := os.Stat(p); err == nil && time.Since(st.ModTime()) > time.Hour {
+					rel, _ := filepath.Rel(Dir(), p)
+					remove(p, filepath.ToSlash(rel)+" (unfinished write)")
+				}
+			}
+		}
+	}
 	for _, e := range sessEnts {
 		if !idle[e.Name()] {
 			continue

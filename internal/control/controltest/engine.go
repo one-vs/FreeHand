@@ -25,9 +25,21 @@ type Step struct {
 // Engine streams scripted replies; a request past the script gets "(no more)".
 type Engine struct {
 	Script []Step
+	// Discard keeps only the number of requests (Count), not their bodies.
+	Discard bool
+	// Cycle repeats the script: request n gets Script[n % len(Script)].
+	Cycle  bool
 	srv    *httptest.Server
 	mu     sync.Mutex
 	bodies [][]byte
+	count  int
+}
+
+// Count is the number of requests so far.
+func (e *Engine) Count() int {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.count
 }
 
 // Start serves e and points the settings in $FREEHAND_HOME at it (with automatic
@@ -58,12 +70,17 @@ func (e *Engine) Requests() [][]byte {
 func (e *Engine) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	body, _ := io.ReadAll(r.Body)
 	e.mu.Lock()
-	n := len(e.bodies)
-	e.bodies = append(e.bodies, body)
+	n := e.count
+	e.count++
+	if !e.Discard {
+		e.bodies = append(e.bodies, body)
+	}
 	e.mu.Unlock()
 	step := Step{Text: "(no more)"}
 	if n < len(e.Script) {
 		step = e.Script[n]
+	} else if e.Cycle && len(e.Script) > 0 {
+		step = e.Script[n%len(e.Script)]
 	}
 	if step.Hold != nil {
 		select {

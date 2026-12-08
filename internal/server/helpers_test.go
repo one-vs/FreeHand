@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/one-vs/freehand-go/internal/control"
 	"github.com/one-vs/freehand-go/internal/control/controltest"
 	"github.com/one-vs/freehand-go/internal/session"
 	"go.uber.org/goleak"
@@ -34,6 +35,15 @@ type client struct {
 	http *httptest.Server
 	base string
 	cwd  string
+	// httpc, when set, sends the requests instead of http.DefaultClient.
+	httpc *http.Client
+}
+
+func (c *client) doer() *http.Client {
+	if c.httpc != nil {
+		return c.httpc
+	}
+	return http.DefaultClient
 }
 
 // tmpHome makes a temporary folder with $FREEHAND_HOME inside it.
@@ -109,7 +119,7 @@ func (c *client) request(path string, body any, o ...opts) (int, map[string]any)
 			req.Header.Set(k, v)
 		}
 	}
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := c.doer().Do(req)
 	if err != nil {
 		c.t.Fatal(err)
 	}
@@ -130,7 +140,7 @@ func (c *client) raw(path string) (http.Header, []byte, int) {
 	c.t.Helper()
 	req, _ := http.NewRequest(http.MethodGet, c.base+path, nil)
 	req.Header.Set("Authorization", "Bearer "+c.srv.Token)
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := c.doer().Do(req)
 	if err != nil {
 		c.t.Fatal(err)
 	}
@@ -155,7 +165,7 @@ func (c *client) events(sid string, lastID string) *stream {
 	if lastID != "" {
 		req.Header.Set("Last-Event-ID", lastID)
 	}
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := c.doer().Do(req)
 	if err != nil {
 		c.t.Fatal(err)
 	}
@@ -231,4 +241,36 @@ func trust(t *testing.T, dir string) {
 	if err := session.SetTrust(dir, true); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// waitAfter waits until an event of type kind comes after the first skip
+// events; it reports whether one did within d.
+func (st *stream) waitAfter(skip int, kind string, d time.Duration) bool {
+	for end := time.Now().Add(d); time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
+		seen := st.events()
+		for _, ev := range seen[min(skip, len(seen)):] {
+			if ev["type"] == kind {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// closeSessions closes every open session and keeps the server serving.
+func (c *client) closeSessions() {
+	c.srv.mu.Lock()
+	open := c.srv.sessions
+	c.srv.sessions = map[string]*control.Session{}
+	c.srv.mu.Unlock()
+	for _, s := range open {
+		s.Close()
+	}
+}
+
+// forget drops the events kept so far.
+func (st *stream) forget() {
+	st.mu.Lock()
+	st.seen, st.ids = nil, nil
+	st.mu.Unlock()
 }

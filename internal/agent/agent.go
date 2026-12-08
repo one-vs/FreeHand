@@ -550,6 +550,16 @@ func (a *Agent) saveTranscript(good bool) error {
 	return err
 }
 
+// saveTranscriptMeta writes transcript.json and right after it meta.json, so that
+// a process killed in between does not leave meta.json with the sha of an older
+// transcript (which a resume would read as an edit by hand).
+func (a *Agent) saveTranscriptMeta() error {
+	if err := a.saveTranscript(true); err != nil {
+		return err
+	}
+	return a.saveMeta()
+}
+
 // SaveMeta writes .state/meta.json.
 func (a *Agent) SaveMeta() error { return a.saveMeta() }
 
@@ -773,7 +783,7 @@ func (a *Agent) Run(ctx context.Context) (int, error) {
 			task = string(b)
 		}
 		a.items = append(append(transcript.Items(nil), a.Prefix...), userItem(a.format, []json.RawMessage{textPart(task)}))
-		if err := a.saveTranscript(true); err != nil {
+		if err := a.saveTranscriptMeta(); err != nil {
 			return 1, err
 		}
 		a.log(fmt.Sprintf("start: model=%s effort=%s api=%s", a.cfgText("model"), a.cfgText("reasoning_effort"),
@@ -846,7 +856,7 @@ func (a *Agent) AddUserContext(text string) error {
 	}
 	a.items = append(a.items, userItem(a.format, []json.RawMessage{textPart(text)}))
 	a.journal("user", "text", text, "context_only", true)
-	return a.saveTranscript(true)
+	return a.saveTranscriptMeta()
 }
 
 // Submit adds the person's message (and Responses-style input_image parts) and
@@ -873,7 +883,7 @@ func (a *Agent) Submit(ctx context.Context, text string, images []json.RawMessag
 	a.items = append(a.items, userItem(a.format, parts))
 	a.journal("user", "text", text, "images", int64(len(images)))
 	a.meta.set("status", "running")
-	if err := a.saveTranscript(true); err != nil {
+	if err := a.saveTranscriptMeta(); err != nil {
 		return "", "", err
 	}
 	status, summary, err := a.RunTurn(ctx, true)
@@ -1505,7 +1515,7 @@ func (a *Agent) RunTurn(ctx context.Context, interactive bool) (string, string, 
 			if note := progress.note(); note != "" {
 				a.appendNote(note)
 				a.journal("progress_reminder", "count", int64(progress.sent))
-				if err := a.saveTranscript(true); err != nil {
+				if err := a.saveTranscriptMeta(); err != nil {
 					return "", "", err
 				}
 			}

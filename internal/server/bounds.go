@@ -259,7 +259,6 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, route func(http.R
 	route(rec, r)
 }
 
-
 // GCThreshold is how many bytes of trash, traces, command output and old logs
 // automatic GC lets pile up: settings key gc_threshold_mb (0 turns it off).
 func GCThreshold(d *config.Doc) int64 {

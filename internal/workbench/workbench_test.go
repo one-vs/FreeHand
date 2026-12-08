@@ -463,16 +463,26 @@ func TestTerminalInteractionInterruptAndOwnerIsolation(t *testing.T) {
 	e.ok(e.post("terminal", "s1", map[string]any{"action": "resize", "id": tid, "rows": 40, "cols": 110}))
 	e.ok(e.post("terminal", "s1", map[string]any{"action": "input", "id": tid, "text": long}))
 	time.Sleep(300 * time.Millisecond)
-	e.ok(e.post("terminal", "s1", map[string]any{"action": "input", "id": tid, "text": "\x03"}))
-	e.ok(e.post("terminal", "s1", map[string]any{"action": "input", "id": tid, "text": after}))
-	waitFor(t, "output after an interrupt", func() bool {
-		if o := output(); strings.Contains(o, wantAfter) {
-			return true
-		} else if os.Getenv("WB_DEBUG") != "" {
-			t.Logf("%q", o)
+	// A Ctrl+C that comes before the command is the terminal's foreground job
+	// reaches the shell instead (and the line typed after it is dropped with
+	// the input queue): press it again, as a person would.
+	interrupted := false
+	for try := 0; try < 5 && !interrupted; try++ {
+		e.ok(e.post("terminal", "s1", map[string]any{"action": "input", "id": tid, "text": "\x03"}))
+		e.ok(e.post("terminal", "s1", map[string]any{"action": "input", "id": tid, "text": after}))
+		for end := time.Now().Add(3 * time.Second); time.Now().Before(end); time.Sleep(50 * time.Millisecond) {
+			if strings.Contains(output(), wantAfter) {
+				interrupted = true
+				break
+			}
 		}
-		return false
-	})
+		if !interrupted && os.Getenv("WB_DEBUG") != "" {
+			t.Logf("try %d: %q", try, output())
+		}
+	}
+	if !interrupted {
+		t.Fatalf("no output after an interrupt: %q", output())
+	}
 
 	// The cursor gives only new output.
 	items := e.ok(e.get("terminals", "s1", "id", tid))["items"].([]any)

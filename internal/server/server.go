@@ -412,3 +412,21 @@ func (s *Server) settingsAt(data map[string]any) (any, error) {
 	}
 	return s.settings(cwd, none), nil
 }
+
+// IdleFor is how long nothing has run and no page has been open (0 while
+// either): a turn, a terminal or an open event stream keeps it at 0.
+func (s *Server) IdleFor() time.Duration {
+	s.mu.Lock()
+	watched := false
+	for _, c := range s.sessions {
+		if c.Events.Subscribers() > 0 {
+			watched = true
+		}
+	}
+	s.mu.Unlock()
+	if watched || s.busy() || s.terminalsRunning() {
+		s.active.Store(time.Now().UnixNano())
+		return 0
+	}
+	return time.Since(s.IdleSince())
+}

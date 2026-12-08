@@ -301,7 +301,7 @@ func (a *app) parser() *command {
 	p.add(&option{names: []string{"--daemon"}, dest: "daemon", kind: flagBool, hidden: true})
 	p.add(&option{names: []string{"--json"}, dest: "json", kind: flagBool,
 		help: "print the address as one JSON line and open nothing (what the desktop app uses)"})
-	p.run = notImplemented(a, "web")
+	p.run = a.cmdWeb
 
 	p = root.sub("stats", "token use: Freehand, and Codex and Claude Code from their local logs")
 	p.add(&option{names: []string{"--days"}, dest: "days", kind: flagValue, isFloat: true, def: "7",

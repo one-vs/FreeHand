@@ -41,13 +41,11 @@ func TestSessionsCloseWhenIdle(t *testing.T) {
 	waitFor(t, func() bool { return len(e.Requests()) == 2 })
 
 	base := runtime.NumGoroutine()
-	var many []string
 	for range 50 {
 		sid := c.newSession()
 		if code, out := c.request("/api/sessions/"+sid, nil); code != 200 {
 			t.Fatalf("open: %d %v", code, out)
 		}
-		many = append(many, sid)
 	}
 	opened := runtime.NumGoroutine()
 

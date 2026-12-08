@@ -298,6 +298,7 @@ func ParseTasks(text string) []Task {
 // Format writes the report as text: one line per agent, then how to merge.
 func (r *Report) Format() string {
 	var b strings.Builder
+	secrets := workspace.EnvSecrets(os.Environ())
 	fmt.Fprintf(&b, "swarm: %d agents, prefix sha256 %s\n", len(r.Results), r.PrefixSHA)
 	label, dir := "branch", "worktree"
 	if r.Kind == workspace.KindVG {
@@ -306,8 +307,8 @@ func (r *Report) Format() string {
 	for _, x := range r.Results {
 		line := fmt.Sprintf("%2d. [%s] %s  %s %s  (%s)", x.Index+1, x.Status, x.Task, label, x.Branch,
 			x.Duration.Round(time.Millisecond))
-		if x.Err != nil && x.Status != StatusCancelled {
-			line += "  error: " + x.Err.Error()
+		if why := x.Reason(secrets); why != "" {
+			line += "  reason: " + why
 		}
 		b.WriteString(line + "\n")
 		if x.Worktree != "" {

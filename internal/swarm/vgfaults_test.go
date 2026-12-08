@@ -237,14 +237,36 @@ func TestVGFaults(t *testing.T) {
 
 	out := rep.Format()
 	lines := strings.Split(out, "\n")
+	reasons := map[fault][]string{
+		submits:     nil,
+		fixesOnce:   nil,
+		staleLease:  {"  reason: vg: STALE_LEASE: the lease belongs to another worker"},
+		crashes:     {"  reason: vg task submit: exit 2: ", "panic: runtime error"},
+		neverPasses: {"  reason: vg: checks failed: fix the draft"},
+	}
 	for i, r := range rep.Results {
 		head := fmt.Sprintf("%2d. [%s] Task %d  task %s  (", i+1, want[faults[i]].status, i, addr(i))
-		found := false
+		var line string
 		for _, l := range lines {
-			found = found || strings.HasPrefix(l, head)
+			if strings.HasPrefix(l, head) {
+				line = l
+			}
 		}
-		if !found {
+		if line == "" {
 			t.Errorf("report has no line %q for agent %d (%s):\n%s", head, i, r.Status, out)
+			continue
+		}
+		want := reasons[faults[i]]
+		if len(want) == 0 && strings.Contains(line, "reason:") {
+			t.Errorf("agent %d: a reason on a done line: %s", i, line)
+		}
+		for _, w := range want {
+			if !strings.Contains(line, w) {
+				t.Errorf("agent %d: line without %q: %s", i, w, line)
+			}
+		}
+		if strings.Contains(line, "fixed, try") {
+			t.Errorf("agent %d: the model's text in the reason: %s", i, line)
 		}
 	}
 	if !strings.Contains(out, "Drafts were handed in through Virtual Git") {

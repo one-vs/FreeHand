@@ -58,7 +58,7 @@
 
 | # | Что меняем | V | R |
 |---|---|---|---|
-| 5.1 | `internal/control`: актор сессии, EventLog с seq | `go test -race`, `goleak` | — |
+| 5.1 (готово) | `internal/control`: актор сессии, EventLog с seq | `go test -race`, `goleak` | — |
 | 5.2 | `internal/server`: auth middleware | **A10** | — |
 | 5.3 | Маршруты GET/POST сессий + SSE (hello, Last-Event-ID) | порт `tests/test_server*.py` на Go httptest | — |
 | 5.4 | `workbench`: files, git, scripts, terminals (PTY/ConPTY), SQLite | тесты workbench + терминал echo на 3 ОС | ConPTY нестабилен → терминалы на Windows за флагом |

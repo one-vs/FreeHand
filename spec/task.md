@@ -91,3 +91,19 @@
 - Фаза 3 требует 1 и 2; фазы 4 и 5 требуют 3.
 - Фаза 6 стартует после 5.2.
 - Каждый агент — Opus 5.5, получает: этот файл, `design.md`, свой шаг, протокол гипотеза → RCA.
+
+## Дополнение: профиль local-engine, OutputFilter, Swarm (вставляется между Фазами 3 и 4)
+
+| # | Что меняем | V | R |
+|---|---|---|---|
+| L.1 | `tool.OutputFilter`: Clean, Priority, External, Chain; корпус логов `testdata/outputs/` (go, cargo, pytest, npm, msbuild — синтетические) | **A15** | экономия < 60% → подобрать паттерны/лимиты, RCA в log.md; не ослаблять критерий без согласования |
+| L.2 | `pwsh` как шелл (конфиг `shell`), UTF-8 вывод | kill-tree тест A5 для pwsh | — |
+| L.3 | `provider` Chat: `lora_adapter`, 507 → `ErrKVExhausted`, 404 → `ErrNoAdapter`, общий `http.Client` с пулом ≥ 16 | **A14** (часть провайдера) | — |
+| L.4 | `agent.Profile`, статичный `prompt-local.md`, append-only (без reload) | **A11**, L2-тест | — |
+| L.5 | Чекпоинт (порог, 507, архив цепочек, R19) | **A14** (часть агента) | — |
+| L.6 | `log/train.jsonl` | **A16** | — |
+| S.1 | `internal/swarm`: Prefix (build + freeze + sha), worktree на агента (gitflow) | **A12** | — |
+| S.2 | Оркестрация: N горутин, общий клиент, отмена, отчёт | **A13** | — |
+| S.3 | CLI `freehand swarm` (после 4.2) | e2e против fake-движка | — |
+
+Зависимости: L.1–L.3 параллельны и могут идти сейчас (не требуют агентного цикла); L.4–L.6 — после 3.1; S.* — после L.4 и 4.1.

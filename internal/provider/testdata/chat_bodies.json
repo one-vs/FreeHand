@@ -1,0 +1,1088 @@
+[
+{
+"cfg": {
+"api_base": "https://api.deepseek.com",
+"model": "deepseek-v4-pro",
+"reasoning_effort": "high",
+"max_output_tokens": 1000
+},
+"items": [
+{
+"role": "user",
+"content": "hi"
+},
+{
+"role": "assistant",
+"content": null,
+"tool_calls": [
+{
+"id": "call_abc-1",
+"type": "function",
+"function": {
+"name": "bash",
+"arguments": "{}"
+}
+}
+],
+"reasoning": "r1"
+},
+{
+"role": "tool",
+"tool_call_id": "call_abc-1",
+"content": [
+{
+"type": "text",
+"text": "out"
+},
+{
+"type": "input_text",
+"text": "2"
+}
+]
+},
+{
+"role": "user",
+"content": [
+{
+"type": "text",
+"text": "look"
+},
+{
+"type": "input_image",
+"image_url": "data:image/png;base64,AAA",
+"detail": "low"
+},
+{
+"type": "image",
+"source": {
+"type": "base64",
+"media_type": "image/png",
+"data": "BBB"
+},
+"cache_control": {
+"type": "ephemeral"
+}
+},
+{
+"type": "image_url",
+"image_url": {
+"image_url": {
+"url": "http://x/y.png",
+"detail": "high"
+}
+}
+},
+{
+"type": "image_url",
+"image_url": ""
+}
+]
+},
+{
+"role": "assistant",
+"content": "",
+"reasoning_content": ""
+},
+{
+"role": "assistant",
+"content": "done",
+"reasoning_details": [
+{
+"type": "reasoning.text",
+"text": "t"
+}
+]
+},
+{
+"role": "tool",
+"tool_call_id": "x",
+"content": "late"
+},
+{
+"role": "user",
+"content": "next"
+}
+],
+"want": {
+"model": "deepseek-v4-pro",
+"messages": [
+{
+"role": "system",
+"content": "SYS"
+},
+{
+"role": "user",
+"content": "hi"
+},
+{
+"role": "assistant",
+"content": "",
+"tool_calls": [
+{
+"id": "call_abc-1",
+"type": "function",
+"function": {
+"name": "bash",
+"arguments": "{}"
+}
+}
+],
+"reasoning": "r1",
+"reasoning_content": "r1"
+},
+{
+"role": "tool",
+"tool_call_id": "call_abc-1",
+"content": "out2"
+},
+{
+"role": "user",
+"content": [
+{
+"type": "text",
+"text": "look"
+},
+{
+"type": "image_url",
+"image_url": {
+"url": "data:image/png;base64,AAA",
+"detail": "low"
+}
+},
+{
+"type": "image_url",
+"image_url": {
+"url": "data:image/png;base64,BBB"
+},
+"cache_control": {
+"type": "ephemeral"
+}
+},
+{
+"type": "image_url",
+"image_url": {
+"url": "http://x/y.png",
+"detail": "high"
+}
+},
+{
+"type": "text",
+"text": "[harness] image not sent: missing or invalid image URL or source."
+}
+]
+},
+{
+"role": "assistant",
+"content": "done",
+"reasoning_details": [
+{
+"type": "reasoning.text",
+"text": "t"
+}
+]
+},
+{
+"role": "tool",
+"tool_call_id": "x",
+"content": "late"
+},
+{
+"role": "user",
+"content": "next"
+}
+],
+"tools": [
+{
+"type": "function",
+"function": {
+"name": "bash",
+"description": "d",
+"parameters": {
+"type": "object"
+}
+}
+}
+],
+"stream": true,
+"stream_options": {
+"include_usage": true
+},
+"max_tokens": 1000,
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"cfg": {
+"api_base": "https://api.mistral.ai/v1",
+"model": "mistral-large-4",
+"reasoning_effort": "none",
+"stream": false
+},
+"items": [
+{
+"role": "user",
+"content": "hi"
+},
+{
+"role": "assistant",
+"content": null,
+"tool_calls": [
+{
+"id": "call_abc-1",
+"type": "function",
+"function": {
+"name": "bash",
+"arguments": "{}"
+}
+}
+],
+"reasoning": "r1"
+},
+{
+"role": "tool",
+"tool_call_id": "call_abc-1",
+"content": [
+{
+"type": "text",
+"text": "out"
+},
+{
+"type": "input_text",
+"text": "2"
+}
+]
+},
+{
+"role": "user",
+"content": [
+{
+"type": "text",
+"text": "look"
+},
+{
+"type": "input_image",
+"image_url": "data:image/png;base64,AAA",
+"detail": "low"
+},
+{
+"type": "image",
+"source": {
+"type": "base64",
+"media_type": "image/png",
+"data": "BBB"
+},
+"cache_control": {
+"type": "ephemeral"
+}
+},
+{
+"type": "image_url",
+"image_url": {
+"image_url": {
+"url": "http://x/y.png",
+"detail": "high"
+}
+}
+},
+{
+"type": "image_url",
+"image_url": ""
+}
+]
+},
+{
+"role": "assistant",
+"content": "",
+"reasoning_content": ""
+},
+{
+"role": "assistant",
+"content": "done",
+"reasoning_details": [
+{
+"type": "reasoning.text",
+"text": "t"
+}
+]
+},
+{
+"role": "tool",
+"tool_call_id": "x",
+"content": "late"
+},
+{
+"role": "user",
+"content": "next"
+}
+],
+"want": {
+"model": "mistral-large-4",
+"messages": [
+{
+"role": "system",
+"content": "SYS"
+},
+{
+"role": "user",
+"content": "hi"
+},
+{
+"role": "assistant",
+"content": "",
+"tool_calls": [
+{
+"id": "callabc1c",
+"type": "function",
+"function": {
+"name": "bash",
+"arguments": "{}"
+}
+}
+],
+"reasoning": "r1"
+},
+{
+"role": "tool",
+"tool_call_id": "callabc1c",
+"content": [
+{
+"type": "text",
+"text": "out"
+},
+{
+"type": "input_text",
+"text": "2"
+}
+]
+},
+{
+"role": "assistant",
+"content": "Done."
+},
+{
+"role": "user",
+"content": [
+{
+"type": "text",
+"text": "look"
+},
+{
+"type": "image_url",
+"image_url": {
+"url": "data:image/png;base64,AAA",
+"detail": "low"
+}
+},
+{
+"type": "image_url",
+"image_url": {
+"url": "data:image/png;base64,BBB"
+},
+"cache_control": {
+"type": "ephemeral"
+}
+},
+{
+"type": "image_url",
+"image_url": {
+"url": "http://x/y.png",
+"detail": "high"
+}
+},
+{
+"type": "text",
+"text": "[harness] image not sent: missing or invalid image URL or source."
+}
+]
+},
+{
+"role": "assistant",
+"content": "done",
+"reasoning_details": [
+{
+"type": "reasoning.text",
+"text": "t"
+}
+]
+},
+{
+"role": "tool",
+"tool_call_id": "x2d711642",
+"content": "late"
+},
+{
+"role": "assistant",
+"content": "Done."
+},
+{
+"role": "user",
+"content": "next"
+}
+],
+"tools": [
+{
+"type": "function",
+"function": {
+"name": "bash",
+"description": "d",
+"parameters": {
+"type": "object"
+}
+}
+}
+],
+"stream": false
+}
+},
+{
+"cfg": {
+"api_base": "https://openrouter.ai/api/v1",
+"model": "anthropic/claude-opus-5",
+"reasoning_effort": "low",
+"request_extra": {
+"reasoning": {
+"max_tokens": 5
+},
+"temperature": 0
+}
+},
+"items": [
+{
+"role": "user",
+"content": "hi"
+},
+{
+"role": "assistant",
+"content": null,
+"tool_calls": [
+{
+"id": "call_abc-1",
+"type": "function",
+"function": {
+"name": "bash",
+"arguments": "{}"
+}
+}
+],
+"reasoning": "r1"
+},
+{
+"role": "tool",
+"tool_call_id": "call_abc-1",
+"content": [
+{
+"type": "text",
+"text": "out"
+},
+{
+"type": "input_text",
+"text": "2"
+}
+]
+},
+{
+"role": "user",
+"content": [
+{
+"type": "text",
+"text": "look"
+},
+{
+"type": "input_image",
+"image_url": "data:image/png;base64,AAA",
+"detail": "low"
+},
+{
+"type": "image",
+"source": {
+"type": "base64",
+"media_type": "image/png",
+"data": "BBB"
+},
+"cache_control": {
+"type": "ephemeral"
+}
+},
+{
+"type": "image_url",
+"image_url": {
+"image_url": {
+"url": "http://x/y.png",
+"detail": "high"
+}
+}
+},
+{
+"type": "image_url",
+"image_url": ""
+}
+]
+},
+{
+"role": "assistant",
+"content": "",
+"reasoning_content": ""
+},
+{
+"role": "assistant",
+"content": "done",
+"reasoning_details": [
+{
+"type": "reasoning.text",
+"text": "t"
+}
+]
+},
+{
+"role": "tool",
+"tool_call_id": "x",
+"content": "late"
+},
+{
+"role": "user",
+"content": "next"
+}
+],
+"want": {
+"model": "anthropic/claude-opus-5",
+"messages": [
+{
+"role": "system",
+"content": [
+{
+"type": "text",
+"text": "SYS",
+"cache_control": {
+"type": "ephemeral"
+}
+}
+]
+},
+{
+"role": "user",
+"content": "hi"
+},
+{
+"role": "assistant",
+"content": "",
+"tool_calls": [
+{
+"id": "call_abc-1",
+"type": "function",
+"function": {
+"name": "bash",
+"arguments": "{}"
+}
+}
+],
+"reasoning": "r1"
+},
+{
+"role": "tool",
+"tool_call_id": "call_abc-1",
+"content": "out2"
+},
+{
+"role": "user",
+"content": [
+{
+"type": "text",
+"text": "look"
+},
+{
+"type": "image_url",
+"image_url": {
+"url": "data:image/png;base64,AAA",
+"detail": "low"
+}
+},
+{
+"type": "image_url",
+"image_url": {
+"url": "data:image/png;base64,BBB"
+},
+"cache_control": {
+"type": "ephemeral"
+}
+},
+{
+"type": "image_url",
+"image_url": {
+"url": "http://x/y.png",
+"detail": "high"
+}
+},
+{
+"type": "text",
+"text": "[harness] image not sent: missing or invalid image URL or source."
+}
+]
+},
+{
+"role": "assistant",
+"content": "done",
+"reasoning_details": [
+{
+"type": "reasoning.text",
+"text": "t"
+}
+]
+},
+{
+"role": "tool",
+"tool_call_id": "x",
+"content": "late"
+},
+{
+"role": "user",
+"content": [
+{
+"type": "text",
+"text": "next",
+"cache_control": {
+"type": "ephemeral"
+}
+}
+]
+}
+],
+"tools": [
+{
+"type": "function",
+"function": {
+"name": "bash",
+"description": "d",
+"parameters": {
+"type": "object"
+}
+}
+}
+],
+"stream": true,
+"stream_options": {
+"include_usage": true
+},
+"reasoning": {
+"max_tokens": 5
+},
+"temperature": 0
+}
+},
+{
+"cfg": {
+"api_base": "http://127.0.0.1:9",
+"model": "gpt-6",
+"max_output_tokens": 7,
+"send_reasoning": "on",
+"accounts": {
+"gpt-": "acct"
+}
+},
+"items": [
+{
+"role": "user",
+"content": "hi"
+},
+{
+"role": "assistant",
+"content": null,
+"tool_calls": [
+{
+"id": "call_abc-1",
+"type": "function",
+"function": {
+"name": "bash",
+"arguments": "{}"
+}
+}
+],
+"reasoning": "r1"
+},
+{
+"role": "tool",
+"tool_call_id": "call_abc-1",
+"content": [
+{
+"type": "text",
+"text": "out"
+},
+{
+"type": "input_text",
+"text": "2"
+}
+]
+},
+{
+"role": "user",
+"content": [
+{
+"type": "text",
+"text": "look"
+},
+{
+"type": "input_image",
+"image_url": "data:image/png;base64,AAA",
+"detail": "low"
+},
+{
+"type": "image",
+"source": {
+"type": "base64",
+"media_type": "image/png",
+"data": "BBB"
+},
+"cache_control": {
+"type": "ephemeral"
+}
+},
+{
+"type": "image_url",
+"image_url": {
+"image_url": {
+"url": "http://x/y.png",
+"detail": "high"
+}
+}
+},
+{
+"type": "image_url",
+"image_url": ""
+}
+]
+},
+{
+"role": "assistant",
+"content": "",
+"reasoning_content": ""
+},
+{
+"role": "assistant",
+"content": "done",
+"reasoning_details": [
+{
+"type": "reasoning.text",
+"text": "t"
+}
+]
+},
+{
+"role": "tool",
+"tool_call_id": "x",
+"content": "late"
+},
+{
+"role": "user",
+"content": "next"
+}
+],
+"want": {
+"model": "gpt/6@acct",
+"messages": [
+{
+"role": "system",
+"content": "SYS"
+},
+{
+"role": "user",
+"content": "hi"
+},
+{
+"role": "assistant",
+"content": "",
+"tool_calls": [
+{
+"id": "call_abc-1",
+"type": "function",
+"function": {
+"name": "bash",
+"arguments": "{}"
+}
+}
+],
+"reasoning": "r1"
+},
+{
+"role": "tool",
+"tool_call_id": "call_abc-1",
+"content": "out2"
+},
+{
+"role": "user",
+"content": [
+{
+"type": "text",
+"text": "look"
+},
+{
+"type": "image_url",
+"image_url": {
+"url": "data:image/png;base64,AAA",
+"detail": "low"
+}
+},
+{
+"type": "image_url",
+"image_url": {
+"url": "data:image/png;base64,BBB"
+},
+"cache_control": {
+"type": "ephemeral"
+}
+},
+{
+"type": "image_url",
+"image_url": {
+"url": "http://x/y.png",
+"detail": "high"
+}
+},
+{
+"type": "text",
+"text": "[harness] image not sent: missing or invalid image URL or source."
+}
+]
+},
+{
+"role": "assistant",
+"content": "done",
+"reasoning_details": [
+{
+"type": "reasoning.text",
+"text": "t"
+}
+]
+},
+{
+"role": "tool",
+"tool_call_id": "x",
+"content": "late"
+},
+{
+"role": "user",
+"content": "next"
+}
+],
+"tools": [
+{
+"type": "function",
+"function": {
+"name": "bash",
+"description": "d",
+"parameters": {
+"type": "object"
+}
+}
+}
+],
+"stream": true,
+"stream_options": {
+"include_usage": true
+},
+"max_completion_tokens": 7
+}
+},
+{
+"cfg": {
+"api_base": "http://127.0.0.1:9",
+"model": "local",
+"send_reasoning": false
+},
+"items": [
+{
+"role": "user",
+"content": "hi"
+},
+{
+"role": "assistant",
+"content": null,
+"tool_calls": [
+{
+"id": "call_abc-1",
+"type": "function",
+"function": {
+"name": "bash",
+"arguments": "{}"
+}
+}
+],
+"reasoning": "r1"
+},
+{
+"role": "tool",
+"tool_call_id": "call_abc-1",
+"content": [
+{
+"type": "text",
+"text": "out"
+},
+{
+"type": "input_text",
+"text": "2"
+}
+]
+},
+{
+"role": "user",
+"content": [
+{
+"type": "text",
+"text": "look"
+},
+{
+"type": "input_image",
+"image_url": "data:image/png;base64,AAA",
+"detail": "low"
+},
+{
+"type": "image",
+"source": {
+"type": "base64",
+"media_type": "image/png",
+"data": "BBB"
+},
+"cache_control": {
+"type": "ephemeral"
+}
+},
+{
+"type": "image_url",
+"image_url": {
+"image_url": {
+"url": "http://x/y.png",
+"detail": "high"
+}
+}
+},
+{
+"type": "image_url",
+"image_url": ""
+}
+]
+},
+{
+"role": "assistant",
+"content": "",
+"reasoning_content": ""
+},
+{
+"role": "assistant",
+"content": "done",
+"reasoning_details": [
+{
+"type": "reasoning.text",
+"text": "t"
+}
+]
+},
+{
+"role": "tool",
+"tool_call_id": "x",
+"content": "late"
+},
+{
+"role": "user",
+"content": "next"
+}
+],
+"want": {
+"model": "local",
+"messages": [
+{
+"role": "system",
+"content": "SYS"
+},
+{
+"role": "user",
+"content": "hi"
+},
+{
+"role": "assistant",
+"content": "",
+"tool_calls": [
+{
+"id": "call_abc-1",
+"type": "function",
+"function": {
+"name": "bash",
+"arguments": "{}"
+}
+}
+]
+},
+{
+"role": "tool",
+"tool_call_id": "call_abc-1",
+"content": "out2"
+},
+{
+"role": "user",
+"content": [
+{
+"type": "text",
+"text": "look"
+},
+{
+"type": "image_url",
+"image_url": {
+"url": "data:image/png;base64,AAA",
+"detail": "low"
+}
+},
+{
+"type": "image_url",
+"image_url": {
+"url": "data:image/png;base64,BBB"
+},
+"cache_control": {
+"type": "ephemeral"
+}
+},
+{
+"type": "image_url",
+"image_url": {
+"url": "http://x/y.png",
+"detail": "high"
+}
+},
+{
+"type": "text",
+"text": "[harness] image not sent: missing or invalid image URL or source."
+}
+]
+},
+{
+"role": "assistant",
+"content": "done"
+},
+{
+"role": "tool",
+"tool_call_id": "x",
+"content": "late"
+},
+{
+"role": "user",
+"content": "next"
+}
+],
+"tools": [
+{
+"type": "function",
+"function": {
+"name": "bash",
+"description": "d",
+"parameters": {
+"type": "object"
+}
+}
+}
+],
+"stream": true,
+"stream_options": {
+"include_usage": true
+}
+}
+}
+]

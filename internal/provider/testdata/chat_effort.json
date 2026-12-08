@@ -1,0 +1,9114 @@
+[
+{
+"api_base": "",
+"model": "deepseek-v4-pro",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "",
+"model": "deepseek-v4-pro",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "deepseek-v4-pro",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "deepseek-v4-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "deepseek-reasoner",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "deepseek-reasoner",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "deepseek-reasoner",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "deepseek-reasoner",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "deepseek-flash",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "",
+"model": "deepseek-flash",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "",
+"model": "deepseek-flash",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "",
+"model": "deepseek-flash",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "kimi-k3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "",
+"model": "kimi-k3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "",
+"model": "kimi-k3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "",
+"model": "kimi-k3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "kimi-k2.7",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "kimi-k2.7",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "kimi-k2.7",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "kimi-k2.7",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "kimi-k2.5",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "kimi-k2.5",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "kimi-k2.5",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "kimi-k2.5",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "kimi-k2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "",
+"model": "kimi-k2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "",
+"model": "kimi-k2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "",
+"model": "kimi-k2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "glm-5.3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "",
+"model": "glm-5.3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "glm-5.3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "glm-5.3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "glm-5.2",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "",
+"model": "glm-5.2",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "glm-5.2",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "glm-5.2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "glm-4.6",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "glm-4.6",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "glm-4.6",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "glm-4.6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "minimax-m4",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "",
+"model": "minimax-m4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "",
+"model": "minimax-m4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "",
+"model": "minimax-m4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "minimax-m3.1",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "",
+"model": "minimax-m3.1",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "",
+"model": "minimax-m3.1",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "",
+"model": "minimax-m3.1",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "minimax-m3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "adaptive"
+}
+}
+},
+{
+"api_base": "",
+"model": "minimax-m3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "minimax-m3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "minimax-m3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "minimax-m2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "",
+"model": "minimax-m2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "",
+"model": "minimax-m2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "",
+"model": "minimax-m2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "qwen3.8-max",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "",
+"model": "qwen3.8-max",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "",
+"model": "qwen3.8-max",
+"effort": "off",
+"want": {
+"reasoning_effort": "off"
+}
+},
+{
+"api_base": "",
+"model": "qwen3.8-max",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "qwen3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "",
+"model": "qwen3",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "",
+"model": "qwen3",
+"effort": "off",
+"want": {
+"reasoning_effort": "off"
+}
+},
+{
+"api_base": "",
+"model": "qwen3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "mistral-large-4",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "",
+"model": "mistral-large-4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "",
+"model": "mistral-large-4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "",
+"model": "mistral-large-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "mistral-medium-3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "",
+"model": "mistral-medium-3",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "",
+"model": "mistral-medium-3",
+"effort": "off",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "",
+"model": "mistral-medium-3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "gpt-oss-120b",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "",
+"model": "gpt-oss-120b",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "",
+"model": "gpt-oss-120b",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "",
+"model": "gpt-oss-120b",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "gemini-3-pro",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "",
+"model": "gemini-3-pro",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "",
+"model": "gemini-3-pro",
+"effort": "off",
+"want": {
+"reasoning_effort": "off"
+}
+},
+{
+"api_base": "",
+"model": "gemini-3-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "o3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "",
+"model": "o3",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "",
+"model": "o3",
+"effort": "off",
+"want": {
+"reasoning_effort": "off"
+}
+},
+{
+"api_base": "",
+"model": "o3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "gpt-6",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "",
+"model": "gpt-6",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "",
+"model": "gpt-6",
+"effort": "off",
+"want": {
+"reasoning_effort": "off"
+}
+},
+{
+"api_base": "",
+"model": "gpt-6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "llama-4",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "",
+"model": "llama-4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "",
+"model": "llama-4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "",
+"model": "llama-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "deepseek-v4-pro",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "deepseek-v4-pro",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "deepseek-v4-pro",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "deepseek-v4-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "deepseek-reasoner",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "deepseek-reasoner",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "deepseek-reasoner",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "deepseek-reasoner",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "deepseek-flash",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "deepseek-flash",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "deepseek-flash",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "deepseek-flash",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k3",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k3",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k3",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k2.7",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k2.7",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k2.7",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k2.7",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k2.5",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k2.5",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k2.5",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k2.5",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k2",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k2",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k2",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "kimi-k2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "glm-5.3",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "glm-5.3",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "glm-5.3",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "glm-5.3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "glm-5.2",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "glm-5.2",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "glm-5.2",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "glm-5.2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "glm-4.6",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "glm-4.6",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "glm-4.6",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "glm-4.6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m4",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m4",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m4",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m3.1",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m3.1",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m3.1",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m3.1",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m3",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m3",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m3",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m2",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m2",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m2",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "minimax-m2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "qwen3.8-max",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "qwen3.8-max",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "qwen3.8-max",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "qwen3.8-max",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "qwen3",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "qwen3",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "qwen3",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "qwen3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "mistral-large-4",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "mistral-large-4",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "mistral-large-4",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "mistral-large-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "mistral-medium-3",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "mistral-medium-3",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "mistral-medium-3",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "mistral-medium-3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "gpt-oss-120b",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "gpt-oss-120b",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "gpt-oss-120b",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "gpt-oss-120b",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "gemini-3-pro",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "gemini-3-pro",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "gemini-3-pro",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "gemini-3-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "o3",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "o3",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "o3",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "o3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "gpt-6",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "gpt-6",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "gpt-6",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "gpt-6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "llama-4",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "llama-4",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "llama-4",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "llama-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "high",
+"want": {
+"reasoning": {
+"effort": "high"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "none",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "off",
+"want": {
+"reasoning": {
+"effort": "none"
+}
+}
+},
+{
+"api_base": "https://openrouter.ai/api/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "deepseek-v4-pro",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "deepseek-v4-pro",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "deepseek-v4-pro",
+"effort": "off",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "deepseek-v4-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "deepseek-reasoner",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "deepseek-reasoner",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "deepseek-reasoner",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "deepseek-reasoner",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "deepseek-flash",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "deepseek-flash",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "deepseek-flash",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "deepseek-flash",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k2.7",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k2.7",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k2.7",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k2.7",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k2.5",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k2.5",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k2.5",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k2.5",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "kimi-k2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "glm-5.3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "glm-5.3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "glm-5.3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "glm-5.3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "glm-5.2",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "glm-5.2",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "glm-5.2",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "glm-5.2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "glm-4.6",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "glm-4.6",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "glm-4.6",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "glm-4.6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m4",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m3.1",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m3.1",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m3.1",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m3.1",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "adaptive"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "minimax-m2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "qwen3.8-max",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "qwen3.8-max",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "qwen3.8-max",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "qwen3.8-max",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "qwen3",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "qwen3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "qwen3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "qwen3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "mistral-large-4",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "mistral-large-4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "mistral-large-4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "mistral-large-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "mistral-medium-3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "mistral-medium-3",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "mistral-medium-3",
+"effort": "off",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "mistral-medium-3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "gpt-oss-120b",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "gpt-oss-120b",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "gpt-oss-120b",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "gpt-oss-120b",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "gemini-3-pro",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "gemini-3-pro",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "gemini-3-pro",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "gemini-3-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "o3",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "o3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "o3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "o3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "gpt-6",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "gpt-6",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "gpt-6",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "gpt-6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "llama-4",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "llama-4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "llama-4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "llama-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "off",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://api.mistral.ai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "deepseek-v4-pro",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "deepseek-v4-pro",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "deepseek-v4-pro",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "deepseek-v4-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "deepseek-reasoner",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "deepseek-reasoner",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "deepseek-reasoner",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "deepseek-reasoner",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "deepseek-flash",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "deepseek-flash",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "deepseek-flash",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "deepseek-flash",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k2.7",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k2.7",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k2.7",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k2.7",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k2.5",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k2.5",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k2.5",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k2.5",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k2",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k2",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k2",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "kimi-k2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "glm-5.3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "glm-5.3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "glm-5.3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "glm-5.3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "glm-5.2",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "glm-5.2",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "glm-5.2",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "glm-5.2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "glm-4.6",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "glm-4.6",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "glm-4.6",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "glm-4.6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m4",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m4",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m4",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m3.1",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m3.1",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m3.1",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m3.1",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m2",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m2",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m2",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "minimax-m2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "qwen3.8-max",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "qwen3.8-max",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "qwen3.8-max",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "qwen3.8-max",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "qwen3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "qwen3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "qwen3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "qwen3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "mistral-large-4",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "mistral-large-4",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "mistral-large-4",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "mistral-large-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "mistral-medium-3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "mistral-medium-3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "mistral-medium-3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "mistral-medium-3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "gpt-oss-120b",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "gpt-oss-120b",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "gpt-oss-120b",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "gpt-oss-120b",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "gemini-3-pro",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "gemini-3-pro",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "gemini-3-pro",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "gemini-3-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "o3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "o3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "o3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "o3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "gpt-6",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "gpt-6",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "gpt-6",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "gpt-6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "llama-4",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "llama-4",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "llama-4",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "llama-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.deepseek.com",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "deepseek-v4-pro",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "deepseek-v4-pro",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "deepseek-v4-pro",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "deepseek-v4-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "deepseek-reasoner",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "deepseek-reasoner",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "deepseek-reasoner",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "deepseek-reasoner",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "deepseek-flash",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "deepseek-flash",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "deepseek-flash",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "deepseek-flash",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k2.7",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k2.7",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k2.7",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k2.7",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k2.5",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k2.5",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k2.5",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k2.5",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "kimi-k2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "glm-5.3",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "glm-5.3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "glm-5.3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "glm-5.3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "glm-5.2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "glm-5.2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "glm-5.2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "glm-5.2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "glm-4.6",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "glm-4.6",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "glm-4.6",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "glm-4.6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m4",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m3.1",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m3.1",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m3.1",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m3.1",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m3",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "minimax-m2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "qwen3.8-max",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "qwen3.8-max",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "qwen3.8-max",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "qwen3.8-max",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "qwen3",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "qwen3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "qwen3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "qwen3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "mistral-large-4",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "mistral-large-4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "mistral-large-4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "mistral-large-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "mistral-medium-3",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "mistral-medium-3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "mistral-medium-3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "mistral-medium-3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "gpt-oss-120b",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "gpt-oss-120b",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "gpt-oss-120b",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "gpt-oss-120b",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "gemini-3-pro",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "gemini-3-pro",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "gemini-3-pro",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "gemini-3-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "o3",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "o3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "o3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "o3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "gpt-6",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "gpt-6",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "gpt-6",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "gpt-6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "llama-4",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "llama-4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "llama-4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "llama-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.moonshot.ai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "deepseek-v4-pro",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "deepseek-v4-pro",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "deepseek-v4-pro",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "deepseek-v4-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "deepseek-reasoner",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "deepseek-reasoner",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "deepseek-reasoner",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "deepseek-reasoner",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "deepseek-flash",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "deepseek-flash",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "deepseek-flash",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "deepseek-flash",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k2.7",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k2.7",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k2.7",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k2.7",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k2.5",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k2.5",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k2.5",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k2.5",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "kimi-k2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "glm-5.3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "glm-5.3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "glm-5.3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "glm-5.3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "glm-5.2",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "glm-5.2",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "glm-5.2",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "glm-5.2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "glm-4.6",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "glm-4.6",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "glm-4.6",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "glm-4.6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m4",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m4",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m4",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m3.1",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m3.1",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m3.1",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m3.1",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m2",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m2",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m2",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "minimax-m2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "qwen3.8-max",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "qwen3.8-max",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "qwen3.8-max",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "qwen3.8-max",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "qwen3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "qwen3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "qwen3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "qwen3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "mistral-large-4",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "mistral-large-4",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "mistral-large-4",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "mistral-large-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "mistral-medium-3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "mistral-medium-3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "mistral-medium-3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "mistral-medium-3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "gpt-oss-120b",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "gpt-oss-120b",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "gpt-oss-120b",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "gpt-oss-120b",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "gemini-3-pro",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "gemini-3-pro",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "gemini-3-pro",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "gemini-3-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "o3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "o3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "o3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "o3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "gpt-6",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "gpt-6",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "gpt-6",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "gpt-6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "llama-4",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "llama-4",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "llama-4",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "llama-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://open.bigmodel.cn/api",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "deepseek-v4-pro",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "deepseek-v4-pro",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "deepseek-v4-pro",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "deepseek-v4-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "deepseek-reasoner",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "deepseek-reasoner",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "deepseek-reasoner",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "deepseek-reasoner",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "deepseek-flash",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "deepseek-flash",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "deepseek-flash",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "deepseek-flash",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k2.7",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k2.7",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k2.7",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k2.7",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k2.5",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k2.5",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k2.5",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k2.5",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "kimi-k2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "glm-5.3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "glm-5.3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "glm-5.3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "glm-5.3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "glm-5.2",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "glm-5.2",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "glm-5.2",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "glm-5.2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "glm-4.6",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "glm-4.6",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "glm-4.6",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "glm-4.6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m4",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m4",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m4",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m3.1",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m3.1",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m3.1",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m3.1",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m2",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m2",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m2",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "minimax-m2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "qwen3.8-max",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "qwen3.8-max",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "qwen3.8-max",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "qwen3.8-max",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "qwen3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "qwen3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "qwen3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "qwen3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "mistral-large-4",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "mistral-large-4",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "mistral-large-4",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "mistral-large-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "mistral-medium-3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "mistral-medium-3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "mistral-medium-3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "mistral-medium-3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "gpt-oss-120b",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "gpt-oss-120b",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "gpt-oss-120b",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "gpt-oss-120b",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "gemini-3-pro",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "gemini-3-pro",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "gemini-3-pro",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "gemini-3-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "o3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "o3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "o3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "o3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "gpt-6",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "gpt-6",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "gpt-6",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "gpt-6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "llama-4",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "llama-4",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "llama-4",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "llama-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.z.ai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "deepseek-v4-pro",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "deepseek-v4-pro",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "deepseek-v4-pro",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "deepseek-v4-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "deepseek-reasoner",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "deepseek-reasoner",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "deepseek-reasoner",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "deepseek-reasoner",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "deepseek-flash",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "deepseek-flash",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "deepseek-flash",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "deepseek-flash",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k2.7",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k2.7",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k2.7",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k2.7",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k2.5",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k2.5",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k2.5",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k2.5",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "kimi-k2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "glm-5.3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "glm-5.3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "glm-5.3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "glm-5.3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "glm-5.2",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "glm-5.2",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "glm-5.2",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "glm-5.2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "glm-4.6",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "glm-4.6",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "glm-4.6",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "glm-4.6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m4",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m3.1",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m3.1",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m3.1",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m3.1",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "adaptive"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "minimax-m2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "qwen3.8-max",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "qwen3.8-max",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "qwen3.8-max",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "qwen3.8-max",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "qwen3",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "qwen3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "qwen3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "qwen3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "mistral-large-4",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "mistral-large-4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "mistral-large-4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "mistral-large-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "mistral-medium-3",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "mistral-medium-3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "mistral-medium-3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "mistral-medium-3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "gpt-oss-120b",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "gpt-oss-120b",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "gpt-oss-120b",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "gpt-oss-120b",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "gemini-3-pro",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "gemini-3-pro",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "gemini-3-pro",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "gemini-3-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "o3",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "o3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "o3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "o3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "gpt-6",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "gpt-6",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "gpt-6",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "gpt-6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "llama-4",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "llama-4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "llama-4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "llama-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.minimax.io/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "deepseek-v4-pro",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "deepseek-v4-pro",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "deepseek-v4-pro",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "deepseek-v4-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "deepseek-reasoner",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "deepseek-reasoner",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "deepseek-reasoner",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "deepseek-reasoner",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "deepseek-flash",
+"effort": "high",
+"want": {
+"enable_thinking": true
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "deepseek-flash",
+"effort": "none",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "deepseek-flash",
+"effort": "off",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "deepseek-flash",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k2.7",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k2.7",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k2.7",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k2.7",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k2.5",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k2.5",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k2.5",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k2.5",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "kimi-k2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "glm-5.3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "glm-5.3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "glm-5.3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "glm-5.3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "glm-5.2",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "glm-5.2",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "glm-5.2",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "glm-5.2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "glm-4.6",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "glm-4.6",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "glm-4.6",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "glm-4.6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m4",
+"effort": "high",
+"want": {
+"enable_thinking": true
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m4",
+"effort": "none",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m4",
+"effort": "off",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m3.1",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m3.1",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m3.1",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m3.1",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "adaptive"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "minimax-m2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "qwen3.8-max",
+"effort": "high",
+"want": {
+"enable_thinking": true,
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "qwen3.8-max",
+"effort": "none",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "qwen3.8-max",
+"effort": "off",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "qwen3.8-max",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "qwen3",
+"effort": "high",
+"want": {
+"enable_thinking": true
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "qwen3",
+"effort": "none",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "qwen3",
+"effort": "off",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "qwen3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "mistral-large-4",
+"effort": "high",
+"want": {
+"enable_thinking": true
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "mistral-large-4",
+"effort": "none",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "mistral-large-4",
+"effort": "off",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "mistral-large-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "mistral-medium-3",
+"effort": "high",
+"want": {
+"enable_thinking": true
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "mistral-medium-3",
+"effort": "none",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "mistral-medium-3",
+"effort": "off",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "mistral-medium-3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "gpt-oss-120b",
+"effort": "high",
+"want": {
+"enable_thinking": true
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "gpt-oss-120b",
+"effort": "none",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "gpt-oss-120b",
+"effort": "off",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "gpt-oss-120b",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "gemini-3-pro",
+"effort": "high",
+"want": {
+"enable_thinking": true
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "gemini-3-pro",
+"effort": "none",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "gemini-3-pro",
+"effort": "off",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "gemini-3-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "o3",
+"effort": "high",
+"want": {
+"enable_thinking": true
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "o3",
+"effort": "none",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "o3",
+"effort": "off",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "o3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "gpt-6",
+"effort": "high",
+"want": {
+"enable_thinking": true
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "gpt-6",
+"effort": "none",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "gpt-6",
+"effort": "off",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "gpt-6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "llama-4",
+"effort": "high",
+"want": {
+"enable_thinking": true
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "llama-4",
+"effort": "none",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "llama-4",
+"effort": "off",
+"want": {
+"enable_thinking": false
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "llama-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://dashscope.aliyuncs.com/x",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "deepseek-v4-pro",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "deepseek-v4-pro",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "deepseek-v4-pro",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "deepseek-v4-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "deepseek-reasoner",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "deepseek-reasoner",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "deepseek-reasoner",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "deepseek-reasoner",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "deepseek-flash",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "deepseek-flash",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "deepseek-flash",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "deepseek-flash",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k2.7",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k2.7",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k2.7",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k2.7",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k2.5",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k2.5",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k2.5",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k2.5",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "kimi-k2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "glm-5.3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "glm-5.3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "glm-5.3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "glm-5.3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "glm-5.2",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "glm-5.2",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "glm-5.2",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "glm-5.2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "glm-4.6",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "glm-4.6",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "glm-4.6",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "glm-4.6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m4",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m3.1",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m3.1",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m3.1",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m3.1",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "adaptive"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "minimax-m2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "qwen3.8-max",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "qwen3.8-max",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "qwen3.8-max",
+"effort": "off",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "qwen3.8-max",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "qwen3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "qwen3",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "qwen3",
+"effort": "off",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "qwen3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "mistral-large-4",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "mistral-large-4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "mistral-large-4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "mistral-large-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "mistral-medium-3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "mistral-medium-3",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "mistral-medium-3",
+"effort": "off",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "mistral-medium-3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "gpt-oss-120b",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "gpt-oss-120b",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "gpt-oss-120b",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "gpt-oss-120b",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "gemini-3-pro",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "gemini-3-pro",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "gemini-3-pro",
+"effort": "off",
+"want": {
+"reasoning_effort": "off"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "gemini-3-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "o3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "o3",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "o3",
+"effort": "off",
+"want": {
+"reasoning_effort": "off"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "o3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "gpt-6",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "gpt-6",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "gpt-6",
+"effort": "off",
+"want": {
+"reasoning_effort": "off"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "gpt-6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "llama-4",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "llama-4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "llama-4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "llama-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://api.groq.com/openai/v1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "deepseek-v4-pro",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "deepseek-v4-pro",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "deepseek-v4-pro",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "deepseek-v4-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "deepseek-reasoner",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "deepseek-reasoner",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "deepseek-reasoner",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "deepseek-reasoner",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "deepseek-flash",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "deepseek-flash",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "deepseek-flash",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "deepseek-flash",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k2.7",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k2.7",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k2.7",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k2.7",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k2.5",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k2.5",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k2.5",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k2.5",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "kimi-k2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "glm-5.3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "glm-5.3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "glm-5.3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "glm-5.3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "glm-5.2",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "glm-5.2",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "glm-5.2",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "glm-5.2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "glm-4.6",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "glm-4.6",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "glm-4.6",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "glm-4.6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m4",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m3.1",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m3.1",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m3.1",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m3.1",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "adaptive"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "minimax-m2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "qwen3.8-max",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "qwen3.8-max",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "qwen3.8-max",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "qwen3.8-max",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "qwen3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "qwen3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "qwen3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "qwen3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "mistral-large-4",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "mistral-large-4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "mistral-large-4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "mistral-large-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "mistral-medium-3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "mistral-medium-3",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "mistral-medium-3",
+"effort": "off",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "mistral-medium-3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "gpt-oss-120b",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "gpt-oss-120b",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "gpt-oss-120b",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "gpt-oss-120b",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "gemini-3-pro",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "gemini-3-pro",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "gemini-3-pro",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "gemini-3-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "o3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "o3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "o3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "o3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "gpt-6",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "gpt-6",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "gpt-6",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "gpt-6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "llama-4",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "llama-4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "llama-4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "llama-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "deepseek-v4-pro",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "deepseek-v4-pro",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "deepseek-v4-pro",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "deepseek-v4-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "deepseek-reasoner",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "deepseek-reasoner",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "deepseek-reasoner",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "deepseek-reasoner",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "deepseek-flash",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "deepseek-flash",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "deepseek-flash",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "deepseek-flash",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k3",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k3",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k2.7",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k2.7",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k2.7",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k2.7",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k2.5",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k2.5",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k2.5",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k2.5",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "kimi-k2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "glm-5.3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "glm-5.3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "glm-5.3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "glm-5.3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "glm-5.2",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "glm-5.2",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "glm-5.2",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "glm-5.2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "glm-4.6",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "glm-4.6",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "glm-4.6",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "glm-4.6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m4",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m3.1",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m3.1",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m3.1",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m3.1",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m3",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "adaptive"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m3",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m3",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m2",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m2",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m2",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "minimax-m2",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "qwen3.8-max",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "qwen3.8-max",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "qwen3.8-max",
+"effort": "off",
+"want": {
+"reasoning_effort": "off"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "qwen3.8-max",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "qwen3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "qwen3",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "qwen3",
+"effort": "off",
+"want": {
+"reasoning_effort": "off"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "qwen3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "mistral-large-4",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "mistral-large-4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "mistral-large-4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "mistral-large-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "mistral-medium-3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "mistral-medium-3",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "mistral-medium-3",
+"effort": "off",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "mistral-medium-3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "gpt-oss-120b",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "gpt-oss-120b",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "gpt-oss-120b",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "gpt-oss-120b",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "gemini-3-pro",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "gemini-3-pro",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "gemini-3-pro",
+"effort": "off",
+"want": {
+"reasoning_effort": "off"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "gemini-3-pro",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "o3",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "o3",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "o3",
+"effort": "off",
+"want": {
+"reasoning_effort": "off"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "o3",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "gpt-6",
+"effort": "high",
+"want": {
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "gpt-6",
+"effort": "none",
+"want": {
+"reasoning_effort": "none"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "gpt-6",
+"effort": "off",
+"want": {
+"reasoning_effort": "off"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "gpt-6",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "llama-4",
+"effort": "high",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "llama-4",
+"effort": "none",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "llama-4",
+"effort": "off",
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "llama-4",
+"effort": null,
+"want": {}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "high",
+"want": {
+"thinking": {
+"type": "enabled"
+},
+"reasoning_effort": "high"
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "none",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": "off",
+"want": {
+"thinking": {
+"type": "disabled"
+}
+}
+},
+{
+"api_base": "http://127.0.0.1:1",
+"model": "vendor/DeepSeek-V4-Pro@acct",
+"effort": null,
+"want": {}
+}
+]

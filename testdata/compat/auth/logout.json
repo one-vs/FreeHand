@@ -1,0 +1,22 @@
+{
+ "active": "user-1",
+ "accounts": {
+  "user-1": {
+   "subject": "user-1",
+   "email": "j\u00f6rg@example.com",
+   "issuer": "http://issuer",
+   "client_id": "app_issued",
+   "ext_agent_host_id": "urn:uuid:00000000-0000-4000-8000-000000000000",
+   "token_type": "Bearer",
+   "scopes": [
+    "openid",
+    "chatgpt.tokens.use.direct"
+   ],
+   "plan_usage": true,
+   "saved_at": "2025-12-06T05:46:40Z"
+  }
+ },
+ "api_keys": {
+  "ANTHROPIC_API_KEY": "sk-ant"
+ }
+}

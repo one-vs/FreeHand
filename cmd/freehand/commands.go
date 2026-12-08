@@ -18,7 +18,6 @@ import (
 	"github.com/one-vs/freehand-go/internal/auth"
 	"github.com/one-vs/freehand-go/internal/config"
 	"github.com/one-vs/freehand-go/internal/home"
-	"github.com/one-vs/freehand-go/internal/proc"
 	"github.com/one-vs/freehand-go/internal/session"
 	"github.com/tidwall/gjson"
 )
@@ -610,31 +609,18 @@ func (a *app) cmdDoctor(*args) int {
 	}
 	yes, no := true, false
 	a.printf("Freehand %s doctor (%s/%s, %s)", Version, runtime.GOOS, runtime.GOARCH, runtime.Version())
-	if git, err := exec.LookPath("git"); err == nil {
-		out, _ := exec.Command(git, "--version").Output()
-		row(&yes, "git", strings.TrimSpace(string(out)))
-	} else {
-		row(nil, "git", "not found (/undo snapshots disabled)")
-	}
-	if sh, err := proc.FindShell(); err == nil {
-		kinds := map[proc.Kind]string{proc.KindPOSIX: "", proc.KindGitBash: " (Git Bash)", proc.KindWSL: " (WSL)",
-			proc.KindPwsh: " (pwsh)"}
-		row(&yes, "shell", sh.Path+kinds[sh.Kind])
-	} else {
-		row(&no, "shell", err.Error())
-	}
-	if runtime.GOOS == "windows" {
-		if pw, err := proc.FindPwsh(); err == nil {
-			row(&yes, "pwsh", pw.Path+" (\"shell\": \"pwsh\" in config.json uses it)")
-		} else {
-			row(nil, "pwsh", "not found (only needed for \"shell\": \"pwsh\")")
-		}
-	}
 	cfg, err := session.NewConfig(a.cwd, true, nil)
 	prob := "config.json cannot be used"
 	if err == nil {
 		prob = session.CredentialsProblem(cfg)
 	}
+	if git, err := exec.LookPath("git"); err == nil {
+		out, _ := exec.Command(git, "--version").Output()
+		row(&yes, "git", strings.TrimSpace(string(out)))
+	} else {
+		row(nil, "git", "not found — /undo, /rewind of files and /diff are off; install Git for Windows or your package manager's git")
+	}
+	a.shellRows(row, cfg)
 	if prob == "" {
 		row(&yes, "credentials", "configured")
 	} else {

@@ -10,7 +10,6 @@ import (
 	"io"
 	"math"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -77,6 +76,10 @@ type BashRequest struct {
 	// Filter turns the output into the shown text; nil means
 	// Chain{Clean{}, Middle{MaxChars}}.
 	Filter OutputFilter
+	// Executor runs the command; nil runs it on the host with the shell
+	// selected by Shell and ShellName. A non-nil Executor must have been
+	// started; Workdir is then not created and the shell is not located.
+	Executor Executor
 }
 
 // KilledExitCode is the exit code recorded for a command killed on timeout or cancel.
@@ -111,27 +114,33 @@ func Bash(ctx context.Context, req BashRequest) (BashResult, error) {
 	if cwd == "" {
 		cwd = DefaultWorkdir
 	}
-	if err := os.MkdirAll(cwd, 0o755); err != nil {
-		return BashResult{}, err
-	}
-	var sh proc.Shell
-	if req.Shell != nil {
-		sh = *req.Shell
-	} else {
-		s, err := proc.FindShellNamed(req.ShellName)
-		if err != nil {
-			return BashResult{Text: "bash: " + err.Error() + "; the command was not run"}, nil
-		}
-		sh = s
-	}
+	ex := req.Executor
 	env := req.Env
 	if env == nil {
 		env = os.Environ()
 	}
 	env = FilterEnv(env, req.EnvPolicy)
-	env = SetEnv(env, "FREEHAND_SESSION", sh.HostPath(req.SessionDir))
-	if sh.Kind == proc.KindWSL {
-		env = SetEnv(env, "WSLENV", appendWSLENV(env, "FREEHAND_SESSION"))
+	if ex == nil {
+		if err := os.MkdirAll(cwd, 0o755); err != nil {
+			return BashResult{}, err
+		}
+		var sh proc.Shell
+		if req.Shell != nil {
+			sh = *req.Shell
+		} else {
+			s, err := proc.FindShellNamed(req.ShellName)
+			if err != nil {
+				return BashResult{Text: "bash: " + err.Error() + "; the command was not run"}, nil
+			}
+			sh = s
+		}
+		env = SetEnv(env, "FREEHAND_SESSION", sh.HostPath(req.SessionDir))
+		if sh.Kind == proc.KindWSL {
+			env = SetEnv(env, "WSLENV", appendWSLENV(env, "FREEHAND_SESSION"))
+		}
+		ex = &Local{Shell: sh}
+	} else {
+		env = SetEnv(env, "FREEHAND_SESSION", req.SessionDir)
 	}
 	if req.PreBash != nil {
 		if blocked := req.PreBash(ctx, req.Command); blocked != "" {
@@ -143,7 +152,7 @@ func Bash(ctx context.Context, req BashRequest) (BashResult, error) {
 	}
 
 	t1 := time.Now()
-	code, killed, err := runToFile(ctx, sh, req.Command, cwd, env, req.OutFile, timeout)
+	code, killed, err := runToFile(ctx, ex, req.Command, cwd, env, req.OutFile, timeout)
 	if err != nil {
 		return BashResult{}, err
 	}
@@ -189,7 +198,7 @@ func Bash(ctx context.Context, req BashRequest) (BashResult, error) {
 	}, nil
 }
 
-func runToFile(ctx context.Context, sh proc.Shell, command, cwd string, env []string, outFile string, timeout int) (int, bool, error) {
+func runToFile(ctx context.Context, ex Executor, command, cwd string, env []string, outFile string, timeout int) (int, bool, error) {
 	f, err := os.Create(outFile)
 	if err != nil {
 		return 0, false, err
@@ -198,20 +207,9 @@ func runToFile(ctx context.Context, sh proc.Shell, command, cwd string, env []st
 	if _, err := f.WriteString("$ " + command + "\n"); err != nil {
 		return 0, false, err
 	}
-	argv := sh.Argv("-lc", command)
-	cmd := exec.Command(argv[0], argv[1:]...)
-	cmd.Dir = cwd
-	cmd.Env = env
-	cmd.Stdout = f
-	cmd.Stderr = f
-	// cmd.Stdin stays nil: the command reads from the null device.
-	tctx, cancel := context.WithTimeout(ctx, time.Duration(timeout)*time.Second)
-	defer cancel()
-	code, killed, err := proc.Run(tctx, cmd)
-	if err != nil {
-		return 0, false, err
-	}
-	return code, killed, nil
+	return ex.Exec(ctx, ExecRequest{
+		Command: command, Timeout: time.Duration(timeout) * time.Second, Out: f, Env: env, Dir: cwd,
+	})
 }
 
 // readOutput reads the output file whole when it is at most 4,000,000

@@ -176,6 +176,10 @@ type Overwritten struct {
 	Paths  []string
 }
 
+// NoGit is Snapshots.Disabled when git is not installed.
+const NoGit = "git is not installed: file checkpoints are off (/undo, /rewind of files and /diff are unavailable); " +
+	"the agent works as usual. Install Git to turn them on."
+
 // New returns the snapshots of the session in sessionDir working in workdir.
 func New(sessionDir, workdir string) *Snapshots {
 	s := &Snapshots{Index: filepath.Join(sessionDir, "snapshots.json"), Workdir: workdir}
@@ -188,6 +192,8 @@ func New(sessionDir, workdir string) *Snapshots {
 	w := resolve(workdir)
 	if h, err := os.UserHomeDir(); err == nil && w == resolve(h) || w == filepath.Dir(w) {
 		s.Disabled = "undo is off when working directly in " + workdir
+	} else if _, err := exec.LookPath("git"); err != nil {
+		s.Disabled = NoGit
 	}
 	return s
 }

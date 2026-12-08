@@ -327,6 +327,10 @@ func (r *repl) open(d string) error {
 	r.fresh = !resumed || len(ag.Items()) == 0
 	r.snaps = snapshots.New(d, workdirOf(ag, r.cwd))
 	r.warned = false
+	if r.snaps.Disabled == snapshots.NoGit {
+		r.a.say("%s", r.snaps.Disabled)
+		r.warned = true
+	}
 	return nil
 }
 
@@ -449,8 +453,12 @@ func (r *repl) shell(text string) {
 	if command == "" {
 		return
 	}
-	sh, err := proc.FindShell()
-	if err != nil {
+	var sh proc.Shell
+	if s := r.ag.ResolvedShell(); s != nil {
+		sh = *s
+	} else if s, err := proc.FindAuto(); err == nil {
+		sh = s
+	} else {
 		r.a.say("%v", err)
 		return
 	}

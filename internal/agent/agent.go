@@ -148,11 +148,14 @@ type Agent struct {
 
 	session home.Session
 	cfg     *config.Doc
-	prompt  string
-	prov    provider.Provider
-	format  string
-	file    *transcript.File
-	items   transcript.Items
+	// shellSel is the shell located for the config value shellKey.
+	shellSel *proc.Shell
+	shellKey string
+	prompt   string
+	prov     provider.Provider
+	format   string
+	file     *transcript.File
+	items    transcript.Items
 
 	editedPending bool
 	contextEst    *int64
@@ -404,7 +407,48 @@ func (a *Agent) user() string {
 	return "the current user"
 }
 
-func (a *Agent) tools() []json.RawMessage { return ToolSpecsFor(a.user(), a.cfg.String("shell")) }
+func (a *Agent) tools() []json.RawMessage {
+	sh, name := a.shell()
+	if sh != nil {
+		name = sh.Kind.Name()
+	}
+	return ToolSpecsFor(a.user(), name)
+}
+
+// ResolvedShell is the shell the bash tool runs commands in, or nil when none
+// was found.
+func (a *Agent) ResolvedShell() *proc.Shell { sh, _ := a.shell(); return sh }
+
+// shell is the shell commands run in: Agent.Shell, else the one the config key
+// "shell" selects. "" and "auto" are resolved once per session; a PowerShell
+// result is kept in meta.json ("shell") so a resumed session keeps the same
+// shell and tool description. It returns nil and the configured name when no
+// shell is found (the command then reports why).
+func (a *Agent) shell() (*proc.Shell, string) {
+	if a.Shell != nil {
+		return a.Shell, a.Shell.Kind.Name()
+	}
+	key := strings.ToLower(strings.TrimSpace(a.cfg.String("shell")))
+	if a.shellSel != nil && a.shellKey == key {
+		return a.shellSel, key
+	}
+	name, auto := key, key == "" || key == "auto"
+	if rec, ok := a.meta.vals["shell"].(string); ok && auto && rec != "" {
+		name = rec
+	}
+	sh, err := proc.FindShellNamed(name)
+	if err != nil && name != key {
+		sh, err = proc.FindShellNamed(key)
+	}
+	if err != nil {
+		return nil, key
+	}
+	a.shellSel, a.shellKey = &sh, key
+	if auto && sh.Kind.IsPowerShell() {
+		a.meta.set("shell", sh.Kind.Name())
+	}
+	return a.shellSel, key
+}
 
 func (a *Agent) newProvider(format string) (provider.Provider, error) {
 	mk := a.NewProvider
@@ -629,6 +673,7 @@ func (a *Agent) Start() (bool, error) {
 	a.prov, a.format = p, p.Format()
 	a.mu.Unlock()
 	a.loadPrompt()
+	a.shell()
 	a.meta.set("src_hash", srcHash())
 	if resumed {
 		if _, err := a.repairToolPairs(); err != nil {
@@ -1794,10 +1839,11 @@ func (a *Agent) toolBash(ctx context.Context, args *node, k int) (string, error)
 		maxChars = int(mc.Int())
 	}
 	command := args.get("command").str()
+	sh, _ := a.shell()
 	res, err := tool.Bash(ctx, tool.BashRequest{
 		Command: command, Timeout: timeout, ConfigTimeoutS: cfgTimeout, Workdir: workdir, OutFile: a.outPath(k),
 		EnvPolicy: policy, SessionDir: a.Dir, MaxChars: maxChars, PreBash: a.PreBash, PostBash: a.PostBash,
-		Shell: a.Shell, ShellName: a.cfg.String("shell"), Filter: a.filter,
+		Shell: sh, ShellName: a.cfg.String("shell"), Filter: a.filter,
 	})
 	if err != nil {
 		return "", err

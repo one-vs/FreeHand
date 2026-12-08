@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -157,5 +158,23 @@ func TestPwshArgv(t *testing.T) {
 	}
 	if s, err := FindShellNamed("pwsh"); err == nil && s.Kind != KindPwsh {
 		t.Fatal(s)
+	}
+}
+
+func TestPowerShellArgv(t *testing.T) {
+	sh := Shell{Kind: KindPowerShell, Path: `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`}
+	a := sh.Argv("-lc", "exit 3")
+	want := []string{sh.Path, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command"}
+	if len(a) != 7 || strings.Join(a[:6], "|") != strings.Join(want, "|") ||
+		!strings.Contains(a[6], "UTF8Encoding $false") || !strings.HasSuffix(a[6], "\nexit 3") {
+		t.Fatal(a)
+	}
+	if sh.HostPath(`C:\x`) != `C:\x` || KindPowerShell.Name() != "powershell" || KindGitBash.Name() != "bash" {
+		t.Fatal("powershell kind")
+	}
+	if runtime.GOOS != "windows" {
+		if _, err := FindPowerShell(); err == nil {
+			t.Fatal("powershell.exe outside Windows")
+		}
 	}
 }

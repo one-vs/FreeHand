@@ -10,11 +10,11 @@ import (
 )
 
 func findShell() (Shell, error) {
-	if p := gitBash(); p != "" {
-		return Shell{Kind: KindGitBash, Path: p}, nil
+	if s, err := FindGitBash(); err == nil {
+		return s, nil
 	}
-	if p, err := exec.LookPath("wsl.exe"); err == nil {
-		return Shell{Kind: KindWSL, Path: p}, nil
+	if s, err := FindWSL(); err == nil {
+		return s, nil
 	}
 	return Shell{}, ErrNoBash
 }
@@ -65,3 +65,31 @@ func isSystemBash(p string) bool {
 	return strings.Contains(lp, `\windowsapps\`)
 }
 func cleanJoin(elem ...string) string { return filepath.Clean(filepath.Join(elem...)) }
+
+func powershellPath() string {
+	sys := os.Getenv("SystemRoot")
+	if sys == "" {
+		sys = `C:\Windows`
+	}
+	p := filepath.Join(sys, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+	if isFile(p) {
+		return p
+	}
+	return ""
+}
+
+// FindGitBash locates the bash of Git for Windows.
+func FindGitBash() (Shell, error) {
+	if p := gitBash(); p != "" && !hidden("gitbash") {
+		return Shell{Kind: KindGitBash, Path: p}, nil
+	}
+	return Shell{}, ErrNoGitBash
+}
+
+// FindWSL locates wsl.exe, which runs bash inside the Windows Subsystem for Linux.
+func FindWSL() (Shell, error) {
+	if p, err := exec.LookPath("wsl.exe"); err == nil && !hidden("wsl") {
+		return Shell{Kind: KindWSL, Path: p}, nil
+	}
+	return Shell{}, ErrNoWSL
+}

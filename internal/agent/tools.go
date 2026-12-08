@@ -9,9 +9,14 @@ const bashDescription = "Run a bash command (bash -lc) as %s in the workdir from
 	"exit code; the process group is killed after timeout_s seconds (default from config.json). For a job that " +
 	"should keep running, start it detached and log to a file: nohup CMD > LOG 2>&1 &  then read LOG later."
 
-const pwshDescription = "Run a PowerShell command (pwsh -Command) as %s in the workdir from config.json. Returns combined " +
+const pwshDescription = "Run a PowerShell 7 command (pwsh -Command; PowerShell syntax, not bash) as %s in the workdir from config.json. Returns combined " +
 	"stdout+stderr and the exit code; the process tree is killed after timeout_s seconds (default from config.json). " +
 	"For a job that should keep running, start it detached and log to a file, then read the file later."
+
+const powershellDescription = "Run a Windows PowerShell 5.1 command (powershell.exe -Command; PowerShell 5.1 syntax, not bash: " +
+	"no && or || between commands, use ; and if ($?) instead) as %s in the workdir from config.json. Returns " +
+	"combined stdout+stderr and the exit code; the process tree is killed after timeout_s seconds (default from " +
+	"config.json). For a job that should keep running, start it detached and log to a file, then read the file later."
 
 const descriptionDescription = "Required: a clear, concise description of what this command does, in active voice and in the " +
 	"person's language. Never use words like 'complex' or 'risk'; just describe what it does. " +
@@ -30,12 +35,16 @@ const descriptionDescription = "Required: a clear, concise description of what t
 // the account commands run as.
 func ToolSpecs(user string) []json.RawMessage { return ToolSpecsFor(user, "") }
 
-// ToolSpecsFor is ToolSpecs for a shell: "" or "bash", or "pwsh". The tool is
-// named bash either way.
+// ToolSpecsFor is ToolSpecs for a shell: "pwsh" (PowerShell 7), "powershell"
+// (Windows PowerShell 5.1), or anything else for bash. The tool is named bash
+// either way.
 func ToolSpecsFor(user, shell string) []json.RawMessage {
 	desc := bashDescription
-	if shell == "pwsh" {
+	switch shell {
+	case "pwsh":
 		desc = pwshDescription
+	case "powershell":
+		desc = powershellDescription
 	}
 	props := newObj(
 		"command", newObj("type", "string"),

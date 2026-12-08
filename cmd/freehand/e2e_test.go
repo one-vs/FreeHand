@@ -153,7 +153,7 @@ func TestREPLPiped(t *testing.T) {
 
 func TestStubsAndVersion(t *testing.T) {
 	e := newEnv(t)
-	for _, c := range []string{"trace", "skills", "stats", "update", "check", "swarm"} {
+	for _, c := range []string{"trace", "skills", "stats", "update", "check"} {
 		rc, _, errs := e.run(t, "", c)
 		if rc != 2 || !strings.Contains(errs, "not implemented yet") {
 			t.Errorf("%s: rc=%d err=%q", c, rc, errs)

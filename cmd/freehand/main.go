@@ -349,6 +349,6 @@ func (a *app) parser() *command {
 	p.add(&option{names: []string{"--tasks"}, dest: "tasks", kind: flagValue, metavar: "FILE", help: "the tasks, one agent each"})
 	p.add(&option{names: []string{"-j"}, dest: "jobs", kind: flagValue, isInt: true, metavar: "N",
 		help: "agents at a time (default: swarm.max_parallel)"})
-	p.run = notImplemented(a, "swarm")
+	p.run = a.cmdSwarm
 	return root
 }

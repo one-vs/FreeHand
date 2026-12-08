@@ -104,9 +104,10 @@
 | L.4 | `agent.Profile`, статичный `prompt-local.md`, append-only (без reload) | **A11**, L2-тест | — |
 | L.5 | Чекпоинт (порог, 507, архив цепочек, R19) | **A14** (часть агента) | — |
 | L.6 | `log/train.jsonl` | **A16** | — |
-| S.1 | `internal/swarm`: Prefix (build + freeze + sha), worktree на агента (gitflow) | **A12** | — |
-| S.2 | Оркестрация: N горутин, общий клиент, отмена, отчёт | **A13** | — |
-| S.3 | CLI `freehand swarm` (после 4.2) | e2e против fake-движка | — |
+| R21 (готово) | Ошибки API в append-only → чекпоинт вместо переписывания истории | `TestAppendOnlyErrorCheckpoint*` | — |
+| S.1 (готово) | `internal/swarm`: Prefix (build + freeze + sha), worktree на агента (gitflow) | **A12** | — |
+| S.2 (готово) | Оркестрация: N горутин, общий клиент, отмена, отчёт | **A13** | — |
+| S.3 (готово; флаги `--plan`, `--tasks`, `-j`, глобальные `--provider/--api-base/--model/--api-key-env`; log.md S/R21) | CLI `freehand swarm` (после 4.2) | e2e против fake-движка | — |
 
 Зависимости: L.1–L.3 параллельны и могут идти сейчас (не требуют агентного цикла); L.4–L.6 — после 3.1; S.* — после L.4 и 4.1.
 

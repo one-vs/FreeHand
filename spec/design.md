@@ -210,6 +210,7 @@ type Swarm struct { Prefix *Prefix; Max int; Client *http.Client; Workers []*ses
 | R18 | 16 worktree на большом репо — диск и время | `git worktree add` использует общий object store; лимит `max_parallel`; очистка `freehand gc` |
 | R19 | 507 в цикле (чекпоинт не помогает) | после чекпоинта 507 повторяется → ход завершается ошибкой `kv_exhausted`, без бесконечного цикла |
 | R20 | pwsh: другой синтаксис завершения дерева процессов не нужен (Job Object общий), но кодировка вывода UTF-16/OEM | запуск `pwsh -NoProfile -NonInteractive -Command` с `[Console]::OutputEncoding=UTF8` |
+| R21 | В append-only восстановление после отказа API (strip images/reasoning, дорисовка tool-результатов, откат к last_good) переписывает уже отправленную историю — нарушение L1 на пути ошибки | **Закрыт.** При `AppendOnly` такие ошибки не чинятся переписыванием: `recover` делает чекпоинт (архив цепочки, новая цепочка = system + Prefix + сводка) и повторяет вызов; второй такой отказ подряд → `error` без цикла. Откат к last_good недостижим: правки модели не читаются. Тесты `TestAppendOnlyErrorCheckpoint*` |
 
 ## 6. Executor: `local` и `wsl` + bwrap
 

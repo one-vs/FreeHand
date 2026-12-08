@@ -455,3 +455,70 @@ func TestTrainLogCloudOff(t *testing.T) {
 		t.Errorf("train.jsonl: %v", err)
 	}
 }
+
+// R21: an error whose usual repair rewrites sent messages ends the chain with a
+// checkpoint instead; nothing already sent changes and the new chain starts with
+// the same system and prefix bytes.
+func TestAppendOnlyErrorCheckpoints(t *testing.T) {
+	tmp := t.TempDir()
+	setGoldenEnv(t, tmp)
+	e := &engine{script: func(n int, _ []byte) (int, string) {
+		switch n {
+		case 0:
+			return 200, chatToolCall("c1", "echo hi", 30)
+		case 1:
+			return 400, `{"error": {"message": "image input is not supported"}}`
+		case 2:
+			return 200, chatReply(goodSummary, 50)
+		}
+		return 200, chatReply("ok", 20)
+	}}
+	a, _, stop := localSession(t, tmp, "s", e, nil)
+	defer stop()
+	a.Prefix = transcript.Items{userItem(a.format, []json.RawMessage{textPart("shared plan")})}
+	status, reply, err := a.Submit(context.Background(), "do it", nil)
+	if err != nil || status != StatusReplied || reply != "ok" {
+		t.Fatalf("%q %q %v", status, reply, err)
+	}
+	reqs := e.requests()
+	if len(reqs) != 4 {
+		t.Fatalf("%d requests", len(reqs))
+	}
+	failed, summary, next := messages(t, reqs[1]), messages(t, reqs[2]), messages(t, reqs[3])
+	if ok, i := isPrefix(failed, summary); !ok {
+		t.Fatalf("summary request rewrote message %d", i)
+	}
+	if ok, i := isPrefix(messages(t, reqs[0]), failed); !ok {
+		t.Fatalf("message %d changed before the error", i)
+	}
+	if failed[0].Raw != next[0].Raw {
+		t.Fatalf("system changed:\n%s\n%s", failed[0].Raw, next[0].Raw)
+	}
+	if !strings.Contains(next[1].Raw, "shared plan") {
+		t.Fatalf("prefix missing: %s", next[1].Raw)
+	}
+	if a.Chain() != 1 {
+		t.Errorf("chain %d", a.Chain())
+	}
+}
+
+// R21: the checkpoint is made once; the same error right after it ends the turn.
+func TestAppendOnlyErrorCheckpointOnce(t *testing.T) {
+	tmp := t.TempDir()
+	setGoldenEnv(t, tmp)
+	e := &engine{script: func(n int, _ []byte) (int, string) {
+		if n == 1 {
+			return 200, chatReply(goodSummary, 50)
+		}
+		return 400, `{"error": {"message": "image input is not supported"}}`
+	}}
+	a, _, stop := localSession(t, tmp, "s", e, nil)
+	defer stop()
+	status, _, err := a.Submit(context.Background(), "do it", nil)
+	if err != nil || status != StatusError {
+		t.Fatalf("%q %v", status, err)
+	}
+	if n := len(e.requests()); n != 3 {
+		t.Fatalf("%d requests", n)
+	}
+}

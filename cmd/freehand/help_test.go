@@ -41,7 +41,7 @@ func helpSurface(text string) map[string]bool {
 
 // knownDifferences are intended differences from the recorded command line.
 var knownDifferences = map[string]bool{
-	"root: only here: choice swarm": true, // the swarm stub
+	"root: only here: choice swarm": true, // the swarm command
 }
 
 func TestHelpMatchesRecordedSurface(t *testing.T) {

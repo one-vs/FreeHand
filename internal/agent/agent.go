@@ -1681,6 +1681,18 @@ func (a *Agent) recover(ctx context.Context, me *provider.ModelError, compaction
 		}
 		return StatusContextFull, a.contextFullText(), false, nil
 	}
+	if a.Profile.AppendOnly && a.Profile.Checkpoint != nil && rewritingError(me) {
+		// Sent messages are never changed in this profile: the rejected chain is
+		// archived and the run goes on in a new one, once until a call succeeds.
+		if a.checkpointed {
+			return StatusError, a.FailureText(me), false, nil
+		}
+		a.journal("recover_checkpoint", "error", clipRunes(me.Body, 1500))
+		if err := a.checkpoint(ctx, "api_error"); err != nil {
+			return "", "", false, err
+		}
+		return "", "", true, nil
+	}
 	if a.editedPending && me.RejectsTranscriptEdit() {
 		if good, lerr := a.file.LoadLastGood(); lerr == nil {
 			a.items = good
@@ -1736,6 +1748,24 @@ func (a *Agent) recover(ctx context.Context, me *provider.ModelError, compaction
 		return StatusContextFull, a.contextFullText(), false, nil
 	}
 	return StatusError, a.FailureText(me), false, nil
+}
+
+// rewritingError reports whether the usual repair of me would change messages
+// that were already sent (missing tool results, stripped images or reasoning).
+// The revert to the last accepted transcript needs a model edit, which an
+// append-only profile never reads.
+func rewritingError(me *provider.ModelError) bool {
+	switch {
+	case me.Status == 400 && unpairedErr.MatchString(me.Body):
+		return true
+	case (me.Status == 400 || me.Status == 422) && imageErr.MatchString(me.Body):
+		return true
+	case me.Status == 200 && provider.ImageInputError(me.Body):
+		return true
+	case me.Status == 400 && reasoningErr.MatchString(me.Body):
+		return true
+	}
+	return false
 }
 
 func (a *Agent) saveBoth() error {

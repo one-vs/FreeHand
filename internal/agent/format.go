@@ -390,3 +390,8 @@ func plainText(c *node) string {
 	}
 	return b.String()
 }
+
+// UserText is a user message holding text in the given wire format.
+func UserText(format, text string) json.RawMessage {
+	return userItem(format, []json.RawMessage{textPart(text)})
+}

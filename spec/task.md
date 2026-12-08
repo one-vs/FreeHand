@@ -115,7 +115,7 @@
 | W.1 | `shell: auto` с `powershell.exe` 5.1; описание инструмента по шеллу; работа без git (snapshots/doctor/REPL) | **A17** | 5.1 ломает UTF-8 вывод → принудительная кодировка в преамбуле, RCA |
 | X.1 | `tool.Executor` + `local` (обёртка над текущим Bash без изменения поведения) | все существующие тесты + A3 без изменений | — |
 | X.2 | `internal/sandbox`: `wsl` + bwrap, проверка в Start, путь Windows→WSL, kill по PID/метке | **A18**, **A19** | bwrap нестабилен/нет userns → `wsl --import` как запасной, обновить design §6 |
-| X.3 | Конфиг `executor`, `wsl.*`, интеграция в агент и REPL/doctor | **A20** | — |
+| X.3 (готово) | Конфиг `executor`, `wsl.*`, интеграция в агент и REPL/doctor | **A20** | — |
 
 Зависимости: W.1 ∥ X.1 → X.2 → X.3.
 | X.2b (готово) | `freehand sandbox-host` (linux) + протокол stdin/stdout; `sandbox.WSL` переведён на один `wsl.exe` на дистрибутив; семафор; падение хоста | **A18**, **A19** повторно; стресс: 3 прогона A19 подряд без сбоя службы WSL | сбой повторяется → `wsl --import` (откат) |

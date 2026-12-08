@@ -621,6 +621,7 @@ func (a *app) cmdDoctor(*args) int {
 		row(nil, "git", "not found — /undo, /rewind of files and /diff are off; install Git for Windows or your package manager's git")
 	}
 	a.shellRows(row, cfg)
+	a.executorRow(row, cfg)
 	if prob == "" {
 		row(&yes, "credentials", "configured")
 	} else {

@@ -323,6 +323,14 @@ func (r *repl) open(d string) error {
 	if err != nil {
 		return err
 	}
+	// The executor starts with the session, so a broken WSL setup shows now
+	// and not at the first command.
+	if err := ag.StartExecutor(context.Background()); err != nil {
+		return err
+	}
+	if r.ag != nil {
+		_ = r.ag.Close()
+	}
 	r.dir, r.ag = d, ag
 	r.fresh = !resumed || len(ag.Items()) == 0
 	r.snaps = snapshots.New(d, workdirOf(ag, r.cwd))
@@ -359,6 +367,7 @@ func (r *repl) banner() {
 }
 
 func (r *repl) goodbye() int {
+	_ = r.ag.Close()
 	m := metaOf(r.ag)
 	parts := []string{"Session saved"}
 	if m.Get("input_tokens").Int() > 0 {

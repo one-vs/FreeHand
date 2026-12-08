@@ -1,8 +1,13 @@
 package main
 
 import (
+	"context"
 	"runtime"
 	"strings"
+	"time"
+
+	"github.com/one-vs/freehand-go/internal/agent"
+	"github.com/one-vs/freehand-go/internal/tool"
 
 	"github.com/one-vs/freehand-go/internal/config"
 	"github.com/one-vs/freehand-go/internal/proc"
@@ -44,4 +49,34 @@ func (a *app) shellRows(row func(passed *bool, label, detail string), cfg *confi
 	} else {
 		row(&no, "shell", err.Error()+` ("shell": "`+sel+`")`)
 	}
+}
+
+// executorRow reports the executor the configuration selects; for wsl it
+// starts it, which checks WSL, the sandbox host and bwrap.
+func (a *app) executorRow(row func(passed *bool, label, detail string), cfg *config.Doc) {
+	yes, no := true, false
+	if cfg == nil {
+		return
+	}
+	ex, err := agent.NewExecutor(cfg)
+	if err != nil {
+		row(&no, "executor", err.Error())
+		return
+	}
+	if ex == nil {
+		row(&yes, "executor", `local ("executor": "local")`)
+		return
+	}
+	wd := cfg.String("workdir")
+	if wd == "" {
+		wd = a.cwd
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	if err := ex.Start(ctx, tool.SessionEnv{Workdir: wd}); err != nil {
+		row(&no, "executor", `wsl: `+err.Error())
+		return
+	}
+	defer ex.Close()
+	row(&yes, "executor", "wsl: "+ex.Describe().Note)
 }

@@ -139,6 +139,9 @@ type Agent struct {
 	Log io.Writer
 	// Shell overrides the located shell for bash.
 	Shell *proc.Shell
+	// Executor overrides the executor the config key "executor" selects; it
+	// is started by StartExecutor and closed by Close.
+	Executor tool.Executor
 	// Now is the clock (default time.Now).
 	Now func() time.Time
 	// RetrySleep and RetryDelay replace the backoff waits of model calls and of the
@@ -151,11 +154,14 @@ type Agent struct {
 	// shellSel is the shell located for the config value shellKey.
 	shellSel *proc.Shell
 	shellKey string
-	prompt   string
-	prov     provider.Provider
-	format   string
-	file     *transcript.File
-	items    transcript.Items
+	// exec is the started executor; nil runs bash on the host.
+	exec        tool.Executor
+	execStarted bool
+	prompt      string
+	prov        provider.Provider
+	format      string
+	file        *transcript.File
+	items       transcript.Items
 
 	editedPending bool
 	contextEst    *int64
@@ -408,6 +414,10 @@ func (a *Agent) user() string {
 }
 
 func (a *Agent) tools() []json.RawMessage {
+	if a.exec != nil {
+		info := a.exec.Describe()
+		return toolSpecsNote(a.user(), info.Name, info.Note)
+	}
 	sh, name := a.shell()
 	if sh != nil {
 		name = sh.Kind.Name()
@@ -1438,6 +1448,9 @@ func truthyResult(r gjson.Result) bool {
 // reply; status "done" headless, "replied" interactive) or a stop condition is
 // reached. A cancelled ctx returns its error with the turn's state in memory.
 func (a *Agent) RunTurn(ctx context.Context, interactive bool) (string, string, error) {
+	if err := a.StartExecutor(ctx); err != nil {
+		return "", "", err
+	}
 	startTurn := a.turn()
 	empty := 0
 	var progress *reminder
@@ -1843,7 +1856,7 @@ func (a *Agent) toolBash(ctx context.Context, args *node, k int) (string, error)
 	res, err := tool.Bash(ctx, tool.BashRequest{
 		Command: command, Timeout: timeout, ConfigTimeoutS: cfgTimeout, Workdir: workdir, OutFile: a.outPath(k),
 		EnvPolicy: policy, SessionDir: a.Dir, MaxChars: maxChars, PreBash: a.PreBash, PostBash: a.PostBash,
-		Shell: sh, ShellName: a.cfg.String("shell"), Filter: a.filter,
+		Shell: sh, ShellName: a.cfg.String("shell"), Filter: a.filter, Executor: a.exec,
 	})
 	if err != nil {
 		return "", err

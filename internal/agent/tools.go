@@ -38,7 +38,11 @@ func ToolSpecs(user string) []json.RawMessage { return ToolSpecsFor(user, "") }
 // ToolSpecsFor is ToolSpecs for a shell: "pwsh" (PowerShell 7), "powershell"
 // (Windows PowerShell 5.1), or anything else for bash. The tool is named bash
 // either way.
-func ToolSpecsFor(user, shell string) []json.RawMessage {
+func ToolSpecsFor(user, shell string) []json.RawMessage { return toolSpecsNote(user, shell, "") }
+
+// toolSpecsNote is ToolSpecsFor with note, a sentence about where commands
+// run, appended to the description.
+func toolSpecsNote(user, shell, note string) []json.RawMessage {
 	desc := bashDescription
 	switch shell {
 	case "pwsh":
@@ -53,7 +57,11 @@ func ToolSpecsFor(user, shell string) []json.RawMessage {
 	)
 	params := newObj("type", "object", "properties", props, "required", []string{"command", "description"},
 		"additionalProperties", false)
-	spec := newObj("type", "function", "name", "bash", "description", fmt.Sprintf(desc, user),
+	text := fmt.Sprintf(desc, user)
+	if note != "" {
+		text += " " + note
+	}
+	spec := newObj("type", "function", "name", "bash", "description", text,
 		"parameters", params)
 	return []json.RawMessage{spec.rawMsg()}
 }

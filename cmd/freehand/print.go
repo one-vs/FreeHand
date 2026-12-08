@@ -210,6 +210,7 @@ func (a *app) runHeadless(d string, jsonOut io.Writer, message string, overrides
 		ag.Observer = r.observe
 	}
 	a.attachHooks(ag, d)
+	defer ag.Close()
 	ctx, stop := a.interruptContext()
 	defer stop()
 	var status, summary string

@@ -314,3 +314,79 @@ RCA 5.7-5 (те же два теста «Try again», нестабильно п�
 Результат R21: гипотеза подтвердилась с одной поправкой до кода — ветка отката к last_good срабатывает только при `editedPending` (правка модели), а её в append-only нет; `RejectsTranscriptEdit` совпадает с любым 400, поэтому в `rewritingError` её нет (иначе любая 400 давала бы чекпоинт). `TestAppendOnlyErrorCheckpoints`: tool-call → 400 «image» → запрос сводки побайтно продолжает отклонённую цепочку, запрос новой цепочки начинается тем же system и тем же Prefix; `…CheckpointOnce`: повторный отказ после чекпоинта → `error`, 3 запроса. design.md R21 — закрыт. С первого раза.
 Результат S.1/S.2: `internal/swarm` (prefix.go, worktree.go, swarm.go). A12 (`TestSharedPrefix`): 16 агентов, у всех первый запрос — sha256(system+prefix) один и тот же, messages[1] ≡ Prefix, 16 веток/worktree, `git status` основного дерева пуст (worktree по умолчанию в `<repo>-swarm/<run>` рядом с репозиторием). A13: `TestParallelCancelOne` — пик 16 одновременных запросов через общий клиент, `Cancel(3)` останавливает только агента 3; `TestCancelAll` — 8 агентов в запросе + 8 в `sleep 60`, отмена → `Run` вернулся за ~10 мс, все 8 соединений закрыты < 1 с. `git worktree add` сериализован мьютексом (общие блокировки репозитория). Всё прошло с первого раза, `-race` (WSL) зелёный; RCA не было.
 Результат S.3: `freehand swarm --plan FILE --tasks FILE [-j N]` (+ глобальные `--provider/--api-base/--model/--api-key-env`). Минимальные решения: задачи — секции `## ` (иначе пункты `- `/`* ` верхнего уровня); `-j` по умолчанию `swarm.max_parallel` из settings, иначе 16, больше 16 — ошибка; профиль сессий принудительно `local-engine` (статичный промпт — условие одинакового префикса); отчёт в stdout (статус, ветка, worktree, сессия), код 0 — все `done`, 1 — иначе, 130 — прерван. e2e `TestSwarmCommand` (3 задачи, -j 2, fake chat-движок): 3 запроса с одинаковыми system+prefix, 3 ветки `swarm/*`, дерево чистое. С первого раза. TestGolden: все 16 сценариев зелёные (без изменений).
+
+## 7.2 (прогон приёмки)
+RCA 7.2-1 (A14): ожидали — `go test ./internal/provider -run LocalEngine` прогоняет тесты 507/404/lora_adapter → случилось — `ok … [no tests to run]` (ни одного теста, «зелёный» без проверки) → причина: тесты L.3 названы по поведению (`TestChatLoraAdapterBody`, `TestChat507*`, `TestChat404*`, `TestSharedClientPool`, `TestChatConcurrentSharedClient`, `TestChatCancelClosesConnection` в internal/provider/local_test.go), фильтр команды критерия с ними ни разу не сверялся; агентная часть A14 (`-run Checkpoint` в internal/agent) существует отдельно. Код не при чём — расхождение имён тестов и команды критерия. Исправление: тесты local_test.go переименованы в `TestLocalEngine*`, чтобы команда A14 запускала их; агентная часть проверяется дополнительно `go test ./internal/agent -run Checkpoint`.
+RCA 7.2-2 (A7, обратное направление `FREEHAND_COMPAT_PY=1 go test ./internal/compat`): ожидали — эталон читает Go-сессию (list/export/resume rc=0) → случилось — `check: exit status 127` на Windows; в WSL напрямую — `exit status 1` → причина в окружении: gen.py на win32 перезапускает себя через `wsl -- bash -lc "$(command -v uv || echo ~/.uvtool/bin/uv) run …"`; подстановка выполняется ещё внешней (не login) оболочкой wsl, где `~/.local/bin` нет в PATH, и берётся несуществующий запасной путь `~/.uvtool/bin/uv` (127); прямой запуск в WSL идёт без `uv run --project` эталона, его зависимости не найдены (1). Код Go не при чём. Исправление: переменная `FHGOLDEN_WSL_UV=/home/onevs/.local/bin/uv` (предусмотрена в gen.py) — тест зелёный (25.5 с).
+Решение по A8 до прогона: smoke открывал видимое окно. В режиме `FREEHAND_DESKTOP_SMOKE=1` окно теперь создаётся скрытым (`StartHidden`), страница и мост грузятся так же (проверено: код 0, мост 13).
+
+## 7.1 scripts/bench
+`scripts/bench.sh` / `scripts/bench.ps1` → `go run ./scripts/bench` (один код на все ОС): сборка `dist/freehand` (`-trimpath -s -w`, CGO_ENABLED=0) или `-bin PATH`; размер; `--version` (20 прогонов после прогревочного, медиана); `web --port 0 --no-open --json` до первого `GET /api/ping` = 200 (5 прогонов, медиана); RSS (Windows — рабочий набор через K32GetProcessMemoryInfo, Linux — VmRSS, macOS — `ps`) через 60 с простоя с одной открытой сессией; пик RSS (опрос 20 мс) за ход против встроенного fake-движка (Responses SSE: bash `echo bench && sleep 2`, затем ответ). Дочерние процессы — CREATE_NO_WINDOW / своя группа, остановка через `/api/shutdown`, при отказе — kill дерева. Код выхода ≠ 0, если цель не достигнута.
+
+| Метрика | Цель (§2) | Windows 11 (amd64) | WSL Ubuntu 26.04 (linux/amd64) |
+|---|---|---|---|
+| CLI-бинарник | ≤ 40 МБ | 18.6 MiB | 18.4 MiB |
+| `freehand --version` | ≤ 50 мс | медиана 8.7 мс (мин 7.7) | медиана 3.1 мс (мин 2.8) |
+| старт web → `/api/ping` 200 | ≤ 300 мс | медиана 21.1 мс (макс 23.1) | медиана 26.6 мс (макс 28.9) |
+| RSS в простое, 1 сессия, 60 с | ≤ 60 МБ | 22.5 MiB | 22.4 MiB |
+| RSS пик за ход fake-движка | (справочно ≤ 60 МБ) | 28.3 MiB (ход 3.1 с) | 24.1 MiB (ход 2.1 с) |
+| Десктоп-артефакт | ≤ 60 МБ | Freehand.exe 22.8 MiB (`wails build`); zip 8.8 МБ (6.6) | не собирался (AppImage/dmg — CI) |
+
+Условия: машина не простаивала (параллельно шли сборки других проектов и `go vet`/тесты приёмки), поэтому времена — верхняя оценка; запас до целей ≥ 5×. hyperfine не установлен — его роль выполняет сам bench (медиана по 20 запускам).
+
+## 7.2 Итог приёмки A1–A20
+Прогон 2026-12-08, коммит ветки `go` после 7.1. Windows 11 (Go, без cgo → `-race` только в WSL), WSL Ubuntu-26.04. Каждый критерий — его командой из requirements.md (`-count=1`).
+
+| # | Команда | Результат | Доказательство |
+|---|---|---|---|
+| A1 | `go vet ./... && staticcheck ./... && go build ./...` | **Go** (Windows) | все три — код 0; staticcheck 2026.2.2 |
+| A2 | `go test -race ./...` | **Go** (WSL) | `wsl -d Ubuntu-26.04 … go test -race -count=1 ./...` — 25 пакетов ok, 0 FAIL; Windows `go test -count=1 ./...` (без -race, нет cgo) — 0 FAIL, 28 с |
+| A3 | `go test ./internal/agent -run Golden` | **Go** | 16/16 сценариев (+ родительский тест) на Windows и в WSL |
+| A4 | `go test ./internal/agent -run TranscriptEdit` | **Go** | 2/2 (MidTurn, BetweenTurns) |
+| A5 | `go test ./internal/tool -run KillTree` | **Go** Windows + Linux; macOS — не проверено здесь (нет macOS) | Windows 2/2 (Job Object, PowerShell 5.1); WSL TestKillTree PASS (3.0 с), pwsh-вариант SKIP (pwsh нет в WSL) |
+| A6 | `FREEHAND_BIN=dist\freehand.exe pytest --suite=browser --require-browser` (testdata/browser, Chrome headless) | **Go** (Windows) | 41 passed, 5 skipped (`inprocess`, правят процесс сервера), 6 deselected (не browser), 0 failed, 237 с; копия сьюта — корректировка 4.2 |
+| A7 | `go test ./internal/compat` (+ `FREEHAND_COMPAT_PY=1` для обратного направления) | **Go** | прямое: Resume/Continue записанных сессий PASS; обратное (эталон читает Go-сессию: list/export/resume rc=0) PASS 25.5 с после RCA 7.2-2 (окружение) |
+| A8 | `FREEHAND_DESKTOP_SMOKE=1 Freehand.exe` | **Go** Windows; macOS/Linux — не проверено здесь (нет GUI этих ОС) | код 0; `{"bridge":13,"command":311,"page":true,"ready":true,"signedIn":true,"stream":3}`; окно скрыто |
+| A9 | `scripts/bench.sh` (`bench.ps1`) | **Go** CLI (Windows, Linux); десктоп — Go по exe; NSIS/AppImage/dmg — не проверено здесь (нет makensis, CI) | таблица 7.1 |
+| A10 | `go test ./internal/server -run Auth` | **Go** | 3/3 (чужой Host, чужой Origin, без токена, text/plain → 403; desktop-origin) |
+| A11 | `go test ./internal/agent -run AppendOnly` | **Go** | 5/5 (вкл. ErrorCheckpoints — R21) |
+| A12 | `go test ./internal/swarm -run SharedPrefix` | **Go** | 16 агентов, sha256 префикса одинаков |
+| A13 | `go test -race ./internal/swarm` | **Go** (WSL) | ParallelCancelOne 0.23 с, CancelAll 0.63 с (≤ 1 с), 5/5 |
+| A14 | `go test ./internal/provider -run LocalEngine` | **Go** после RCA 7.2-1 | было «no tests to run»; после переименования — 8/8 (lora_adapter есть/нет, 507 ретрай/исчерпан, 404 с адаптером/без — без ретраев, пул); агентная часть `-run Checkpoint` 6/6 |
+| A15 | `go test ./internal/tool -run Filter` | **Go** | 11/11; корпус: экономия 84.6–98.4 % (89.7 % в сумме, L.1), 0 потерянных строк ошибок, сломанный внешний фильтр не ломает ход |
+| A16 | `go test ./internal/agent -run TrainLog` | **Go** | 2/2 (все 9 полей; в облачном профиле файла нет) |
+| A17 | `go test ./cmd/freehand -run CleanWindows` | **Go** (Windows) | PASS: файл создан через powershell.exe 5.1, doctor называет git/Git Bash/WSL/pwsh |
+| A18 | `go test ./internal/sandbox -run Isolation` | **Go** (Windows → WSL) | PASS 2.0 с |
+| A19 | `go test ./internal/sandbox -run Parallel` | **Go** (Windows → WSL) | PASS (16 песочниц, отмена ≤ 2 с), 2.0 с |
+| A20 | `go test ./internal/agent -run Executors` | **Go** | PASS: local (Git Bash) и wsl дают один транскрипт с точностью до вывода |
+
+Не проверено здесь (и не засчитывается): macOS/Linux GUI (A8, ручные чек-листы 6.3/6.4), macOS kill-tree (A5), NSIS-инсталлятор и AppImage/deb/dmg (A9 по десктопу), CI-матрица (§2 «Платформы»), реальные провайдеры (по AGENTS.md тесты к ним не ходят). Процессы после прогонов: ни одного freehand/chrome/Freehand не осталось.
+
+## Итог проекта (Фазы 0–7)
+**С первого раза (гипотеза подтвердилась без изменения дизайна):** форматы на диске и JSON-сериализатор (после фикса CRLF-фикстур), SSE/ретраи провайдеров, OutputFilter (кроме двух ошибок теста), Executor-интерфейс (X.1), shell auto и PowerShell 5.1 (W.1), X.2b хост WSL (все тесты пакета с первого прогона), EventLog/актор control (5.1), ConPTY (откат «терминалы за флагом» не понадобился), preview/export/acp/mcp (5.5), обновления и меню десктопа (6.3–6.5), Swarm S.1–S.3, бюджеты A9 с запасом ≥ 5×. Большинство RCA проекта — ошибки самих тестов, а не кода.
+
+**Где дизайн пришлось менять (по log.md):**
+1. **WSL: процесс-хост (design §6.5, X.2b)** — схема §6.2 «`wsl.exe` на каждую команду и kill» уронила службу WSL на A19 (E_UNEXPECTED); теперь один долгоживущий `freehand sandbox-host` на дистрибутив, команды и kill — по протоколу, `wsl.exe` не убивается в штатном режиме, семафор `wsl.max_parallel`.
+2. **Десктоп: прямая навигация на 127.0.0.1 вместо AssetServer (6.1/6.2)** — WebView2 буферизует потоковые ответы AssetHandler (SSE сессии и событий не доходили), а запросы к wails.localhost со страницы другого origin не отдаются; страница грузится с локального сервера, мост — HTTP `/desktop/call` + SSE `/desktop/events` вместо Wails-биндингов (один механизм на всех ОС).
+3. **SameSite=Strict cookie (RCA 6.2-1)** — 303 с `Set-Cookie` в межсайтовой цепочке (meta refresh с wails.localhost) не отдавал cookie на `/`; оболочка отвечает 200-страницей с тем же cookie и meta refresh. Сервер не менялся.
+4. **A6: копия браузерного сьюта (корректировка 4.2)** — эталонный сьют поднимает сервер в процессе и правит его внутренности; его нельзя направить на бинарь. Копия в testdata/browser + прослойка (бинарь, HTTP, файлы FREEHAND_HOME), тесты с подменой процесса — `inprocess`, пропуск.
+5. **R21: чекпоинт вместо переписывания истории** — в append-only профиле ветки восстановления после отказа API (strip images/reasoning, откат к last_good) переписывали отправленное; заменены одним чекпоинтом (новая цепочка = Prefix + сводка), не больше одного до успешного ответа.
+6. **Нормализация кода выхода** — убийство Job Object на Windows даёт 1, эталон пишет -9; `tool.Bash` при `Killed` отдаёт -9 на всех ОС, тестовая поблажка удалена.
+7. **Ctrl+C в ConPTY (RCA 2, 5.4)** — наследуемый флаг «игнорировать Ctrl+C» процесса снимается на время CreateProcess.
+8. **Порядок turn_end/idle (RCA 5.7-5)** — события шлёт актор подряд, а не горутина хода (окно 4–7 мс ломало «Try again»).
+9. **Разбор query с `;` (RCA 3, 5.3)** — `url.Values` отбрасывает такие пары; свой разбор по `&`.
+10. **Executor API (X.1)** — `Exec(ctx, ExecRequest{…, Out io.Writer})` вместо `Exec(ctx, cmd, timeout, outFile)` из §6.2: файл вывода и заголовок `$ cmd` остаются за Bash.
+11. **Уведомления (6.4)** — fallback-окна нет (в Wails v2 одно окно): мигание в панели задач на Windows, на macOS/Linux — ничего.
+12. **Golden: 16 сценариев** (не 17, исправлено в журнале), имена архивов компактации и exit_code нормализуются по RCA 3.x.
+13. **Приёмка (7.2):** имена тестов A14 не совпадали с командой критерия (RCA 7.2-1); smoke A8 — скрытое окно.
+
+**Открытые пункты / риски:**
+- macOS и Linux десктоп (AssetHandler-режим, потоки через WebKit) — не проверены вручную; в AssetHandler-режиме на Windows оба потока `-1` (RCA 6.1-3).
+- Пакеты NSIS/AppImage/deb/dmg и CI-файл `desktop-release` не собирались и не запускались; CI-матрица §2 не проверена.
+- macOS: kill-tree (A5), bench (A9) не запускались.
+- `-race` на Windows невозможен без C-компилятора — гонки проверяются только в WSL/Linux.
+- R28: падение sandbox-host убивает все песочницы (перезапуск один раз); устойчивость службы WSL под длительной нагрузкой — наблюдать.
+- A6: 5 тестов `inprocess` пропускаются по построению, 2 файла не скопированы (desktop notice, CI) — их покрытие только у эталона.
+- Обратная совместимость A7 требует WSL + uv с проектом эталона (`FHGOLDEN_WSL_UV`), иначе тест пропускается.
+- Отличия поведения, принятые сознательно: счётчик строк слитого файла (LCS против difflib, ±1–2 строки), `pathFor`/`thumbnailFor` в мосте десктопа пустые, User-Agent «freehand».
+- 7.3 (TUI Bubble Tea, limits/stats/suggestions, Harbor, Copilot) — отложено как non-goals.

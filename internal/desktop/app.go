@@ -85,6 +85,7 @@ func Run() int {
 	}
 	opts := &options.App{
 		Title: "Freehand", Width: width, Height: height, MinWidth: 420, MinHeight: 480,
+		StartHidden:      smoke, // a smoke check loads the page without showing a window
 		BackgroundColour: &options.RGBA{R: 15, G: 15, B: 17, A: 255},
 		AssetServer:      &assetserver.Options{Handler: a.svc.AssetHandler()},
 		Menu:             a.menu(st.Shortcuts),

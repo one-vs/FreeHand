@@ -87,6 +87,8 @@
 | 7.2 | Прогон A1–A10, итоговый отчёт в `spec/log.md`: что сработало с первого раза, где пришлось менять дизайн | все Go |
 | 7.3 | (Отложено, non-goals) Bubble Tea TUI, limits/stats/suggestions, Harbor, Copilot | отдельные задачи |
 
+Статус фазы 7: 7.1 — готово (`scripts/bench.sh`, `bench.ps1`; A9 Go на Windows и Linux); 7.2 — готово: A1–A20 Go там, где их можно прогнать здесь; не проверено здесь — macOS/Linux GUI, macOS kill-tree, NSIS/AppImage/dmg, CI (таблица в log.md §7.2).
+
 ## Выполнение агентами
 
 - Фазы 1 и 2 параллелятся по пакетам: у каждого агента свой каталог `internal/<pkg>`, общих файлов нет.

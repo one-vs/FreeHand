@@ -18,7 +18,7 @@ const chatDone = `{"choices": [{"index": 0, "delta": {"content": "ok"}, "finish_
 
 func chatOK(w http.ResponseWriter, _ *http.Request) { sse(w, chatDone, `[DONE]`) }
 
-func TestChatLoraAdapterBody(t *testing.T) {
+func TestLocalEngineLoraAdapterBody(t *testing.T) {
 	cases := []struct {
 		cfg   map[string]any
 		field string
@@ -39,7 +39,7 @@ func TestChatLoraAdapterBody(t *testing.T) {
 	}
 }
 
-func TestChat507RetriedThenSucceeds(t *testing.T) {
+func TestLocalEngine507RetriedThenSucceeds(t *testing.T) {
 	h := newHarness(t, statusReply(507, `{"error": {"message": "kv cache full"}}`), chatOK)
 	var infos []RetryInfo
 	req := chatRequest(t, h.srv.URL, nil)
@@ -52,7 +52,7 @@ func TestChat507RetriedThenSucceeds(t *testing.T) {
 	}
 }
 
-func TestChat507Exhausted(t *testing.T) {
+func TestLocalEngine507Exhausted(t *testing.T) {
 	kv := statusReply(507, `{"error": {"message": "kv cache full"}}`)
 	for _, c := range []struct {
 		cfg  map[string]any
@@ -67,7 +67,7 @@ func TestChat507Exhausted(t *testing.T) {
 	}
 }
 
-func TestChat404WithAdapter(t *testing.T) {
+func TestLocalEngine404WithAdapter(t *testing.T) {
 	nf := statusReply(404, `{"error": {"message": "adapter not found"}}`)
 	h := newHarness(t, nf, nf, nf)
 	req := chatRequest(t, h.srv.URL, map[string]any{"lora_adapter": "a1"})
@@ -78,7 +78,7 @@ func TestChat404WithAdapter(t *testing.T) {
 	}
 }
 
-func TestChat404WithoutAdapter(t *testing.T) {
+func TestLocalEngine404WithoutAdapter(t *testing.T) {
 	nf := statusReply(404, `{"error": {"message": "no route"}}`)
 	h := newHarness(t, nf, nf, nf)
 	_, err := NewChat().Call(context.Background(), chatRequest(t, h.srv.URL, nil), nil)
@@ -88,7 +88,7 @@ func TestChat404WithoutAdapter(t *testing.T) {
 	}
 }
 
-func TestSharedClientPool(t *testing.T) {
+func TestLocalEngineSharedClientPool(t *testing.T) {
 	c := SharedClient()
 	if c != SharedClient() || c != DefaultClient {
 		t.Fatal("SharedClient is not one shared client used by default")
@@ -101,7 +101,7 @@ func TestSharedClientPool(t *testing.T) {
 
 // 16 calls must be in flight at once on the shared client: the server holds
 // every request until all 16 have arrived.
-func TestChatConcurrentSharedClient(t *testing.T) {
+func TestLocalEngineConcurrentSharedClient(t *testing.T) {
 	const n = 16
 	var (
 		mu      sync.Mutex
@@ -150,7 +150,7 @@ func TestChatConcurrentSharedClient(t *testing.T) {
 	}
 }
 
-func TestChatCancelClosesConnection(t *testing.T) {
+func TestLocalEngineCancelClosesConnection(t *testing.T) {
 	gone := make(chan time.Time, 1)
 	started := make(chan struct{})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

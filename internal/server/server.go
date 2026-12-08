@@ -1,0 +1,359 @@
+// Package server is `freehand web`: the sessions of this machine in a browser
+// window, and what the desktop app shows. A small HTTP server on the loopback
+// interface serves the embedded page and a JSON API over the same sessions the
+// terminal interface uses, with one stream of events per session (server-sent
+// events).
+//
+// Whoever can call this API can run commands as the person who started it, so
+// three things keep it to them:
+//   - it listens on 127.0.0.1 only;
+//   - every request needs the token made at startup. The address `freehand web`
+//     opens carries it once; the page then holds it in a cookie that other sites
+//     cannot send (SameSite=Strict) or read (HttpOnly);
+//   - the Host header must be this server's own, so a foreign name pointed at
+//     127.0.0.1 (DNS rebinding) is refused, and a request that changes something
+//     must come from this server's own page (Origin) and be JSON.
+package server
+
+import (
+	"bytes"
+	"crypto/rand"
+	"crypto/subtle"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/one-vs/freehand-go/internal/control"
+)
+
+// BodyMax is the largest request body (a message may carry a few images).
+const BodyMax = 64_000_000
+
+// Server is one `freehand web` process: its token, the folder it was started
+// in, and the sessions it has open.
+type Server struct {
+	// Token signs every request.
+	Token string
+	// Cwd is the folder new sessions start in when the page names none.
+	Cwd string
+	// Build identifies the running build to a client that may replace it.
+	Build string
+	// Workbench, when set, serves /api/workbench/... (after the same checks as
+	// every other route). It may reach sessions through Session.
+	Workbench http.Handler
+
+	port   atomic.Int64
+	active atomic.Int64 // unix nanoseconds of the last request
+
+	mu       sync.Mutex
+	sessions map[string]*control.Session
+	static   map[string]asset
+}
+
+// New returns a server for cwd with a fresh token.
+func New(cwd string) (*Server, error) {
+	b := make([]byte, 24)
+	if _, err := rand.Read(b); err != nil {
+		return nil, err
+	}
+	s := &Server{Token: base64.RawURLEncoding.EncodeToString(b), Cwd: resolveDir(cwd),
+		sessions: map[string]*control.Session{}}
+	static, err := loadStatic()
+	if err != nil {
+		return nil, err
+	}
+	s.static = static
+	s.active.Store(time.Now().UnixNano())
+	return s, nil
+}
+
+// SetPort tells the server the port it is reached at: its own Host and Origin,
+// and the name of its cookie.
+func (s *Server) SetPort(port int) { s.port.Store(int64(port)) }
+
+// Port is the port set by SetPort or Serve.
+func (s *Server) Port() int { return int(s.port.Load()) }
+
+// Serve answers on l (a loopback listener) until it is closed.
+func (s *Server) Serve(l net.Listener) error {
+	if a, ok := l.Addr().(*net.TCPAddr); ok {
+		s.SetPort(a.Port)
+	}
+	srv := &http.Server{Handler: s, ReadHeaderTimeout: 30 * time.Second}
+	return srv.Serve(l)
+}
+
+// Address is what `freehand web` opens: the page with the token, once.
+func (s *Server) Address() string {
+	return fmt.Sprintf("http://127.0.0.1:%d/?token=%s", s.Port(), s.Token)
+}
+
+// IdleSince is when the last request came.
+func (s *Server) IdleSince() time.Time { return time.Unix(0, s.active.Load()) }
+
+// Close stops every session the server opened.
+func (s *Server) Close() {
+	s.mu.Lock()
+	open := make([]*control.Session, 0, len(s.sessions))
+	for _, c := range s.sessions {
+		open = append(open, c)
+	}
+	s.sessions = map[string]*control.Session{}
+	s.mu.Unlock()
+	for _, c := range open {
+		c.Close()
+	}
+}
+
+// ---- who is asking ------------------------------------------------------------------------------------------- //
+
+// cookie is the name of this server's cookie: browsers keep cookies per host,
+// not per port, so a second server on the machine must not sign the first one's
+// pages out.
+func (s *Server) cookie() string { return fmt.Sprintf("freehand_token_%d", s.Port()) }
+
+func (s *Server) ownOrigin(origin string) bool {
+	p := s.Port()
+	return origin == fmt.Sprintf("http://127.0.0.1:%d", p) || origin == fmt.Sprintf("http://localhost:%d", p)
+}
+
+func (s *Server) tokenOK(given string) bool {
+	return subtle.ConstantTimeCompare([]byte(given), []byte(s.Token)) == 1
+}
+
+// allowed reports whether a request comes from this server's own page.
+func (s *Server) allowed(r *http.Request, changing bool) bool {
+	if !s.ownOrigin("http://" + r.Host) {
+		return false
+	}
+	if origin, ok := r.Header["Origin"]; ok && (len(origin) != 1 || !s.ownOrigin(origin[0])) {
+		return false
+	}
+	if changing {
+		kind, _, _ := strings.Cut(r.Header.Get("Content-Type"), ";")
+		if strings.TrimSpace(kind) != "application/json" {
+			return false // a plain form posted from another page cannot be JSON
+		}
+	}
+	given := ""
+	for _, part := range strings.Split(r.Header.Get("Cookie"), ";") {
+		name, val, _ := strings.Cut(strings.TrimSpace(part), "=")
+		if name == s.cookie() {
+			given = val
+		}
+	}
+	if bearer := r.Header.Get("Authorization"); strings.HasPrefix(bearer, "Bearer ") {
+		given = bearer[len("Bearer "):]
+	}
+	return s.tokenOK(given)
+}
+
+// ServeHTTP checks who is asking, then routes.
+func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	s.active.Store(time.Now().UnixNano())
+	switch r.Method {
+	case http.MethodGet, http.MethodHead:
+		s.serveGet(w, r)
+	case http.MethodPost:
+		s.servePost(w, r)
+	default:
+		reply(w, http.StatusNotImplemented, []byte("Unsupported method.\n"), "text/plain; charset=utf-8", nil)
+	}
+}
+
+func (s *Server) serveGet(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query()
+	if r.URL.Path == "/" && query.Has("token") { // the address `freehand web` opened: keep the token, drop it
+		if s.tokenOK(query.Get("token")) && s.ownOrigin("http://"+r.Host) {
+			cookie := s.cookie() + "=" + s.Token + "; HttpOnly; SameSite=Strict; Path=/"
+			reply(w, http.StatusSeeOther, nil, "text/plain; charset=utf-8",
+				map[string]string{"Location": "/", "Set-Cookie": cookie})
+			return
+		}
+		reply(w, http.StatusForbidden, []byte("This link is not valid for the running server.\n"),
+			"text/plain; charset=utf-8", nil)
+		return
+	}
+	if !s.allowed(r, false) {
+		reply(w, http.StatusForbidden,
+			[]byte("Open Freehand with the address `freehand web` printed; this one carries no sign-in.\n"),
+			"text/plain; charset=utf-8", nil)
+		return
+	}
+	if a, ok := s.static[r.URL.Path]; ok {
+		s.serveStatic(w, r.URL.Path, a)
+		return
+	}
+	if s.workbench(w, r) {
+		return
+	}
+	s.guard(w, func() error { return s.get(w, r, parts(r.URL.Path)) })
+}
+
+func (s *Server) servePost(w http.ResponseWriter, r *http.Request) {
+	if !s.allowed(r, true) {
+		// the body is not read: the connection cannot carry another request, which would start inside it
+		w.Header().Set("Connection", "close")
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": "This request did not come from Freehand's own page.",
+			"code": "forbidden"})
+		return
+	}
+	if s.workbench(w, r) {
+		return
+	}
+	s.guard(w, func() error {
+		data, err := body(r)
+		if err != nil {
+			return err
+		}
+		out, err := s.post(parts(r.URL.Path), data)
+		if err != nil {
+			return err
+		}
+		writeJSON(w, http.StatusOK, out)
+		return nil
+	})
+}
+
+// workbench hands /api/workbench/... to the workbench, when there is one.
+func (s *Server) workbench(w http.ResponseWriter, r *http.Request) bool {
+	if s.Workbench == nil || !strings.HasPrefix(r.URL.Path, "/api/workbench/") {
+		return false
+	}
+	s.Workbench.ServeHTTP(w, r)
+	return true
+}
+
+// guard runs a route and turns its error into the reply.
+func (s *Server) guard(w http.ResponseWriter, route func() error) {
+	err := route()
+	if err == nil {
+		return
+	}
+	var api *APIError
+	var refused *control.Error
+	switch {
+	case errors.As(err, &api):
+		if api.Status == http.StatusBadRequest || api.Status == http.StatusRequestEntityTooLarge {
+			w.Header().Set("Connection", "close") // perhaps refused before the body was read
+		}
+		writeJSON(w, api.Status, api.payload())
+	case errors.As(err, &refused):
+		writeJSON(w, http.StatusConflict, map[string]any{"error": refused.Msg, "code": "refused",
+			"detail": refused.Detail})
+	case errors.Is(err, control.ErrClosed):
+		writeJSON(w, http.StatusNotFound, map[string]any{"error": "No such session.", "code": "error"})
+	default:
+		writeJSON(w, http.StatusInternalServerError, map[string]any{
+			"error": "Something went wrong in Freehand's local service. Try again; if it happens again, Service " +
+				"health in Settings has diagnostics to copy.",
+			"detail": clip(fmt.Sprintf("%T: %v", err, err), 2000), "code": "error"})
+	}
+}
+
+func clip(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n]
+}
+
+// APIError is a refusal with its HTTP status.
+type APIError struct {
+	Status int
+	Msg    string
+	Code   string
+	Extra  map[string]any
+}
+
+func (e *APIError) Error() string { return e.Msg }
+
+func (e *APIError) payload() map[string]any {
+	code := e.Code
+	if code == "" {
+		code = "error"
+	}
+	out := map[string]any{"error": e.Msg, "code": code}
+	for k, v := range e.Extra {
+		out[k] = v
+	}
+	return out
+}
+
+func apiErr(status int, msg string) *APIError { return &APIError{Status: status, Msg: msg} }
+
+// ---- replies ------------------------------------------------------------------------------------------------- //
+
+func reply(w http.ResponseWriter, status int, body []byte, contentType string, headers map[string]string) {
+	h := w.Header()
+	h.Set("Content-Type", contentType)
+	h.Set("Content-Length", fmt.Sprint(len(body)))
+	h.Set("Cache-Control", "no-store")
+	h.Set("X-Content-Type-Options", "nosniff")
+	h.Set("Referrer-Policy", "no-referrer")
+	for k, v := range headers {
+		h.Set(k, v)
+	}
+	w.WriteHeader(status)
+	_, _ = w.Write(body)
+}
+
+// marshal is JSON as the page gets it: non-ASCII characters and <, >, & as they
+// are.
+func marshal(v any) []byte {
+	var b bytes.Buffer
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	_ = enc.Encode(v)
+	return bytes.TrimRight(b.Bytes(), "\n")
+}
+
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	reply(w, status, marshal(v), "application/json; charset=utf-8", nil)
+}
+
+// body reads a request's JSON object.
+func body(r *http.Request) (map[string]any, error) {
+	if r.ContentLength > BodyMax {
+		return nil, apiErr(http.StatusRequestEntityTooLarge, "The request is too large.")
+	}
+	raw, err := io.ReadAll(io.LimitReader(r.Body, BodyMax+1))
+	if err != nil {
+		return nil, apiErr(http.StatusBadRequest, "The request body could not be read.")
+	}
+	if len(raw) > BodyMax {
+		return nil, apiErr(http.StatusRequestEntityTooLarge, "The request is too large.")
+	}
+	if len(bytes.TrimSpace(raw)) == 0 {
+		raw = []byte("{}")
+	}
+	var v any
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	if err := dec.Decode(&v); err != nil {
+		return nil, apiErr(http.StatusBadRequest, "The request body is not JSON.")
+	}
+	data, ok := v.(map[string]any)
+	if !ok {
+		return nil, apiErr(http.StatusBadRequest, "The request body must be a JSON object.")
+	}
+	return data, nil
+}
+
+func parts(path string) []string {
+	var out []string
+	for _, p := range strings.Split(path, "/") {
+		if p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}

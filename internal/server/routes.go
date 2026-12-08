@@ -1,0 +1,602 @@
+package server
+
+import (
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+
+	"github.com/one-vs/freehand-go/internal/agent"
+	"github.com/one-vs/freehand-go/internal/config"
+	"github.com/one-vs/freehand-go/internal/control"
+	"github.com/one-vs/freehand-go/internal/home"
+	"github.com/one-vs/freehand-go/internal/session"
+	"github.com/one-vs/freehand-go/internal/usercommands"
+	"github.com/tidwall/gjson"
+)
+
+const (
+	// MaxListed is how many projects the sidebar lists, and sessions of each, at first.
+	MaxListed = 60
+	// ImageMax is the largest image a message may carry.
+	ImageMax = 4_000_000
+)
+
+// picture is the name of an image kept with a session.
+var picture = regexp.MustCompile(`^\d{4}\.(png|jpg|gif|webp)$`)
+
+// pageCommands are the page's own slash commands: a command file or skill of
+// the same name does not take their place.
+var pageCommands = []string{"new", "model", "effort", "diff", "undo", "rewind", "context", "rename", "export", "copy",
+	"mcp", "skills", "login", "settings", "help", "pin", "archive"}
+
+func resolveDir(p string) string {
+	if abs, err := filepath.Abs(p); err == nil {
+		p = abs
+	}
+	if r, err := filepath.EvalSymlinks(p); err == nil {
+		p = r
+	}
+	return p
+}
+
+// folder is a folder the page named, or the server's own when it named none.
+func (s *Server) folder(raw any) (string, error) {
+	p, _ := raw.(string)
+	if p == "" {
+		return s.Cwd, nil
+	}
+	if strings.HasPrefix(p, "~") {
+		if h, err := os.UserHomeDir(); err == nil {
+			p = filepath.Join(h, p[1:])
+		}
+	}
+	st, err := os.Stat(p)
+	if err != nil {
+		return "", apiErr(http.StatusBadRequest, p+" does not exist.")
+	}
+	if !st.IsDir() {
+		return "", apiErr(http.StatusBadRequest, p+" is not a folder.")
+	}
+	return resolveDir(p), nil
+}
+
+// location is the folder of a request: "" for an explicit No project.
+func (s *Server) location(data map[string]any) (string, bool, error) {
+	if v, ok := data["no_project"]; ok && (v == true || v == "1") {
+		return "", true, nil
+	}
+	if v, ok := data["project"]; ok && v == nil {
+		return "", true, nil
+	}
+	f, err := s.folder(data["cwd"])
+	return f, false, err
+}
+
+func queryMap(r *http.Request) map[string]any {
+	out := map[string]any{}
+	for k, v := range r.URL.Query() {
+		if len(v) > 0 {
+			out[k] = v[0]
+		}
+	}
+	return out
+}
+
+// Session is the open session sid, opened now if it is not yet.
+func (s *Server) Session(sid string) (*control.Session, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if c, ok := s.sessions[sid]; ok {
+		return c, nil
+	}
+	d := filepath.Join(session.Dir(), sid)
+	if sid == "" || strings.ContainsAny(sid, `/\:`) || sid == "." || sid == ".." {
+		return nil, apiErr(http.StatusNotFound, "No such session.")
+	}
+	if st, err := os.Stat(filepath.Join(d, "session.json")); err != nil || !st.Mode().IsRegular() {
+		return nil, apiErr(http.StatusNotFound, "No such session.")
+	}
+	info, _ := session.ReadInfo(d)
+	cwd := info.Cwd
+	if cwd == "" {
+		cwd = s.Cwd
+	}
+	c, err := control.Open(d, cwd)
+	if err != nil {
+		return nil, err
+	}
+	s.sessions[sid] = c
+	return c, nil
+}
+
+// ---- GET ----------------------------------------------------------------------------------------------------- //
+
+func (s *Server) get(w http.ResponseWriter, r *http.Request, p []string) error {
+	query := queryMap(r)
+	switch {
+	case eq(p, "api", "ping"):
+		writeJSON(w, http.StatusOK, map[string]any{"build": s.Build, "version": agent.Version, "busy": s.busy(),
+			"pid": os.Getpid()})
+	case eq(p, "api", "state"):
+		cwd, none, err := s.location(query)
+		if err != nil {
+			return err
+		}
+		writeJSON(w, http.StatusOK, s.overview(cwd, none))
+	case eq(p, "api", "commands"):
+		cwd, none, err := s.location(query)
+		if err != nil {
+			return err
+		}
+		project := !none
+		if sid, _ := query["session"].(string); sid != "" {
+			c, err := s.Session(sid)
+			if err != nil {
+				return err
+			}
+			cwd = c.Cwd
+			project = trustedSession(c)
+		} else if !none {
+			t, ok := session.Trust(cwd)
+			project = ok && t
+		}
+		if cwd == "" {
+			cwd = home.Dir()
+		}
+		cmds := []map[string]string{}
+		for _, c := range usercommands.Available(cwd, project, pageCommands) {
+			cmds = append(cmds, map[string]string{"name": c.Name, "description": c.Description, "kind": c.Kind})
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"commands": cmds})
+	case len(p) == 3 && p[0] == "api" && p[1] == "sessions":
+		c, err := s.Session(p[2])
+		if err != nil {
+			return err
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"state": c.State(), "history": control.History(c.Dir)})
+	case len(p) == 4 && p[0] == "api" && p[1] == "sessions" && p[3] == "events":
+		c, err := s.Session(p[2])
+		if err != nil {
+			return err
+		}
+		raw := r.Header.Get("Last-Event-ID")
+		if raw == "" {
+			raw, _ = query["after"].(string)
+		}
+		var after *int64
+		if n, ok := digits(raw); ok {
+			after = &n
+		}
+		s.events(w, r, c, after)
+	case len(p) == 5 && p[0] == "api" && p[1] == "sessions" && (p[3] == "images" || p[3] == "queued-images"):
+		if !picture.MatchString(p[4]) {
+			return apiErr(http.StatusNotFound, "No such image.")
+		}
+		c, err := s.Session(p[2])
+		if err != nil {
+			return err
+		}
+		folder := c.Dir
+		if p[3] == "queued-images" {
+			folder = filepath.Join(folder, ".state", "queue")
+		}
+		data, err := os.ReadFile(filepath.Join(folder, "images", p[4]))
+		if err != nil {
+			return apiErr(http.StatusNotFound, "No such image.")
+		}
+		kind := map[string]string{"png": "image/png", "jpg": "image/jpeg", "gif": "image/gif",
+			"webp": "image/webp"}[strings.TrimPrefix(filepath.Ext(p[4]), ".")]
+		reply(w, http.StatusOK, data, kind, map[string]string{"Cache-Control": "private, max-age=86400"})
+	default:
+		return apiErr(http.StatusNotFound, "Not found.")
+	}
+	return nil
+}
+
+func eq(p []string, want ...string) bool {
+	if len(p) != len(want) {
+		return false
+	}
+	for i := range p {
+		if p[i] != want[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func digits(s string) (int64, bool) {
+	if s == "" {
+		return 0, false
+	}
+	var n int64
+	for _, c := range s {
+		if c < '0' || c > '9' {
+			return 0, false
+		}
+		n = n*10 + int64(c-'0')
+	}
+	return n, true
+}
+
+func trustedSession(c *control.Session) bool {
+	raw, err := os.ReadFile(home.Session(c.Dir).Config())
+	return err != nil || gjson.GetBytes(raw, "project_instructions").Type != gjson.False
+}
+
+func (s *Server) busy() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, c := range s.sessions {
+		if c.Busy() {
+			return true
+		}
+	}
+	return false
+}
+
+func unix(t interface{ UnixNano() int64 }) float64 { return float64(t.UnixNano()) / 1e9 }
+
+// row is a session as the sidebar lists it.
+func (s *Server) row(in session.Info) map[string]any {
+	s.mu.Lock()
+	c := s.sessions[in.ID]
+	s.mu.Unlock()
+	project := "No project"
+	if in.Project != "" {
+		project = filepath.Base(in.Project)
+	}
+	asked := unix(in.Asked)
+	if c != nil && c.Busy() && c.AskedAt() > 0 {
+		asked = c.AskedAt()
+	}
+	return map[string]any{"id": in.ID, "title": in.Title, "updated": unix(in.Updated), "asked": asked,
+		"project": project, "branch": in.Raw.Get("worktree.branch").String(), "calls": in.Turns,
+		"busy": c != nil && c.Busy(), "pinned": in.Raw.Get("pinned").Bool(), "archived": in.Raw.Get("archived").Bool()}
+}
+
+// overview is what the page shows before a session is open: the sidebar's
+// projects and sessions, and what a new session here would get.
+func (s *Server) overview(cwd string, none bool) map[string]any {
+	found := session.All()
+	sort.SliceStable(found, func(i, j int) bool { return found[i].Asked.After(found[j].Asked) })
+	rows := map[string][]map[string]any{}
+	archived := map[string]int{}
+	var order []string
+	loose := []map[string]any{}
+	looseArchived := 0
+	pinned := []map[string]any{}
+	for _, in := range found {
+		if !in.Interactive {
+			continue
+		}
+		r := s.row(in)
+		if in.Project == "" {
+			if r["archived"] == true {
+				looseArchived++
+				continue
+			}
+			loose = append(loose, r)
+		} else {
+			if _, ok := rows[in.Project]; !ok {
+				order = append(order, in.Project)
+				rows[in.Project] = []map[string]any{}
+			}
+			if r["archived"] == true {
+				archived[in.Project]++
+				continue
+			}
+			rows[in.Project] = append(rows[in.Project], r)
+		}
+		if r["pinned"] == true && r["archived"] != true {
+			pinned = append(pinned, r)
+		}
+	}
+	if !none && cwd != "" {
+		if _, ok := rows[cwd]; !ok {
+			order = append(order, cwd)
+		}
+	}
+	projects := []map[string]any{}
+	for _, p := range order {
+		list := rows[p]
+		sort.SliceStable(list, func(i, j int) bool { return list[i]["pinned"] == true && list[j]["pinned"] != true })
+		count := len(list)
+		if len(list) > MaxListed {
+			list = list[:MaxListed]
+		}
+		if list == nil {
+			list = []map[string]any{}
+		}
+		_, err := os.Stat(p)
+		projects = append(projects, map[string]any{"path": p, "name": filepath.Base(p), "missing": err != nil,
+			"sessions": list, "count": count, "archived": archived[p]})
+	}
+	total := len(projects)
+	if len(projects) > MaxListed {
+		projects = projects[:MaxListed]
+	}
+	sessions := loose
+	var cwdOut, trust, projectKey any
+	if !none {
+		cwdOut = cwd
+		sessions = rows[cwd]
+		if sessions == nil {
+			sessions = []map[string]any{}
+		}
+		if t, ok := session.Trust(cwd); ok {
+			trust = t
+		}
+		projectKey = session.ProjectKey(cwd)
+	}
+	start := cwd
+	if none || start == "" {
+		start = s.Cwd
+	}
+	fresh, _ := session.NewConfig(start, true, nil)
+	if fresh == nil {
+		fresh = config.NewDoc()
+	}
+	efforts := session.ModelEfforts(fresh, "")
+	if efforts == nil {
+		efforts = []string{}
+	}
+	settings := config.LoadSettings()
+	theme := settings.Get("web_theme").String()
+	if theme == "" {
+		theme = "dark"
+	}
+	thinking := settings.Get("show_thinking").String()
+	if thinking == "" {
+		thinking = "full"
+	}
+	provider := fresh.String("provider")
+	connection := fresh.String("connection_id")
+	if connection == "" {
+		connection = "current"
+	}
+	userHome, _ := os.UserHomeDir()
+	return map[string]any{"version": agent.Version, "message_modes": []string{"steer", "queue"},
+		"cwd": cwdOut, "no_project": map[string]any{"path": nil, "name": "No project", "missing": false,
+			"sessions": loose, "count": len(loose), "archived": looseArchived},
+		"home": userHome, "sessions": sessions,
+		"model": jsonValue(fresh.Get("model")), "reasoning_effort": jsonValue(fresh.Get("reasoning_effort")),
+		"models_scope": provider, "service": "", "connection": connection,
+		"projects": projects, "projects_total": total, "pinned": pinned,
+		"trust": trust, "project": projectKey, "efforts": efforts,
+		"default_efforts": []string{"minimal", "low", "medium", "high", "xhigh"},
+		"theme":           theme, "show_thinking": thinking, "ready": session.CredentialsProblem(fresh) == "",
+		"git": !none && session.GitRoot(cwd) != ""}
+}
+
+func jsonValue(r gjson.Result) any {
+	if !r.Exists() {
+		return nil
+	}
+	var v any
+	_ = json.Unmarshal([]byte(r.Raw), &v)
+	return v
+}
+
+// ---- POST ---------------------------------------------------------------------------------------------------- //
+
+func (s *Server) post(p []string, data map[string]any) (any, error) {
+	switch {
+	case eq(p, "api", "trust"):
+		f, err := s.folder(data["cwd"])
+		if err != nil {
+			return nil, err
+		}
+		trusted, _ := data["trusted"].(bool)
+		if err := session.SetTrust(f, trusted); err != nil {
+			return nil, err
+		}
+		return map[string]any{"ok": true}, nil
+	case eq(p, "api", "sessions"):
+		cwd, none, err := s.location(data)
+		if err != nil {
+			return nil, err
+		}
+		if w, ok := data["worktree"]; ok && w != nil && w != false {
+			return nil, apiErr(http.StatusBadRequest, "Worktrees cannot be made from this build yet.")
+		}
+		c, err := s.create(cwd, none)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"id": filepath.Base(c.Dir)}, nil
+	case len(p) == 4 && p[0] == "api" && p[1] == "sessions":
+		return s.sessionPost(p[2], p[3], data)
+	}
+	return nil, apiErr(http.StatusNotFound, "Not found.")
+}
+
+// create starts a session in cwd ("" with none: a workspace of its own). A
+// folder nobody has decided about is asked about first (code "needs_trust").
+func (s *Server) create(cwd string, none bool) (*control.Session, error) {
+	if !none {
+		if _, ok := session.Trust(cwd); !ok {
+			return nil, &APIError{Status: http.StatusConflict, Msg: "Do you trust the files in this folder?",
+				Code: "needs_trust", Extra: map[string]any{"project": session.ProjectKey(cwd)}}
+		}
+	}
+	at := cwd
+	if none {
+		at = ""
+	}
+	d, err := session.Create(at, session.CreateOptions{Interactive: true, Web: true})
+	if err != nil {
+		return nil, err
+	}
+	return s.Session(filepath.Base(d))
+}
+
+func (s *Server) sessionPost(sid, action string, data map[string]any) (any, error) {
+	c, err := s.Session(sid)
+	if err != nil {
+		return nil, err
+	}
+	switch action {
+	case "message":
+		var images []control.Image
+		list, _ := data["images"].([]any)
+		for i, it := range list {
+			if i == control.ImagesMax {
+				break
+			}
+			m, _ := it.(map[string]any)
+			enc, _ := m["data"].(string)
+			raw, err := base64.StdEncoding.DecodeString(enc)
+			if m == nil || err != nil {
+				return nil, apiErr(http.StatusBadRequest, "An image could not be read.")
+			}
+			name, _ := m["name"].(string)
+			if len(raw) > ImageMax {
+				if name == "" {
+					name = "An image"
+				}
+				return nil, apiErr(http.StatusRequestEntityTooLarge, name+" is larger than 4 MB.")
+			}
+			if name == "" {
+				name = "image"
+			}
+			images = append(images, control.Image{Name: name, Data: raw})
+		}
+		kept, err := pictures(c, data["pictures"])
+		if err != nil {
+			return nil, err
+		}
+		images = append(images, kept...)
+		if len(images) > control.ImagesMax {
+			images = images[:control.ImagesMax]
+		}
+		mode := "steer"
+		if m, ok := data["mode"]; ok {
+			mode, _ = m.(string)
+		}
+		if mode != "steer" && mode != "queue" {
+			return nil, apiErr(http.StatusBadRequest, "Message mode must be steer or queue.")
+		}
+		text, _ := data["text"].(string)
+		result, err := c.Send(expand(c, text), images, mode)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"result": result}, nil
+	case "interrupt":
+		if err := c.Interrupt(); err != nil {
+			return nil, err
+		}
+		return map[string]any{"ok": true}, nil
+	case "unqueue":
+		text, _ := data["text"].(string)
+		id, _ := data["queue_id"].(string)
+		if err := c.Unqueue(text, id); err != nil {
+			return nil, err
+		}
+		return map[string]any{"state": c.State()}, nil
+	case "title":
+		title, _ := data["title"].(string)
+		title = strings.Join(strings.Fields(title), " ")
+		if r := []rune(title); len(r) > 200 {
+			title = string(r[:200])
+		}
+		if err := session.SetTitle(c.Dir, title); err != nil {
+			return nil, err
+		}
+		st := c.State()
+		c.Emit(control.Event{"type": "title", "title": st["title"]}) // the other tabs
+		return map[string]any{"state": st}, nil
+	case "flag":
+		name, _ := data["name"].(string)
+		if name != "pinned" && name != "archived" {
+			return nil, apiErr(http.StatusBadRequest, "A session is pinned or archived.")
+		}
+		on, _ := data["on"].(bool)
+		if err := setFlag(c.Dir, name, on); err != nil {
+			return nil, err
+		}
+		c.Emit(control.Event{"type": "flags", "state": c.State()})
+		return map[string]any{"state": c.State()}, nil
+	case "delete":
+		if c.Busy() {
+			return nil, &control.Error{Msg: "This waits until the model is done."}
+		}
+		c.Emit(control.Event{"type": "deleted"}) // a page open on it elsewhere moves on, and says why
+		s.mu.Lock()
+		delete(s.sessions, sid)
+		s.mu.Unlock()
+		c.Close()
+		if _, err := session.Trash(c.Dir); err != nil {
+			if errors.Is(err, session.ErrBusy) {
+				return nil, apiErr(http.StatusConflict, "This session is working in another process. "+
+					"Stop it before deleting it.")
+			}
+			return nil, err
+		}
+		return map[string]any{"ok": true}, nil
+	}
+	return nil, apiErr(http.StatusNotFound, "Not found.")
+}
+
+// expand is the text a message that starts with a command's name stands for.
+func expand(c *control.Session, text string) string {
+	if !strings.HasPrefix(strings.TrimLeft(text, " \t\r\n"), "/") {
+		return text
+	}
+	if out, ok := usercommands.Expand(c.Cwd, text, trustedSession(c), pageCommands); ok {
+		return out
+	}
+	return text
+}
+
+// pictures are images kept with the session, by name, to send again.
+func pictures(c *control.Session, names any) ([]control.Image, error) {
+	list, _ := names.([]any)
+	var out []control.Image
+	for i, n := range list {
+		if i == control.ImagesMax {
+			break
+		}
+		name := fmt.Sprint(n)
+		data, err := os.ReadFile(filepath.Join(c.Dir, "images", name))
+		if !picture.MatchString(name) || err != nil {
+			return nil, apiErr(http.StatusNotFound, "An image of that message is no longer there.")
+		}
+		out = append(out, control.Image{Name: name, Data: data})
+	}
+	return out, nil
+}
+
+// setFlag pins a session or archives it, in its session.json.
+func setFlag(dir, name string, on bool) error {
+	path := filepath.Join(dir, "session.json")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	doc, err := config.ParseDoc(raw)
+	if err != nil {
+		return err
+	}
+	if on {
+		_ = doc.Set(name, true)
+	} else {
+		doc.Delete(name)
+	}
+	if name == "archived" && on {
+		doc.Delete("pinned") // an archived session is out of the list, pins too
+	}
+	out, err := home.FormatJSON(doc.Bytes(), true) // ASCII, as session.json is written
+	if err != nil {
+		return err
+	}
+	return home.WriteFile(path, out, home.ModeFile)
+}

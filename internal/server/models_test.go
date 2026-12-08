@@ -77,7 +77,14 @@ func TestModelsAreListedFromTheServiceAndItsFailureIsOnlyACategory(t *testing.T)
 	if _, ok := out["efforts"].(map[string]any)["m2"]; !ok {
 		t.Fatalf("efforts: %v", out)
 	}
+	// the list fetched is shown at once from now on; a list not fetched before is asked for
 	status.Store(401)
+	if st, out = c.request("/api/models", nil); st != 200 || len(out["models"].([]any)) != 2 {
+		t.Fatalf("kept list: %d %v", st, out)
+	}
+	modelsMu.Lock()
+	clear(modelsSeen)
+	modelsMu.Unlock()
 	st, out = c.request("/api/models", nil)
 	if st != 502 || out["code"] != "discovery_unauthorized" || strings.Contains(out["error"].(string), "sk-123") {
 		t.Fatalf("401: %d %v", st, out)

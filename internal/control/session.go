@@ -89,6 +89,7 @@ type Session struct {
 	saidAt    int
 	turnTools int
 	tail      *tailer
+	journal   int64 // how much of the journal this process has accounted for
 
 	// shared, under mu
 	mu             sync.Mutex
@@ -100,6 +101,8 @@ type Session struct {
 	doing          Event
 	transport      Event
 	askedAt        float64
+	elsewhere      bool // another process runs a turn of this session
+	elsewhereSince any
 	suggestionTurn any
 	pending        map[string]any
 	shellCancel    context.CancelFunc
@@ -140,7 +143,10 @@ func Open(dir, cwd string) (*Session, error) {
 	s.attachHooks(workdir)
 	s.Events.onEmit = s.track
 	s.refresh()
+	s.elsewhere = s.lockedElsewhere()
+	s.journal = journalSize(dir)
 	go s.run()
+	go s.watch()
 	return s, nil
 }
 
@@ -352,6 +358,8 @@ func (s *Session) State() Event {
 	var since any
 	if s.busy {
 		since = s.askedAt
+	} else if s.elsewhere {
+		since = s.elsewhereSince
 	}
 	waitingOut := make([]waiting, len(s.waiting))
 	copy(waitingOut, s.waiting)
@@ -382,7 +390,7 @@ func (s *Session) State() Event {
 	return Event{
 		"id": filepath.Base(s.Dir), "title": info.Title, "cwd": s.Cwd, "busy": s.busy, "project": project,
 		"stopping": s.stopping, "retry": nilEvent(s.retry), "transport_notice": nilEvent(s.transport),
-		"elsewhere": false, "pinned": info.Raw.Get("pinned").Bool(), "archived": info.Raw.Get("archived").Bool(),
+		"elsewhere": s.elsewhere && !s.busy, "pinned": info.Raw.Get("pinned").Bool(), "archived": info.Raw.Get("archived").Bool(),
 		"model": value(cfg.Get("model")), "reasoning_effort": value(cfg.Get("reasoning_effort")),
 		"efforts": efforts, "compaction": value(cfg.Get("compaction")),
 		"progress_updates": cfg.Get("progress_updates").Type == gjson.True,
@@ -473,6 +481,13 @@ func (s *Session) send(text string, images []Image, mode string) (string, error)
 		}
 		s.Emit(Event{"type": "queue_changed", "state": s.State()})
 		return "queued", nil
+	}
+	if s.lockedElsewhere() {
+		s.mu.Lock()
+		s.elsewhere = true
+		s.mu.Unlock()
+		return "", refuse("The model is working on this session in another Freehand window or terminal. " +
+			"Your message stays in the input: send it once that turn is done.")
 	}
 	if problem := session.CredentialsProblem(s.ag.Config()); problem != "" {
 		return "", &Error{Msg: problem}
@@ -609,6 +624,9 @@ func (s *Session) Edit(fn func(a *agent.Agent) error) error {
 type turnResult struct {
 	ok          bool
 	interrupted Event
+	// end is the turn's turn_end, sent by the actor right before idle so that
+	// nothing reads the turn as over while the session is still busy.
+	end Event
 }
 
 // startTurn hands the agent to a new turn goroutine; the actor calls it.
@@ -663,14 +681,15 @@ func (s *Session) turn(ctx context.Context, text string, images []Image) turnRes
 	case err != nil && ctx.Err() != nil:
 		return turnResult{interrupted: s.interrupted(commitID)}
 	case errors.Is(err, agent.ErrSessionBusy):
-		s.Emit(Event{"type": "turn_end", "status": "error", "not_sent": []string{asked}, "give_back": []string{asked},
-			"summary": "The model is working on this session in another Freehand window or terminal; " +
-				"your message was not sent."})
-		return turnResult{}
+		s.mu.Lock()
+		s.elsewhere = true
+		s.mu.Unlock()
+		return turnResult{end: Event{"type": "turn_end", "status": "error", "not_sent": []string{asked},
+			"give_back": []string{asked}, "summary": "The model is working on this session in another Freehand " +
+				"window or terminal; your message was not sent."}}
 	case err != nil:
 		s.reportChanges(commitID)
-		s.Emit(Event{"type": "turn_end", "status": "error", "summary": err.Error()})
-		return turnResult{}
+		return turnResult{end: Event{"type": "turn_end", "status": "error", "summary": err.Error()}}
 	}
 	s.reportChanges(commitID)
 	shown := summary
@@ -680,7 +699,7 @@ func (s *Session) turn(ctx context.Context, text string, images []Image) turnRes
 	elapsed := float64(time.Since(t0).Milliseconds()/100) / 10
 	s.markOutcome(status, summary)
 	s.refresh()
-	s.Emit(Event{"type": "turn_end", "status": status, "summary": shown, "elapsed_s": elapsed})
+	end := Event{"type": "turn_end", "status": status, "summary": shown, "elapsed_s": elapsed}
 	runHookEvent("post_turn", []tool.Field{{Key: "session", Value: filepath.Base(s.Dir)}, {Key: "cwd", Value: s.Cwd},
 		{Key: "status", Value: status}, {Key: "elapsed_s", Value: elapsed}}, s.Cwd, false)
 	ok := status == agent.StatusReplied || status == agent.StatusDone
@@ -694,7 +713,7 @@ func (s *Session) turn(ctx context.Context, text string, images []Image) turnRes
 	if title {
 		go s.name()
 	}
-	return turnResult{ok: ok}
+	return turnResult{ok: ok, end: end}
 }
 
 // interrupted closes a stopped turn: what the person read of a reply stays in
@@ -765,8 +784,16 @@ func (s *Session) afterTurn(res turnResult) {
 	if res.interrupted != nil {
 		s.giveBack(res.interrupted)
 	}
+	ended := false
+	end := func() {
+		if res.end != nil && !ended {
+			s.Emit(res.end)
+			ended = true
+		}
+	}
 	if res.ok {
 		if next := s.nextWaiting(); next != nil {
+			end()
 			s.Emit(Event{"type": "user", "text": next.Text, "images": len(next.data), "queue_id": next.ID,
 				"n": len(asked(s.Dir))})
 			s.startTurn(next.Text, next.data)
@@ -774,6 +801,7 @@ func (s *Session) afterTurn(res turnResult) {
 		}
 	}
 	if len(s.deferred) > 0 {
+		end()
 		texts := []string{}
 		imgs := []map[string]any{}
 		for _, d := range s.deferred {
@@ -783,6 +811,7 @@ func (s *Session) afterTurn(res turnResult) {
 		s.Emit(Event{"type": "returned", "texts": texts, "images": imgs})
 	}
 	s.deferred = nil
+	s.mine()
 	s.mu.Lock()
 	s.busy, s.stopping = false, false
 	s.queued, s.waiting = nil, nil
@@ -799,6 +828,7 @@ func (s *Session) afterTurn(res turnResult) {
 	if problem != "" {
 		idle["problem"] = problem
 	}
+	end()
 	s.Emit(idle)
 }
 

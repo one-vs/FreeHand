@@ -193,6 +193,9 @@ func (s *Server) get(w http.ResponseWriter, r *http.Request, p []string) error {
 		writeJSON(w, http.StatusOK, map[string]any{"hits": s.archivedRows(path, query["no_project"] == "1")})
 	case len(p) >= 2 && p[0] == "api" && p[1] == "mcp":
 		if s.MCP == nil {
+			if len(p) == 4 && p[3] == "tools" {
+				return mcpTools(w, p[2])
+			}
 			return apiErr(http.StatusNotFound, "Not found.")
 		}
 		s.MCP.ServeHTTP(w, r)
@@ -413,6 +416,8 @@ func (s *Server) post(p []string, data map[string]any) (any, error) {
 			return nil, err
 		}
 		return s.settingsAt(data)
+	case eq(p, "api", "mcp"):
+		return s.mcpSave(data)
 	case eq(p, "api", "provider"):
 		service, _ := data["service"].(string)
 		if err := useService(service); err != nil {

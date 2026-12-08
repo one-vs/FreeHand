@@ -73,37 +73,31 @@ func diffRows(d snapshots.DiffResult) []map[string]any {
 // Changes is a diff of the working folder: between two checkpoints of a turn,
 // or (with neither) since the person's last message.
 func (s *Session) Changes(commit, to string) (Event, error) {
-	var out Event
-	err := s.do(func() {
-		if off := s.snaps.Disabled; off != "" {
-			out = Event{"off": off, "files": []any{}, "patch": "", "label": ""}
-			return
-		}
-		label := ""
-		if commit == "" {
-			entries := s.snaps.Entries()
-			if len(entries) == 0 {
-				out = Event{"files": []any{}, "patch": "", "label": ""}
-				return
-			}
-			commit, label = entries[len(entries)-1].Commit, entries[len(entries)-1].Label
-		}
-		d, err := s.snaps.Diff(commit, to, 400_000, "")
-		if err != nil {
-			out = nil
-			return
-		}
-		out = Event{"commit": d.Commit, "to": d.To, "files": diffRows(d), "patch": d.Patch, "cut": d.Cut,
-			"label": label}
-	})
-	if err != nil {
+	// Only the snapshots come from the actor: a diff of a large folder takes a
+	// while, and the end of a turn must not wait behind it.
+	var snaps *snapshots.Snapshots
+	off := ""
+	if err := s.do(func() { snaps, off = s.snaps, s.snaps.Disabled }); err != nil {
 		return nil, err
 	}
-	if out == nil {
+	if off != "" {
+		return Event{"off": off, "files": []any{}, "patch": "", "label": ""}, nil
+	}
+	label := ""
+	if commit == "" {
+		entries := snaps.Entries()
+		if len(entries) == 0 {
+			return Event{"files": []any{}, "patch": "", "label": ""}, nil
+		}
+		commit, label = entries[len(entries)-1].Commit, entries[len(entries)-1].Label
+	}
+	d, err := snaps.Diff(commit, to, 400_000, "")
+	if err != nil {
 		return nil, &Error{Msg: "The saved checkpoint for these changes could not be read, so they cannot be shown " +
 			"here. The Git panel still shows the folder's uncommitted changes."}
 	}
-	return out, nil
+	return Event{"commit": d.Commit, "to": d.To, "files": diffRows(d), "patch": d.Patch, "cut": d.Cut,
+		"label": label}, nil
 }
 
 // Undo puts the files back as they were before the person's last message; the
@@ -275,14 +269,19 @@ func (s *Session) RewindPreview(n int) (Event, error) {
 			out = Event{"files": []any{}, "off": off}
 			return nil
 		}
-		d, err := snaps.Diff(*rec.Commit, "", 0, "")
-		if err != nil {
-			out = Event{"files": []any{}, "off": err.Error()}
+		rows, err := snaps.PreviewRestoreTo(*rec.Commit)
+		var se *snapshots.Error
+		if errors.As(err, &se) {
+			out = Event{"files": []any{}, "off": se.Msg}
 			return nil
 		}
-		files := diffRows(d)
-		for _, f := range files {
-			f["kept"], f["conflict"] = false, false
+		if err != nil {
+			return err
+		}
+		files := make([]any, len(rows))
+		for i, r := range rows {
+			files[i] = map[string]any{"path": r.Path, "status": r.Status, "kept": r.Kept, "conflict": r.Conflict,
+				"binary": r.Binary, "added": r.Added, "deleted": r.Deleted}
 		}
 		out = Event{"files": files}
 		return nil

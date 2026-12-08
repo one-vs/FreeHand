@@ -225,7 +225,7 @@ func modelsFor(cfg *config.Doc) (map[string]any, error) {
 	models := savedModels(cfg)
 	if models == nil {
 		var err error
-		if models, err = fetchModels(cfg); err != nil {
+		if models, err = modelsNow(cfg); err != nil {
 			return nil, discoveryFail(err)
 		}
 	}
@@ -346,7 +346,7 @@ func (s *Server) connectionModels(data map[string]any) (any, error) {
 	if err != nil {
 		return nil, benchErr(err)
 	}
-	names, err := fetchModels(cfg)
+	names, err := listModels(cfg)
 	if err != nil {
 		code, msg := discoveryError(err)
 		return nil, benchFailCode(http.StatusBadGateway, msg, "discovery_"+code)

@@ -461,6 +461,10 @@ func intArg(v any, def int) int {
 	switch x := v.(type) {
 	case float64:
 		return int(x)
+	case int:
+		return x
+	case int64:
+		return int(x)
 	case string:
 		if n, ok := digits(x); ok {
 			return int(n)

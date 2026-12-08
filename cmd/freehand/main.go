@@ -11,6 +11,7 @@ import (
 	"os/signal"
 	"runtime"
 	"strings"
+	"sync"
 
 	"github.com/one-vs/freehand-go/internal/agent"
 	"github.com/one-vs/freehand-go/internal/config"
@@ -70,6 +71,29 @@ func (a *app) errorf(format string, v ...any) { fmt.Fprintf(a.stderr, format+"\n
 
 func (a *app) printf(format string, v ...any) { fmt.Fprintf(a.stdout, format+"\n", v...) }
 
+// lockedWriter makes each Write whole and safe to call from several goroutines.
+type lockedWriter struct {
+	mu sync.Mutex
+	w  io.Writer
+}
+
+func (l *lockedWriter) Write(p []byte) (int, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.w.Write(p)
+}
+
+// locked wraps w in a lockedWriter once; nil stays nil.
+func locked(w io.Writer) io.Writer {
+	if w == nil {
+		return nil
+	}
+	if _, ok := w.(*lockedWriter); ok {
+		return w
+	}
+	return &lockedWriter{w: w}
+}
+
 // valueOptions take a value; firstMessage skips it.
 var valueOptions = map[string]bool{"-p": true, "--print": true, "--model": true, "--effort": true, "--provider": true,
 	"--api-base": true, "--api-key-env": true, "--workspace": true}
@@ -106,6 +130,8 @@ func (a *app) main(argv []string) int {
 	if a.in == nil {
 		a.in = newLineReader(a.stdin)
 	}
+	// Swarm agents report progress from their own goroutines.
+	a.stdout, a.stderr = locked(a.stdout), locked(a.stderr)
 	root := a.parser()
 	a.root = root
 	if len(argv) > 0 && argv[0] == "mcp" && !(len(argv) > 1 && (argv[1] == "-h" || argv[1] == "--help")) {

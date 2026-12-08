@@ -135,3 +135,34 @@ func TestSwarmJobsFromSettings(t *testing.T) {
 		}
 	}
 }
+
+// TestLockedWriterKeepsLinesWhole: progress lines written by many goroutines at
+// once (as swarm agents do through errorf) arrive whole and without a race.
+func TestLockedWriterKeepsLinesWhole(t *testing.T) {
+	var buf bytes.Buffer
+	a := &app{stdout: io.Discard, stderr: &buf}
+	a.stdout, a.stderr = locked(a.stdout), locked(a.stderr)
+	if locked(a.stderr) != a.stderr {
+		t.Fatal("a second wrap nests the writer")
+	}
+	var wg sync.WaitGroup
+	for i := range 32 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for range 50 {
+				a.errorf("swarm: agent %d started: %s", i, strings.Repeat("x", 40))
+			}
+		}()
+	}
+	wg.Wait()
+	lines := strings.Split(strings.TrimSuffix(buf.String(), "\n"), "\n")
+	if len(lines) != 32*50 {
+		t.Fatalf("%d lines, want %d", len(lines), 32*50)
+	}
+	for _, l := range lines {
+		if !strings.HasPrefix(l, "swarm: agent ") || !strings.HasSuffix(l, strings.Repeat("x", 40)) {
+			t.Fatalf("broken line %q", l)
+		}
+	}
+}

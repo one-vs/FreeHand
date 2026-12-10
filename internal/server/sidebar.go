@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/one-vs/freehand-go/internal/agent"
 	"github.com/one-vs/freehand-go/internal/config"
@@ -333,8 +334,7 @@ func (s *Server) search(q string, limit int) []map[string]any {
 			if line == "" {
 				continue
 			}
-			lower := strings.ToLower(line)
-			at := strings.Index(lower, needle)
+			at := foldIndex(line, needle)
 			start := max(0, at-40)
 			end := min(len(line), at+80)
 			// keep whole characters
@@ -360,6 +360,26 @@ func (s *Server) search(q string, limit int) []map[string]any {
 }
 
 func utf8Start(b byte) bool { return b&0xC0 != 0x80 }
+
+// foldIndex is the byte offset in s where needle (in lower case) starts when s
+// is compared in lower case, or -1. The offset is in s itself: a letter's lower
+// case can take more or fewer bytes than the letter.
+func foldIndex(s, needle string) int {
+	var lower strings.Builder
+	var from []int // offset in s of each byte of lower
+	for i, r := range s {
+		n := lower.Len()
+		lower.WriteRune(unicode.ToLower(r))
+		for ; n < lower.Len(); n++ {
+			from = append(from, i)
+		}
+	}
+	k := strings.Index(lower.String(), needle)
+	if k < 0 {
+		return -1
+	}
+	return from[k]
+}
 
 // saidLine is the first line of the person's messages or the replies with needle in it.
 func saidLine(dir, needle string) string {

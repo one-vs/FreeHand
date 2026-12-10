@@ -720,7 +720,7 @@ func (s *Server) saveAs(action string, data map[string]any) (any, error) {
 	pst, err := os.Stat(filepath.Dir(target))
 	need(err == nil && pst.IsDir(), "The destination's parent folder does not exist.")
 	rel, rerr := filepath.Rel(source, target)
-	need(!samePath(target, source) && (rerr != nil || strings.HasPrefix(rel, "..")),
+	need(!samePath(target, source) && (rerr != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator))),
 		"Choose a destination outside the source.")
 	if action == "promote" {
 		info, _ := session.ReadInfo(c.Dir)

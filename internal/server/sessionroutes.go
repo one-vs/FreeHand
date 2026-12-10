@@ -221,7 +221,7 @@ func filePreview(p string) (map[string]any, error) {
 	if int64(len(data)) > limit {
 		return nil, withFile(413, "This file grew beyond the preview limit. Download it instead.", info)
 	}
-	text := strings.TrimPrefix(string(data), "Feff")
+	text := strings.TrimPrefix(string(data), "\ufeff")
 	if !utf8.ValidString(text) || strings.ContainsFunc(text, func(r rune) bool {
 		return r < 32 && !strings.ContainsRune("\n\r\t\f", r)
 	}) {

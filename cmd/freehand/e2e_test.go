@@ -151,14 +151,8 @@ func TestREPLPiped(t *testing.T) {
 	}
 }
 
-func TestStubsAndVersion(t *testing.T) {
+func TestVersionAndBadEffort(t *testing.T) {
 	e := newEnv(t)
-	for _, c := range []string{"trace", "skills", "stats", "update", "check"} {
-		rc, _, errs := e.run(t, "", c)
-		if rc != 2 || !strings.Contains(errs, "not implemented yet") {
-			t.Errorf("%s: rc=%d err=%q", c, rc, errs)
-		}
-	}
 	if rc, out, _ := e.run(t, "", "--version"); rc != 0 || !strings.HasPrefix(out, "freehand ") {
 		t.Errorf("--version %d %q", rc, out)
 	}

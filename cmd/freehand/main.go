@@ -214,13 +214,6 @@ func unknownSettings() []string {
 	return out
 }
 
-func notImplemented(a *app, name string) func(*args) int {
-	return func(*args) int {
-		a.errorf("freehand %s: not implemented yet", name)
-		return 2
-	}
-}
-
 func (a *app) parser() *command {
 	root := &command{name: "freehand", subDest: "command", description: "An agent harness that leaves the decisions to " +
 		"the model. Run without a command for an interactive session in the current directory."}
@@ -322,9 +315,9 @@ func (a *app) parser() *command {
 		help: "rebuild every request and check it against its hash"})
 	p.add(&option{names: []string{"-o", "--output"}, dest: "output", kind: flagValue,
 		help: "--request: write to this file instead of stdout"})
-	p.run = notImplemented(a, "trace")
+	p.run = a.cmdTrace
 
-	root.sub("skills", "list the skills a session here is told about").run = notImplemented(a, "skills")
+	root.sub("skills", "list the skills a session here is told about").run = a.cmdSkills
 
 	p = root.sub("mcp", "MCP servers: list, add, remove; `tools` and `call` reach one from a command")
 	p.subDest = "action"
@@ -372,11 +365,11 @@ func (a *app) parser() *command {
 		help: "print the address as one JSON line and open nothing (what the desktop app uses)"})
 	p.run = a.cmdWeb
 
-	p = root.sub("stats", "token use: Freehand, and Codex and Claude Code from their local logs")
+	p = root.sub("stats", "token use of Freehand sessions (the logs of other tools are not read)")
 	p.add(&option{names: []string{"--days"}, dest: "days", kind: flagValue, isFloat: true, def: "7",
 		help: "period in days (default 7)"})
-	p.add(&option{names: []string{"--by-model"}, dest: "by_model", kind: flagBool, help: "one row per tool and model"})
-	p.run = notImplemented(a, "stats")
+	p.add(&option{names: []string{"--by-model"}, dest: "by_model", kind: flagBool, help: "one row per model"})
+	p.run = a.cmdStats
 
 	root.sub("doctor", "offline environment and security self-check (no API calls)").run = a.cmdDoctor
 
@@ -387,7 +380,8 @@ func (a *app) parser() *command {
 		help: "show what would be removed without deleting anything"})
 	p.run = a.cmdGC
 
-	root.sub("update", "upgrade Freehand to the latest release").run = notImplemented(a, "update")
+	root.sub("update", "replace this program with the latest release's build for this system, checked against "+
+		"the release's SHA256SUMS").run = a.cmdUpdate
 
 	var checkServices []string
 	for _, s := range config.Services {
@@ -406,7 +400,7 @@ func (a *app) parser() *command {
 		help: "model slug (default: preset model, or gpt-6.1-sol on ChatGPT)"})
 	p.add(&option{names: []string{"--effort"}, dest: "effort", kind: flagValue, def: "low",
 		choices: []string{"low", "medium", "high"}, help: "reasoning effort (default low)"})
-	p.run = notImplemented(a, "check")
+	p.run = a.cmdCheck
 
 	p = root.sub("swarm", "run several agents in parallel on one repository, each in its own worktree")
 	p.add(&option{names: []string{"--plan"}, dest: "plan", kind: flagValue, metavar: "FILE", help: "the plan every agent shares"})

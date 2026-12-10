@@ -16,6 +16,7 @@ import (
 
 	"github.com/one-vs/freehand-go/internal/auth"
 	"github.com/one-vs/freehand-go/internal/config"
+	"github.com/one-vs/freehand-go/internal/export"
 	"github.com/one-vs/freehand-go/internal/home"
 	"github.com/one-vs/freehand-go/internal/session"
 	"github.com/tidwall/gjson"
@@ -495,11 +496,15 @@ func (a *app) cmdSessions(args *args) int {
 			out := args.str("output")
 			html := args.flag("html") || strings.HasSuffix(strings.ToLower(out), ".html") ||
 				strings.HasSuffix(strings.ToLower(out), ".htm")
+			var text string
 			if html {
-				a.errorf("Export as a web page is not available yet; export Markdown instead (-o FILE.md).")
-				return 2
+				text = export.HTML(d)
+				if out == "" {
+					text = strings.TrimSuffix(text, "\n")
+				}
+			} else {
+				text = session.ExportMarkdown(d, 0)
 			}
-			text := session.ExportMarkdown(d, 0)
 			if out != "" {
 				if err := os.WriteFile(out, []byte(text), 0o644); err != nil {
 					a.errorf("%v", err)

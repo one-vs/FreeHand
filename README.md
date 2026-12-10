@@ -132,16 +132,18 @@ subcommands.
 | `freehand logout [SERVICE]` | revoke and remove the ChatGPT sign-in, or remove a saved key (`--key-env NAME`) |
 | `freehand status` | the sign-in, the saved and environment API keys, the provider of new sessions |
 | `freehand models` | the models you can use (`--provider` to ask another provider); `--sync` refreshes context windows and prices in `models.json` from the model catalog (`--catalog-url` or the key `model_catalog_url`) |
-| `freehand sessions [list\|export\|rm] [ID]` | list the sessions of this folder (`--all`: every folder; `--limit N`), export one as Markdown (`-o FILE` writes a file; `--html` is listed but answers that a web page export is not available yet), delete one (`-y`: do not ask) |
+| `freehand sessions [list\|export\|rm] [ID]` | list the sessions of this folder (`--all`: every folder; `--limit N`), export one as Markdown, or with `--html` as a self-contained web page (`-o FILE` writes a file; a name ending in `.html` or `.htm` chooses the web page), delete one (`-y`: do not ask) |
+| `freehand trace [ID]` | what each model call of a session (default: the latest one in this folder) was sent and got back, from its call trace: one row per request with its turn, items, new items and outcome, and the context edits between them; `--request N` prints request N exactly as it was sent (indented JSON; `-o FILE` writes it to a file and says if it does not match the recorded hash); `--verify` rebuilds every request and checks it against its hash (exit 1 if one does not match) |
+| `freehand skills` | the skills a session started here is told about (name, description, file); with none, the folders they are looked for in. In a folder you have not trusted the project's own skills are left out, and it says so |
 | `freehand mcp list\|add\|remove\|tools\|call` | your MCP servers: `add NAME -- COMMAND [ARGS...]` or `add NAME --url URL`, `remove NAME`, `tools NAME [TOOL]` lists a server's tools or shows one, `call NAME TOOL '{"key": "value"}'` calls one (`-` reads the JSON from stdin) |
 | `freehand acp` | an ACP v1 agent over stdio, for editors and other clients |
 | `freehand web` | the interface in a browser (see [Web interface](#web-interface-and-desktop-app)) |
+| `freehand stats` | token use of Freehand sessions used in the last `--days N` days (default 7): sessions, model calls, input, cached share, output and the cost each session recorded; `--by-model` gives one row per model. A session whose model has no known price adds `+ unpriced`. Only Freehand's own sessions are counted: the logs of other tools are not read |
 | `freehand doctor` | offline environment and security self-check |
 | `freehand gc` | reclaim disk space under the home folder (old trash, orphan traces, snapshots); `--days N` (default 30), `--dry-run` |
+| `freehand update` | looks up the latest stable release of `one-vs/FreeHand` on GitHub; if it is newer than this program, downloads its `freehand-<os>-<arch>` (`.exe` on Windows), checks it against the release's `SHA256SUMS` and puts it in place of the running program (on Windows the old file is kept as `freehand.exe.old` until the next update). Nothing is replaced when the release has no file for this system, the checksum does not match or the download fails (exit 1) |
+| `freehand check [SERVICE]` | a live check of the provider of new sessions, a service preset (`gemini`, `deepseek`, ...) or the ChatGPT sign-in: lists the models, then runs a tiny agent task in a temporary folder (the model is asked to run one bash command and reply with its output) and prints a ✓ or ✗ line each for the model list, the run, streaming, the bash call and the second request after the tool result, then the tokens used. `--provider`, `--api-base`, `--api-key-env`, `--model` and `--effort` (default `low`) choose what is checked. It sends a few small requests to the service; no session is kept. Exit 0 when every check passed, 1 otherwise |
 | `freehand swarm` | several agents in parallel on one repository (see [Swarm](#swarm)) |
-
-`trace`, `skills`, `stats`, `update` and `check` are listed in the help but not
-implemented: they print `not implemented yet` and exit with status 2.
 
 Exit status: 0 on success, 1 when a run fails, 2 for a usage error or a
 settings file that cannot be used, 130 when a run is interrupted.
@@ -302,7 +304,7 @@ session's `config.json` for that session.
 | `shell` | string | "auto" | session | shell of the bash tool: auto, bash, pwsh or powershell |
 | `bash_timeout_s` | number | 120 | settings, session | seconds before a command is killed, unless the call gives its own timeout |
 | `tool_output_max_chars` | number | 40000 | session | a longer tool result is cut in the middle in the transcript; the full text is kept under log/outputs/ |
-| `image_max_bytes` | number | 4000000 | session | written to new session configs; images are limited to 4,000,000 bytes whatever its value |
+| `image_max_bytes` | number | 4000000 | session | the largest image, in bytes, a message from the web page may carry |
 | `shell_environment_policy` | object or null | null (all variables) | settings, session | which environment variables commands get |
 | `shell_environment_policy.inherit` | string | "all" | settings, session | all, core or none: the variables to start from |
 | `shell_environment_policy.ignore_default_excludes` | bool | true | settings, session | false drops variables named like *KEY*, *SECRET* or *TOKEN* |

@@ -127,7 +127,7 @@ func TestRefreshModelsReportsFailuresAndWritesNothing(t *testing.T) {
 		name, want string
 		h          http.HandlerFunc
 	}{
-		{"status", "HTTP 503", func(w http.ResponseWriter, r *http.Request) { http.Error(w, "down", 503) }},
+		{"status", "HTTP 503", func(w http.ResponseWriter, r *http.Request) { http.Error(w, "down", http.StatusServiceUnavailable) }},
 		{"not json", "did not answer with JSON", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("<html>")) }},
 	} {
 		t.Run(c.name, func(t *testing.T) {

@@ -10,16 +10,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-func alive(pid int) bool {
-	h, err := windows.OpenProcess(windows.SYNCHRONIZE, false, uint32(pid))
-	if err != nil {
-		return false
-	}
-	defer windows.CloseHandle(h)
-	ev, _ := windows.WaitForSingleObject(h, 0)
-	return ev == uint32(windows.WAIT_TIMEOUT)
-}
-
 // descendantAlive reports whether pid is held by a live process created
 // before killAt, the earliest moment the kill could have begun. A process
 // created at or after killAt only reuses the number of a process that is

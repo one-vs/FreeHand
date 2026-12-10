@@ -369,6 +369,7 @@ func TestKillTree(t *testing.T) {
 	req := request(t, "sleep 1000 & "+pid+"; sleep 1000 & "+pid+"; sleep 1000")
 	req.Timeout = float64(1)
 	r, err := Bash(context.Background(), req)
+	diagStart := time.Now() // the kill is done
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -386,8 +387,7 @@ func TestKillTree(t *testing.T) {
 	time.Sleep(2 * time.Second)
 	for _, p := range pids {
 		if alive(p) {
-			t.Errorf("descendant %d still alive", p)
-			killPid(p)
+			t.Errorf("descendant %d still alive: %s", p, diagPid(p, diagStart))
 		}
 	}
 	if runtime.GOOS == "windows" {

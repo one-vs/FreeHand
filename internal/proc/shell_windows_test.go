@@ -78,6 +78,7 @@ func TestKillTreePowerShell(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
 	text, _, killed := runPowerShell(t, ctx, sh, child+child+"Start-Sleep 1000")
+	diagStart := time.Now() // the kill is done
 	if !killed {
 		t.Fatalf("not killed: %q", text)
 	}
@@ -92,8 +93,7 @@ func TestKillTreePowerShell(t *testing.T) {
 	time.Sleep(2 * time.Second)
 	for _, p := range pids {
 		if alive(p) {
-			t.Errorf("descendant %d still alive", p)
-			killPid(p)
+			t.Errorf("descendant %d still alive: %s", p, diagPid(p, diagStart))
 		}
 	}
 }

@@ -5,6 +5,8 @@ package desktop
 
 import (
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sync"
@@ -47,24 +49,34 @@ func (s *Store) path() string { return filepath.Join(s.dir, "state.json") }
 func (s *Store) Read() State {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.read()
-}
-
-func (s *Store) read() State {
-	var st State
-	raw, err := home.ReadFile(s.path())
-	if err == nil {
-		_ = json.Unmarshal(raw, &st)
-	}
+	st, _ := s.read()
 	return st
 }
 
-// Update changes the kept state with fn; a failure to write is not worth
-// stopping for.
+// read is the kept state: an empty one when there is no file or it is not
+// valid, an error when the file is there but cannot be read.
+func (s *Store) read() (State, error) {
+	var st State
+	raw, err := home.ReadFile(s.path())
+	if errors.Is(err, fs.ErrNotExist) {
+		return st, nil
+	}
+	if err != nil {
+		return st, err
+	}
+	_ = json.Unmarshal(raw, &st)
+	return st, nil
+}
+
+// Update changes the kept state with fn; a failure to read or write is not
+// worth stopping for, and a state that could not be read is not written over.
 func (s *Store) Update(fn func(*State)) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	st := s.read()
+	st, err := s.read()
+	if err != nil {
+		return
+	}
 	fn(&st)
 	raw, err := json.Marshal(st)
 	if err != nil {

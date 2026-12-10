@@ -3,6 +3,7 @@ package desktop
 import (
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -25,12 +26,25 @@ func recoveryKey(k string) bool {
 
 // Read is the kept changes; none when there is no valid file.
 func (r Recovery) Read() map[string]any {
+	out, _ := r.read()
+	return out
+}
+
+// read is the kept changes: none when there is no file or it is not valid, an
+// error when the file is there but cannot be read.
+func (r Recovery) read() (map[string]any, error) {
 	out := map[string]any{}
 	raw, err := home.ReadFile(r.Path)
-	if err != nil || json.Unmarshal(raw, &out) != nil || out == nil {
-		return map[string]any{}
+	if errors.Is(err, fs.ErrNotExist) {
+		return out, nil
 	}
-	return out
+	if err != nil {
+		return out, err
+	}
+	if json.Unmarshal(raw, &out) != nil || out == nil {
+		return map[string]any{}, nil
+	}
+	return out, nil
 }
 
 func (r Recovery) write(data map[string]any) error {
@@ -49,7 +63,10 @@ func (r Recovery) write(data map[string]any) error {
 
 // Save merges changes into the kept copy; object values merge one level deep.
 func (r Recovery) Save(changes map[string]any) error {
-	data := r.Read()
+	data, err := r.read()
+	if err != nil {
+		return err
+	}
 	for k, v := range changes {
 		if !recoveryKey(k) || len(k) > 200 {
 			return errors.New("invalid UI preference key")
@@ -72,7 +89,10 @@ func (r Recovery) Save(changes map[string]any) error {
 
 // Ack drops what the service has taken, unless it has changed since.
 func (r Recovery) Ack(changes map[string]any) error {
-	data := r.Read()
+	data, err := r.read()
+	if err != nil {
+		return err
+	}
 	for k, v := range changes {
 		obj, isObj := v.(map[string]any)
 		kept, keptObj := data[k].(map[string]any)

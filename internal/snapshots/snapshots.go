@@ -25,6 +25,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -354,17 +355,30 @@ func clipStr(s string, n int) string {
 	return s
 }
 
-// Entries are the session's checkpoints, oldest first.
+// Entries are the session's checkpoints, oldest first; none when the list
+// cannot be read.
 func (s *Snapshots) Entries() []Entry {
+	out, _ := s.entries()
+	return out
+}
+
+// entries reads the list of checkpoints: none when there is no list yet or it
+// is not valid JSON, an error when the file is there but cannot be read (held
+// by another program past the wait of home.ReadFile). What changes the list
+// reads it through here, so a list it could not read is never saved over.
+func (s *Snapshots) entries() ([]Entry, error) {
 	raw, err := home.ReadFile(s.Index)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
 	if err != nil {
-		return nil
+		return nil, &Error{"the list of checkpoints cannot be read: " + err.Error()}
 	}
 	var out []Entry
 	if json.Unmarshal(raw, &out) != nil {
-		return nil
+		return nil, nil
 	}
-	return out
+	return out, nil
 }
 
 func (s *Snapshots) save(entries []Entry) error {
@@ -385,7 +399,10 @@ func (s *Snapshots) save(entries []Entry) error {
 // Drop forgets the latest checkpoints, keeping the first n.
 func (s *Snapshots) Drop(n int) error {
 	return s.locked(func() error {
-		e := s.Entries()
+		e, err := s.entries()
+		if err != nil {
+			return err
+		}
 		if n < len(e) {
 			e = e[:n]
 		}
@@ -598,7 +615,10 @@ func (s *Snapshots) Checkpoint(label string) string {
 		if c, err = s.commit("before: " + clipStr(label, 200)); err != nil {
 			return err
 		}
-		e := s.Entries()
+		e, err := s.entries()
+		if err != nil {
+			return err
+		}
 		e = append(e, Entry{Commit: c, Label: clipStr(label, 200), Time: now(), Owner: filepath.Base(filepath.Dir(s.Index))})
 		return s.save(e)
 	})
@@ -612,7 +632,10 @@ func (s *Snapshots) Checkpoint(label string) string {
 // Finish records the end of a turn, so undo cannot claim later edits as that turn's work.
 func (s *Snapshots) Finish(commit, end string) error {
 	return s.shared(func() error {
-		e := s.Entries()
+		e, err := s.entries()
+		if err != nil {
+			return err
+		}
 		for i := range e {
 			if e[i].Commit == commit {
 				e[i].End, e[i].EndTime = end, now()
@@ -628,7 +651,10 @@ func (s *Snapshots) FinishLast() error {
 		return nil
 	}
 	return s.shared(func() error {
-		e := s.Entries()
+		e, err := s.entries()
+		if err != nil {
+			return err
+		}
 		if len(e) == 0 || e[len(e)-1].End != "" {
 			return nil
 		}
@@ -1037,7 +1063,10 @@ func (s *Snapshots) Undo(requireEnd, force bool) (Entry, []Change, bool, error) 
 	var changes []Change
 	ok := false
 	err := s.locked(func() error {
-		entries := s.Entries()
+		entries, err := s.entries()
+		if err != nil {
+			return err
+		}
 		if len(entries) == 0 {
 			return nil
 		}
@@ -1071,7 +1100,10 @@ func (s *Snapshots) Undo(requireEnd, force bool) (Entry, []Change, bool, error) 
 func (s *Snapshots) RestoreTo(commit string, requireEnd, force bool) ([]Change, error) {
 	var changes []Change
 	err := s.locked(func() error {
-		entries := s.Entries()
+		entries, err := s.entries()
+		if err != nil {
+			return err
+		}
 		at := -1
 		for i, e := range entries {
 			if e.Commit == commit {

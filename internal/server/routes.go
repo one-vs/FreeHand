@@ -27,9 +27,28 @@ import (
 const (
 	// MaxListed is how many projects the sidebar lists, and sessions of each, at first.
 	MaxListed = 60
-	// ImageMax is the largest image a message may carry.
+	// ImageMax is the largest image a message may carry when the session's
+	// image_max_bytes is not set, and the largest image file previewed.
 	ImageMax = 4_000_000
 )
+
+// imageLimit is the largest image a message of a session with this config may
+// carry: its image_max_bytes when that is a positive number, else ImageMax.
+func imageLimit(cfg *config.Doc) int {
+	v := cfg.Get("image_max_bytes")
+	if v.Type != gjson.Number || v.Float() < 1 {
+		return ImageMax
+	}
+	return int(min(v.Float(), float64(BodyMax)))
+}
+
+// sizeText is n bytes as the page says it: whole megabytes as "4 MB".
+func sizeText(n int) string {
+	if n%1_000_000 == 0 {
+		return strconv.Itoa(n/1_000_000) + " MB"
+	}
+	return strconv.Itoa(n) + " bytes"
+}
 
 // picture is the name of an image kept with a session.
 var picture = regexp.MustCompile(`^\d{4}\.(png|jpg|gif|webp)$`)
@@ -480,12 +499,17 @@ func (s *Server) create(cwd string, none bool, worktree any) (*control.Session, 
 		if w["base"] == nil {
 			base = ""
 		}
-		target, err := newWorktree(cwd, w["branch"], base)
+		under, settings, err := worktreeHome()
+		if err != nil {
+			return nil, err
+		}
+		target, err := newWorktree(cwd, w["branch"], base, under)
 		if err != nil {
 			return nil, err
 		}
 		branch, _ := w["branch"].(string)
 		opts.Worktree = &session.Worktree{Project: cwd, Branch: branch, Base: base}
+		opts.Overrides = settings
 		at = target
 	}
 	d, err := session.Create(at, opts)
@@ -521,11 +545,11 @@ func (s *Server) sessionPost(sid, action string, data map[string]any) (any, erro
 				return nil, apiErr(http.StatusBadRequest, "An image could not be read.")
 			}
 			name, _ := m["name"].(string)
-			if len(raw) > ImageMax {
+			if limit := imageLimit(c.Config()); len(raw) > limit {
 				if name == "" {
 					name = "An image"
 				}
-				return nil, apiErr(http.StatusRequestEntityTooLarge, name+" is larger than 4 MB.")
+				return nil, apiErr(http.StatusRequestEntityTooLarge, name+" is larger than "+sizeText(limit)+".")
 			}
 			if name == "" {
 				name = "image"
@@ -603,7 +627,18 @@ func (s *Server) sessionPost(sid, action string, data map[string]any) (any, erro
 		delete(s.sessions, sid)
 		delete(s.open.used, sid)
 		delete(s.open.seq, sid)
+		if s.open.closing == nil {
+			s.open.closing = map[string]chan struct{}{}
+		}
+		gone := make(chan struct{}) // a request meanwhile waits, then finds the folder gone
+		s.open.closing[sid] = gone
 		s.mu.Unlock()
+		defer func() {
+			s.mu.Lock()
+			close(gone)
+			delete(s.open.closing, sid)
+			s.mu.Unlock()
+		}()
 		c.Close()
 		if _, err := session.Trash(c.Dir); err != nil {
 			if errors.Is(err, session.ErrBusy) {
@@ -651,28 +686,17 @@ func pictures(c *control.Session, names any) ([]control.Image, error) {
 
 // setFlag pins a session or archives it, in its session.json.
 func setFlag(dir, name string, on bool) error {
-	path := filepath.Join(dir, "session.json")
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
-	doc, err := config.ParseDoc(raw)
-	if err != nil {
-		return err
-	}
-	if on {
-		_ = doc.Set(name, true)
-	} else {
-		doc.Delete(name)
-	}
-	if name == "archived" && on {
-		doc.Delete("pinned") // an archived session is out of the list, pins too
-	}
-	out, err := home.FormatJSON(doc.Bytes(), true) // ASCII, as session.json is written
-	if err != nil {
-		return err
-	}
-	return home.WriteFile(path, out, home.ModeFile)
+	return session.EditInfo(dir, true, func(doc *config.Doc) error { // ASCII, as session.json is written
+		if on {
+			_ = doc.Set(name, true)
+		} else {
+			doc.Delete(name)
+		}
+		if name == "archived" && on {
+			doc.Delete("pinned") // an archived session is out of the list, pins too
+		}
+		return nil
+	})
 }
 
 // pyStr renders a JSON value the way the page's names are keyed: numbers without a

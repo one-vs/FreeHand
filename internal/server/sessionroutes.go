@@ -613,8 +613,9 @@ func plain(v any) any {
 }
 
 // newWorktree makes a worktree of project's repository on a new branch (from
-// base, else from what is checked out) under the home's worktrees folder.
-func newWorktree(project string, branch any, base string) (string, error) {
+// base, else from what is checked out) under the home's worktrees folder, or
+// under the folder under when it is not "".
+func newWorktree(project string, branch any, base, under string) (string, error) {
 	name, _ := branch.(string)
 	name = strings.TrimSpace(name)
 	if name == "" {
@@ -649,7 +650,10 @@ func newWorktree(project string, branch any, base string) (string, error) {
 	if repo == "" {
 		repo = "repository"
 	}
-	parent := filepath.Join(home.WorktreesPath(), repo)
+	if under == "" {
+		under = home.WorktreesPath()
+	}
+	parent := filepath.Join(under, repo)
 	if err := os.MkdirAll(parent, 0o755); err != nil {
 		return "", err
 	}

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"os/exec"
 	"strconv"
@@ -62,7 +63,7 @@ func ParseHooks(v any) []Hook {
 			}
 			t := defaultHookTimeoutS
 			if raw, ok := x["timeout_s"]; ok {
-				if f, ok := toFloat(raw); ok {
+				if f, ok := toFloat(raw); ok && !math.IsNaN(f) {
 					t = max(1, min(f, maxHookTimeoutS))
 				}
 			}

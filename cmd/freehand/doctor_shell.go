@@ -58,6 +58,7 @@ func (a *app) executorRow(row func(passed *bool, label, detail string), cfg *con
 	if cfg == nil {
 		return
 	}
+	cfg = workspaceConfig(cfg) // the executor keys of config.json, which a new session's config lacks
 	ex, err := agent.NewExecutor(cfg)
 	if err != nil {
 		row(&no, "executor", err.Error())

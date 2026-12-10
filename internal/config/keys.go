@@ -196,7 +196,7 @@ var Keys = []Key{
 	{Path: "tool_output_max_chars", Type: "number", Default: "40000", Where: InSession,
 		Doc: "a longer tool result is cut in the middle in the transcript; the full text is kept under log/outputs/"},
 	{Path: "image_max_bytes", Type: "number", Default: "4000000", Where: InSession,
-		Doc: "written to new session configs; images are limited to 4,000,000 bytes whatever its value"},
+		Doc: "the largest image, in bytes, a message from the web page may carry"},
 	{Path: "shell_environment_policy", Type: "object|null", Default: "null (all variables)", Where: InBoth,
 		Doc: "which environment variables commands get"},
 	{Path: "shell_environment_policy.inherit", Type: "string", Default: `"all"`, Where: InBoth,

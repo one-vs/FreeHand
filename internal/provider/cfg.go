@@ -153,7 +153,12 @@ func secondsToDuration(s float64) time.Duration {
 	return time.Duration(s * float64(time.Second))
 }
 
-// retryAfter reads a Retry-After header: seconds or an HTTP date.
+// RetryAfterMax is the longest wait a server's advice (Retry-After,
+// retry_after_ms) gets; a longer one is cut to it.
+const RetryAfterMax = 10 * time.Minute
+
+// retryAfter reads a Retry-After header: seconds or an HTTP date, at most
+// RetryAfterMax.
 func retryAfter(h http.Header, now time.Time) *time.Duration {
 	raw := h.Get("Retry-After")
 	if raw == "" {
@@ -170,5 +175,6 @@ func retryAfter(h http.Header, now time.Time) *time.Duration {
 	} else {
 		return nil
 	}
+	d = min(d, RetryAfterMax)
 	return &d
 }

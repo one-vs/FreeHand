@@ -623,6 +623,7 @@ func (p *ChatProvider) Call(ctx context.Context, req *Request, sink func(Event))
 			if retry {
 				st.started = false
 				resp, err = send(st)
+				resp, err = p.localEngine(ctx, r, req, st, send, resp, err)
 			}
 		}
 		if resp != nil {
@@ -885,6 +886,9 @@ func chatReadStream(sr *SSEReader, sink func(Event)) (*Response, error) {
 	}
 	if !done && finish == "" {
 		return nil, streamInterrupted("the stream ended before its final chunk")
+	}
+	if !done && !usage.Exists() { // the usage comes after the finishing chunk
+		return nil, streamInterrupted("the stream ended before its usage")
 	}
 	if started {
 		emit("response.reasoning_summary_part.done", "{}")

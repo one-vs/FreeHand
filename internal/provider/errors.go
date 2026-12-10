@@ -45,7 +45,7 @@ func newStreamFailure(code, body string) *StreamFailure {
 	}
 	if ms := e.Get("retry_after_ms"); ms.Exists() {
 		if v, err := parseSeconds(ms.Raw); err == nil {
-			d := secondsToDuration(v / 1000)
+			d := min(secondsToDuration(v/1000), RetryAfterMax)
 			f.RetryAfter = &d
 		}
 	}

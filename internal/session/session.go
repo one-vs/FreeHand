@@ -19,6 +19,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -634,6 +635,19 @@ func Find(prefix string) string {
 
 // SetTitle names a session.
 func SetTitle(d, title string) error {
+	return EditInfo(d, false, func(doc *config.Doc) error { return doc.Set("title", title) })
+}
+
+// infoMu keeps the edits of session.json in this process one at a time: each
+// reads the file, changes keys and writes it whole.
+var infoMu sync.Mutex
+
+// EditInfo reads d's session.json, lets change edit it and writes it back
+// (non-ASCII characters escaped when ascii), while no other edit of a
+// session.json in this process runs.
+func EditInfo(d string, ascii bool, change func(doc *config.Doc) error) error {
+	infoMu.Lock()
+	defer infoMu.Unlock()
 	path := filepath.Join(d, "session.json")
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -643,8 +657,11 @@ func SetTitle(d, title string) error {
 	if err != nil {
 		return err
 	}
-	if err := doc.Set("title", title); err != nil {
+	if err := change(doc); err != nil {
 		return err
+	}
+	if ascii {
+		return writeASCII(path, doc.Bytes())
 	}
 	return WriteJSON(path, doc.Bytes())
 }
@@ -656,7 +673,7 @@ func SetTitle(d, title string) error {
 // message from number rewindUsers on, when >= 0), the message records (or
 // messages when non-nil), images and file snapshots; titled "… (branch)". d is
 // left as it is.
-func Fork(d string, items transcript.Items, messages json.RawMessage, rewindUsers int) (string, error) {
+func Fork(d string, items transcript.Items, messages json.RawMessage, rewindUsers int) (_ string, err error) {
 	src, _ := ReadInfo(d)
 	if items == nil {
 		for _, it := range TranscriptItems(d) {
@@ -677,6 +694,11 @@ func Fork(d string, items transcript.Items, messages json.RawMessage, rewindUser
 	if err != nil {
 		return "", err
 	}
+	defer func() {
+		if err != nil {
+			_ = Remove(nd) // a fork left half made is no session
+		}
+	}()
 	for _, name := range []string{"config.json", "prompt.md", "snapshots.json"} {
 		if err := copyFile(filepath.Join(d, name), filepath.Join(nd, name)); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return "", err
@@ -750,7 +772,10 @@ func Fork(d string, items transcript.Items, messages json.RawMessage, rewindUser
 	if !strings.HasSuffix(title, "(branch)") {
 		title += " (branch)"
 	}
-	return nd, SetTitle(nd, title)
+	if err := SetTitle(nd, title); err != nil {
+		return "", err
+	}
+	return nd, nil
 }
 
 func copyFile(from, to string) error {

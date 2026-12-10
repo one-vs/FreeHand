@@ -94,15 +94,15 @@ func (a *app) runRoot(args *args, first string) int {
 	}
 	if args.has("task") {
 		return a.runPrint(args.str("task"), overrides, args.flag("json"), args.flag("cont"), args.has("resume"),
-			args.str("resume"))
+			args.str("resume"), args.flag("fork"))
 	}
 	return a.runInteractive(args, overrides, first)
 }
 
 // runPrint is a headless run: one task, activity on stderr, the model's final
 // reply on stdout. With cont or resume the task is the next message of an
-// earlier session; `-` reads it from standard input.
-func (a *app) runPrint(task string, overrides *config.Doc, asJSON, cont, resumeGiven bool, resume string) int {
+// earlier session (of a copy of it with fork); `-` reads it from standard input.
+func (a *app) runPrint(task string, overrides *config.Doc, asJSON, cont, resumeGiven bool, resume string, fork bool) int {
 	if strings.TrimSpace(task) == "-" {
 		b, _ := io.ReadAll(a.in)
 		task = string(b)
@@ -123,6 +123,16 @@ func (a *app) runPrint(task string, overrides *config.Doc, asJSON, cont, resumeG
 		} else {
 			a.errorf("No earlier session in this directory; starting a new one.")
 		}
+	}
+	if d != "" && fork {
+		before := filepath.Base(d)
+		nd, err := session.Fork(d, nil, nil, -1)
+		if err != nil {
+			a.errorf("%v", err)
+			return 1
+		}
+		d = nd
+		a.errorf("Forked %s into %s.", before, filepath.Base(d))
 	}
 	var jsonOut io.Writer
 	if asJSON {

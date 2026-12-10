@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -15,7 +14,6 @@ import (
 	"github.com/one-vs/freehand-go/internal/session"
 	"github.com/one-vs/freehand-go/internal/swarm"
 	"github.com/one-vs/freehand-go/internal/workspace"
-	"github.com/tidwall/gjson"
 )
 
 // cmdSwarm runs one agent per task of --tasks, all sharing --plan, at most -j
@@ -157,16 +155,7 @@ var worktreeRootIn = sandbox.WorktreeRoot
 // worktreeRootKey is wsl.worktree_root: on is false when it is unset, null or
 // false; true takes sandbox.DefaultWorktreeRoot, a string is the Linux path.
 func worktreeRootKey(cfg *config.Doc) (root string, on bool, err error) {
-	r := cfg.GetPath(config.Path("wsl", "worktree_root"))
-	switch {
-	case !r.Exists() || r.Type == gjson.Null || r.Type == gjson.False:
-		return "", false, nil
-	case r.Type == gjson.True:
-		return sandbox.DefaultWorktreeRoot, true, nil
-	case r.Type == gjson.String && strings.TrimSpace(r.String()) != "":
-		return strings.TrimSpace(r.String()), true, nil
-	}
-	return "", false, fmt.Errorf("wsl.worktree_root: use true or a Linux path (/... or ~/...), not %s", r.Raw)
+	return sandbox.WorktreeRootKey(cfg.GetPath(config.Path("wsl", "worktree_root")))
 }
 
 // swarmWorktreeRoot is the folder the worktrees of run runID go to: "" (next

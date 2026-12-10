@@ -123,7 +123,7 @@ func TestChatStreamEndsEarly(t *testing.T) {
 			sse(w, `{"choices": [{"index": 0, "delta": {"content": "a"}}]}`)
 		},
 		func(w http.ResponseWriter, r *http.Request) {
-			sse(w, `{"choices": [{"index": 0, "delta": {"content": "ok"}, "finish_reason": "length"}]}`)
+			sse(w, `{"choices": [{"index": 0, "delta": {"content": "ok"}, "finish_reason": "length"}]}`, `[DONE]`)
 		})
 	req := chatRequest(t, h.srv.URL, nil)
 	req.Hooks.OnRetry = func(RetryInfo) bool { return true }

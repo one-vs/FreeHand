@@ -17,7 +17,6 @@ import (
 // by file (relative to the module, forward slashes) and key, with the reason.
 var readsNotConfig = map[string]string{
 	"internal/control/commands.go turn_id": "workbench.json, the page's state of a session",
-	"internal/server/bench.go models":      "reads the key models of the built-in defaults, which hold no such key: the value is always null",
 }
 
 // readElsewhere are keys read in a way the scan does not follow, with the
@@ -29,8 +28,7 @@ var readElsewhere = map[string][2]string{
 
 // unreadKeys are known keys nothing reads, with the reason they are known.
 var unreadKeys = map[string]string{
-	"_doc":            "descriptions written to new session configs for the person",
-	"image_max_bytes": "written to new session configs by the defaults; the image limit is fixed in the server",
+	"_doc": "descriptions written to new session configs for the person",
 }
 
 // decodedInto are objects read whole and decoded into a Go struct: their

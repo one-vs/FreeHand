@@ -322,8 +322,15 @@ func (s *Server) benchGet(action string, data map[string]any) (any, error) {
 			}
 		}
 		def := config.DefaultConfig()
+		models := map[string]any{} // the model a new session of each provider starts with
+		for provider, model := range session.DefaultModels {
+			models[provider] = nil
+			if model != "" {
+				models[provider] = model
+			}
+		}
 		return map[string]any{"values": values,
-			"defaults": map[string]any{"models": jsonValue(def.Get("models")),
+			"defaults": map[string]any{"models": models,
 				"reasoning_effort": jsonValue(def.Get("reasoning_effort"))},
 			"providers": []string{"openai-responses", "openai-chat", "anthropic", "copilot"}}, nil
 	case "skills":

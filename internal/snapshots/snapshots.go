@@ -379,7 +379,7 @@ func (s *Snapshots) save(entries []Entry) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(s.Index, out, 0o644)
+	return home.WriteFile(s.Index, out, 0o644)
 }
 
 // Drop forgets the latest checkpoints, keeping the first n.
@@ -1026,6 +1026,10 @@ func (s *Snapshots) Diff(commit, to string, maxChars int, path string) (DiffResu
 var ErrNoEnd = &Error{"This checkpoint has no recorded turn end. Its authorship cannot be established; " +
 	"inspect the diff and restore individual files in Git instead."}
 
+// ErrNotKept: the checkpoint asked for is no longer in the list, its turns'
+// edits having been taken back already.
+var ErrNotKept = &Error{"The files were already put back past this message; nothing was restored."}
+
 // Undo takes back the last turn's edits and drops its checkpoint. It returns the
 // checkpoint and the changes made; ok is false when there is nothing to undo.
 func (s *Snapshots) Undo(requireEnd, force bool) (Entry, []Change, bool, error) {
@@ -1068,12 +1072,15 @@ func (s *Snapshots) RestoreTo(commit string, requireEnd, force bool) ([]Change, 
 	var changes []Change
 	err := s.locked(func() error {
 		entries := s.Entries()
-		at := len(entries)
+		at := -1
 		for i, e := range entries {
 			if e.Commit == commit {
 				at = i
 				break
 			}
+		}
+		if at < 0 {
+			return ErrNotKept
 		}
 		nowC, steps, err := s.plan(entries[at:])
 		switch {

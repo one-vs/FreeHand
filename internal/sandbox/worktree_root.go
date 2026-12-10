@@ -6,11 +6,28 @@ import (
 	"os/exec"
 	"path"
 	"strings"
+
+	"github.com/tidwall/gjson"
 )
 
 // DefaultWorktreeRoot is where wsl.worktree_root puts worktrees when it is
 // set to true: in the distribution's own file system, under its user's home.
 const DefaultWorktreeRoot = "~/.freehand/worktrees"
+
+// WorktreeRootKey reads the value of wsl.worktree_root: on is false when it is
+// unset, null or false; true takes DefaultWorktreeRoot, a string is the Linux
+// path.
+func WorktreeRootKey(r gjson.Result) (root string, on bool, err error) {
+	switch {
+	case !r.Exists() || r.Type == gjson.Null || r.Type == gjson.False:
+		return "", false, nil
+	case r.Type == gjson.True:
+		return DefaultWorktreeRoot, true, nil
+	case r.Type == gjson.String && strings.TrimSpace(r.String()) != "":
+		return strings.TrimSpace(r.String()), true, nil
+	}
+	return "", false, fmt.Errorf("wsl.worktree_root: use true or a Linux path (/... or ~/...), not %s", r.Raw)
+}
 
 // WorktreeRoot makes the folder root (a Linux path; "~" is the distribution
 // user's home) inside distro ("" for the default one) and returns it as the

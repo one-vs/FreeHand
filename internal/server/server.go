@@ -147,7 +147,7 @@ func (s *Server) Close() {
 	s.sessions = map[string]*control.Session{}
 	var closing []chan struct{}
 	for _, ch := range s.open.closing {
-		closing = append(closing, ch) // sessions CloseIdle is closing
+		closing = append(closing, ch) // sessions closed while idle or being deleted
 	}
 	s.mu.Unlock()
 	var wg sync.WaitGroup

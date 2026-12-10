@@ -20,8 +20,8 @@ type opened struct {
 	// seq is the last event number of each session closed while idle: a new
 	// opening continues after it.
 	seq map[string]int64
-	// closing holds the sessions being closed while idle; opening one again
-	// waits for the channel.
+	// closing holds the sessions being closed while idle or being deleted;
+	// opening one again waits for the channel.
 	closing map[string]chan struct{}
 	// closed counts sessions closed while idle.
 	closed int64

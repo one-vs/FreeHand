@@ -215,6 +215,12 @@ func ExportMarkdown(d string, maxOutputLines int) string {
 	out := []string{"# " + title, "", fmt.Sprintf("Freehand session `%s` · %s · %s %s · started %s",
 		filepath.Base(d), in.Cwd, prov, model, in.Created), ""}
 	const fence = "````"
+	// a headless run's task is its first message; it goes from task.md to the model unjournaled
+	if raw, err := os.ReadFile(filepath.Join(d, "task.md")); err == nil {
+		if task := UserText(string(raw)); task != "" {
+			out = append(out, "## You", "", task, "")
+		}
+	}
 	open := false
 	for _, ev := range Journal(d) {
 		kind := ev.Get("kind").String()

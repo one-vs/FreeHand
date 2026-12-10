@@ -1,27 +1,20 @@
 package desktop
 
 import (
-	"bufio"
 	"context"
 	"crypto/sha512"
-	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
-	"net/url"
-	"os"
 	"path/filepath"
-	"sort"
-	"strconv"
-	"strings"
 	"sync"
 	"time"
+
+	"github.com/one-vs/freehand-go/internal/release"
 )
 
 // Repo is where releases are published (owner/name).
-var Repo = "one-vs/FreeHand"
+var Repo = release.Repo
 
 // Channel is the update channel of this build: "stable" (latest release only),
 // "preview" (prereleases too) or "" (a development build: no updates).
@@ -31,21 +24,16 @@ var Channel = ""
 const SumsName = "SHA512SUMS"
 
 // Release is a GitHub release, as far as updates go.
-type Release struct {
-	TagName    string  `json:"tag_name"`
-	Draft      bool    `json:"draft"`
-	Prerelease bool    `json:"prerelease"`
-	Assets     []Asset `json:"assets"`
-}
+type Release = release.Release
 
 // Asset is a file of a release.
-type Asset struct {
-	Name string `json:"name"`
-	URL  string `json:"browser_download_url"`
-}
+type Asset = release.Asset
 
-// Version is the release's version, without the "v".
-func (r Release) Version() string { return strings.TrimPrefix(r.TagName, "v") }
+// Latest is the newest release above current on channel: no drafts, tags
+// "v<semver>", and on "stable" no prereleases.
+func Latest(releases []Release, current, channel string) (Release, bool) {
+	return release.Latest(releases, current, channel)
+}
 
 // Updater checks GitHub Releases for a newer build, downloads its installer,
 // verifies it against the release's SHA-512 list, and installs it only when
@@ -170,54 +158,19 @@ func (u *Updater) readyUpdate() *ready {
 	return u.ready
 }
 
+// source is where the updater looks releases up and downloads them from.
+func (u *Updater) source() release.Source {
+	return release.Source{API: u.API, Downloads: u.Downloads, Pages: u.Pages, UserAgent: "Freehand-desktop",
+		Client: u.Client}
+}
+
 func (u *Updater) releases(ctx context.Context) ([]Release, error) {
-	addr := u.API + "?per_page=100"
-	if u.Channel == "stable" {
-		addr = u.API + "/latest"
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, addr, nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "Freehand-desktop")
-	resp, err := u.Client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == http.StatusNotFound && u.Channel == "stable" {
-		return nil, nil
-	}
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("release discovery failed: %s", resp.Status)
-	}
-	body := io.LimitReader(resp.Body, 32<<20)
-	if u.Channel == "stable" {
-		var r Release
-		if err := json.NewDecoder(body).Decode(&r); err != nil {
-			return nil, err
-		}
-		return []Release{r}, nil
-	}
-	var rs []Release
-	if err := json.NewDecoder(body).Decode(&rs); err != nil {
-		return nil, err
-	}
-	return rs, nil
+	return u.source().Releases(ctx, u.Channel)
 }
 
 // asset is the address of the release's file name, when it is where the
 // release's files are published.
-func (u *Updater) asset(rel Release, name string) string {
-	want := u.Downloads + rel.TagName + "/" + url.PathEscape(name)
-	for _, a := range rel.Assets {
-		if a.Name == name && a.URL == want {
-			return a.URL
-		}
-	}
-	return ""
-}
+func (u *Updater) asset(rel Release, name string) string { return u.source().AssetURL(rel, name) }
 
 func (u *Updater) manual(rel Release, reason string) string {
 	name := InstallerName(rel.Version(), u.GOOS, u.GOARCH, "")
@@ -243,71 +196,23 @@ func (u *Updater) manual(rel Release, reason string) string {
 // download fetches the installer and keeps it only when its SHA-512 is the one
 // the release lists.
 func (u *Updater) download(ctx context.Context, rel Release, name, installer, sums string) (string, error) {
-	want, err := u.sum(ctx, sums, name)
+	src := u.source()
+	want, err := src.Sum(ctx, sums, name, 128)
+	if errors.Is(err, release.ErrNoSum) {
+		err = errors.New("the release lists no SHA-512 for this installer")
+	}
 	if err != nil {
 		return "", err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, installer, nil)
-	if err != nil {
-		return "", err
-	}
-	req.Header.Set("User-Agent", "Freehand-desktop")
-	resp, err := u.Client.Do(req)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("the download failed (%s)", resp.Status)
-	}
-	dir := filepath.Join(u.Dir, rel.TagName)
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return "", err
-	}
-	file := filepath.Join(dir, name)
-	f, err := os.OpenFile(file+".part", os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o700)
-	if err != nil {
-		return "", err
-	}
-	h := sha512.New()
-	_, err = io.Copy(io.MultiWriter(f, h), resp.Body)
-	if cerr := f.Close(); err == nil {
-		err = cerr
-	}
-	if err == nil && hex.EncodeToString(h.Sum(nil)) != want {
+	file := filepath.Join(u.Dir, rel.TagName, name)
+	err = src.Download(ctx, installer, file, 0o700, sha512.New, want)
+	if errors.Is(err, release.ErrMismatch) {
 		err = errors.New("the download does not match the release's SHA-512")
 	}
 	if err != nil {
-		os.Remove(file + ".part")
 		return "", err
 	}
-	return file, os.Rename(file+".part", file)
-}
-
-// sum is name's SHA-512 (hex) from the release's list ("<hex>  <name>" lines).
-func (u *Updater) sum(ctx context.Context, sums, name string) (string, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, sums, nil)
-	if err != nil {
-		return "", err
-	}
-	resp, err := u.Client.Do(req)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("the checksum list could not be read (%s)", resp.Status)
-	}
-	sc := bufio.NewScanner(io.LimitReader(resp.Body, 1<<20))
-	for sc.Scan() {
-		fields := strings.Fields(sc.Text())
-		if len(fields) == 2 && strings.TrimPrefix(fields[1], "*") == name && len(fields[0]) == 128 {
-			if _, err := hex.DecodeString(fields[0]); err == nil {
-				return strings.ToLower(fields[0]), nil
-			}
-		}
-	}
-	return "", errors.New("the release lists no SHA-512 for this installer")
+	return file, nil
 }
 
 func (u *Updater) install(r ready) string {
@@ -340,104 +245,4 @@ func InstallerName(version, goos, goarch, pkg string) string {
 		return fmt.Sprintf("Freehand-%s-x86_64.AppImage", version)
 	}
 	return ""
-}
-
-// Latest is the newest release above current on channel: no drafts, tags
-// "v<semver>", and on "stable" no prereleases.
-func Latest(releases []Release, current, channel string) (Release, bool) {
-	cur, ok := parseSemver(current)
-	if !ok {
-		return Release{}, false
-	}
-	var found []Release
-	for _, r := range releases {
-		v, ok := parseSemver(r.Version())
-		if r.Draft || !ok || r.TagName != "v"+r.Version() || compareSemver(v, cur) <= 0 {
-			continue
-		}
-		if channel != "preview" && (r.Prerelease || v.pre != nil) {
-			continue
-		}
-		found = append(found, r)
-	}
-	if len(found) == 0 {
-		return Release{}, false
-	}
-	sort.Slice(found, func(i, j int) bool {
-		a, _ := parseSemver(found[i].Version())
-		b, _ := parseSemver(found[j].Version())
-		return compareSemver(a, b) > 0
-	})
-	return found[0], true
-}
-
-type semver struct {
-	core [3]int
-	pre  []string
-}
-
-func parseSemver(s string) (semver, bool) {
-	var v semver
-	s, _, _ = strings.Cut(s, "+")
-	core, pre, hasPre := strings.Cut(s, "-")
-	parts := strings.Split(core, ".")
-	if len(parts) != 3 {
-		return v, false
-	}
-	for i, p := range parts {
-		n, err := strconv.Atoi(p)
-		if err != nil || n < 0 || (len(p) > 1 && p[0] == '0') {
-			return v, false
-		}
-		v.core[i] = n
-	}
-	if hasPre {
-		if pre == "" {
-			return v, false
-		}
-		v.pre = strings.Split(pre, ".")
-	}
-	return v, true
-}
-
-func compareSemver(a, b semver) int {
-	for i := range a.core {
-		if a.core[i] != b.core[i] {
-			if a.core[i] < b.core[i] {
-				return -1
-			}
-			return 1
-		}
-	}
-	switch {
-	case a.pre == nil && b.pre == nil:
-		return 0
-	case a.pre == nil:
-		return 1
-	case b.pre == nil:
-		return -1
-	}
-	for i := 0; i < len(a.pre) && i < len(b.pre); i++ {
-		x, y := a.pre[i], b.pre[i]
-		nx, ex := strconv.Atoi(x)
-		ny, ey := strconv.Atoi(y)
-		switch {
-		case x == y:
-			continue
-		case ex == nil && ey == nil:
-			if nx < ny {
-				return -1
-			}
-			return 1
-		case ex == nil:
-			return -1
-		case ey == nil:
-			return 1
-		case x < y:
-			return -1
-		default:
-			return 1
-		}
-	}
-	return len(a.pre) - len(b.pre)
 }

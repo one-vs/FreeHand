@@ -286,7 +286,7 @@ func FuzzReplyBody(f *testing.F) {
 		_ = ErrorCode(string(in))
 		d := ErrorDetail(string(in))
 		if d == "" {
-			t.Skip("defect: ErrorDetail is empty for an empty <title> or error string; see TestErrorDetailIsNeverEmpty")
+			t.Fatalf("ErrorDetail(%q) is empty", in)
 		}
 		if n := utf8.RuneCountInString(d); n > 400 {
 			t.Fatalf("error detail of %d characters", n)
@@ -339,6 +339,6 @@ func TestErrorDetailIsNeverEmpty(t *testing.T) {
 		}
 	}
 	if len(empty) > 0 {
-		t.Skipf("defect: ErrorDetail is empty for %q (errors.go: empty <title> and empty error string); see spec/log.md Q.3", empty)
+		t.Fatalf("ErrorDetail is empty for %q", empty)
 	}
 }

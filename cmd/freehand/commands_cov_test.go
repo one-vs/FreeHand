@@ -110,7 +110,6 @@ func TestLoginWithAKeyStatusAndLogout(t *testing.T) {
 // TestLoginWithNoInputSaysWhy: a login whose input ends before a key is typed
 // fails with the same explanation as a blank key.
 func TestLoginWithNoInputSaysWhy(t *testing.T) {
-	t.Skip("defect: `login openai` with empty stdin exits 1 with no message (commands.go:218); see spec/log.md Q.2")
 	e := newEnv(t)
 	noKeys(t)
 	if rc, _, errs := e.run(t, "", "login", "openai"); rc != 1 || !strings.Contains(errs, "No key given") {

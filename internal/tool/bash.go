@@ -256,7 +256,11 @@ func parseTimeout(raw any, configured float64) (int, string) {
 		js, _ := json.Marshal(raw)
 		s := string(js)
 		if len(s) > 200 {
-			s = s[:200]
+			cut := 200
+			for cut > 0 && !utf8.RuneStart(s[cut]) {
+				cut--
+			}
+			s = s[:cut]
 		}
 		return 0, fmt.Sprintf("bash: timeout_s must be a number of seconds, got %s; the command was not run", s)
 	}

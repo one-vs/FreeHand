@@ -231,7 +231,7 @@ func ErrorDetail(body string) string {
 			if !inner.Exists() {
 				inner = data
 			}
-			if inner.Type == gjson.String {
+			if inner.Type == gjson.String && strings.TrimSpace(inner.String()) != "" {
 				return innermost(inner.String())
 			}
 			if inner.IsObject() {
@@ -241,12 +241,12 @@ func ErrorDetail(body string) string {
 					}
 				}
 			}
-			if v := data.Get("detail"); v.Type == gjson.String {
+			if v := data.Get("detail"); v.Type == gjson.String && strings.TrimSpace(v.String()) != "" {
 				return innermost(v.String())
 			}
 		}
 	}
-	if m := titleRe.FindStringSubmatch(text); m != nil {
+	if m := titleRe.FindStringSubmatch(text); m != nil && strings.TrimSpace(m[1]) != "" {
 		return clipRunes(strings.TrimSpace(m[1]), 200)
 	}
 	text = strings.TrimSpace(spaceRe.ReplaceAllString(tagRe.ReplaceAllString(text, " "), " "))

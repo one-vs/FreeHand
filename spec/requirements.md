@@ -208,6 +208,11 @@ Docker/Podman и любые контейнерные образы; Windows Sandb
 | A40 | README.md: установка, запуск, все ключи конфига, режимы workspace, исполнители, swarm; тест сверяет, что каждый известный ключ описан в README | `go test ./internal/config -run Readme` |
 | A41 | Worktree веб-сессий в режиме `executor: wsl` создаются в `wsl.worktree_root` | `go test ./internal/server -run WorktreeRoot` |
 | A42 | После всех изменений: A1, A2 (один прогон `-race` в WSL), A3, A6, A35 остаются Go | те же команды |
+| A49 | Шесть дефектов Q.10 исправлены: у каждого тест, падавший до правки (снят `t.Skip`); пропуски этих входов в целях фаззинга сняты, каждая затронутая цель — 30 с без падений; `swarm.Redact` проверен на тот же секрет в экранированном JSON | `go test` по шести тестам (task.md Q.10) + `-fuzz … -fuzztime 30s` |
+| A50 | Файл состояния, записываемый через `home.WriteFile` (tmp + rename), при одновременной замене на Windows никогда не читается как отсутствующий или пустой: чтение повторяется при отказе совместного доступа; все читатели таких файлов идут через одно чтение `home` | `go test ./internal/home ./internal/snapshots -run 'BeingReplaced'` |
+| A51 | Kill-tree на Windows: RCA нестабильности «descendant still alive» в log.md; 200 прогонов `KillTree` в proc и tool под нагрузкой — без падений | `go test ./internal/proc ./internal/tool -run 'KillTree' -count=200` при параллельной нагрузке |
+| A52 | Чтение-правка-запись session.json под замком между процессами: два процесса правят разные поля одновременно — ни одна правка не теряется | `go test ./internal/session -run 'EditInfoAcrossProcesses'` |
+| A53 | Рабочий процесс выпуска собирает и прикладывает к выпуску 6 бинарников `freehand-<os>-<arch>[.exe]` и `SHA256SUMS`; YAML разбирается; имена из `scripts/release` совпадают с теми, что ищет `update`, для всех 6 пар | `go test ./internal/release -run 'ReleaseScriptNames'` |
 
 ## 11. Команды CLI, остававшиеся заглушками
 

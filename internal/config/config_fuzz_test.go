@@ -59,7 +59,7 @@ func FuzzLoadConfig(f *testing.F) {
 		seen := map[string]bool{}
 		for _, k := range keys {
 			if seen[k] {
-				t.Skip("a key written twice: see TestDuplicateKeyIsReadTheSameEverywhere")
+				t.Fatalf("key %q listed twice in %s", k, d.Bytes())
 			}
 			seen[k] = true
 		}
@@ -91,9 +91,6 @@ func FuzzDocSetGet(f *testing.F) {
 		d, err := ParseDoc([]byte(`{"model":"m","vg":{"run":["x"]}}`))
 		if err != nil {
 			t.Fatal(err)
-		}
-		if strings.HasPrefix(key, ":") {
-			t.Skip("defect: a key starting with ':' is written under another name; see TestAKeyStartingWithAColonIsKeptAsWritten")
 		}
 		if err := d.Set(key, value); err != nil {
 			t.Skipf("key refused: %v", err)
@@ -138,7 +135,15 @@ func TestDuplicateKeyIsReadTheSameEverywhere(t *testing.T) {
 		t.Fatal(err)
 	}
 	if checked, used := user.Get("progress_updates").Raw, merged.Get("progress_updates").Raw; checked != used {
-		t.Skipf("defect: a duplicate key is validated as %s but used as %s (session.go Merge/ValidateSessionConfig); see spec/log.md Q.3", checked, used)
+		t.Fatalf("a duplicate key is validated as %s but used as %s", checked, used)
+	}
+	nested, err := ParseDoc([]byte(`{"vg": {"addr": "a/b/c", "addr": "d/e/f"}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v struct{ VG struct{ Addr string } }
+	if err := json.Unmarshal(nested.Bytes(), &v); err != nil || nested.GetPath("vg.addr").Str != v.VG.Addr {
+		t.Fatalf("a nested duplicate is read as %s here and %q by encoding/json", nested.GetPath("vg.addr").Raw, v.VG.Addr)
 	}
 }
 
@@ -154,6 +159,6 @@ func TestAKeyStartingWithAColonIsKeptAsWritten(t *testing.T) {
 		t.Fatal(err)
 	}
 	if d.String("model") != "m" || d.String(":model") != "other" {
-		t.Skipf("defect: config.Path leaves a leading ':' unescaped, so Set(\":model\") gives %s; see spec/log.md Q.3", d.Bytes())
+		t.Fatalf("Set(\":model\") gives %s", d.Bytes())
 	}
 }

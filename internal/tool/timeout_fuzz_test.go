@@ -3,7 +3,6 @@ package tool
 import (
 	"encoding/json"
 	"math"
-	"strconv"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -37,7 +36,7 @@ func FuzzParseTimeout(f *testing.F) {
 		}
 		if msg != "" {
 			if !utf8.ValidString(msg) && utf8.ValidString(s) {
-				t.Skipf("defect: the message cuts %q mid-character; see TestTimeoutMessageIsText", s)
+				t.Fatalf("the message cuts %q mid-character: %q", s, msg)
 			}
 			return
 		}
@@ -58,7 +57,7 @@ func TestTimeoutMessageIsText(t *testing.T) {
 		t.Fatal("a word accepted as a timeout")
 	}
 	if !utf8.ValidString(msg) {
-		t.Skip("defect: bash.go parseTimeout cuts the quoted value at byte 200; see spec/log.md Q.3")
+		t.Fatalf("the message is not text: %q", msg)
 	}
 }
 
@@ -80,7 +79,7 @@ func FuzzParseHooks(f *testing.F) {
 				t.Fatalf("hook command %q", h.Command)
 			}
 			if math.IsNaN(h.TimeoutS) {
-				t.Skipf("defect: timeout_s %s gives a NaN timeout; see TestHookTimeoutIsANumber", s)
+				t.Fatalf("timeout_s %s gives a NaN timeout", s)
 			}
 			if h.TimeoutS < 1 || h.TimeoutS > maxHookTimeoutS {
 				t.Fatalf("hook timeout %v from %s", h.TimeoutS, s)
@@ -96,8 +95,7 @@ func TestHookTimeoutIsANumber(t *testing.T) {
 		t.Fatalf("%d hooks", len(hooks))
 	}
 	if math.IsNaN(hooks[0].TimeoutS) {
-		t.Skip("defect: hooks.go:66 clamps with min/max, which keep NaN; the hook gets a timeout of " +
-			strconv.FormatFloat(hooks[0].TimeoutS, 'g', -1, 64) + "; see spec/log.md Q.3")
+		t.Fatal("the hook gets a NaN timeout")
 	}
 	if hooks[0].TimeoutS < 1 || hooks[0].TimeoutS > maxHookTimeoutS {
 		t.Fatalf("timeout %v", hooks[0].TimeoutS)

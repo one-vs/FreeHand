@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
@@ -33,7 +34,61 @@ func ParseDoc(raw []byte) (*Doc, error) {
 	if !r.IsObject() {
 		return nil, fmt.Errorf("must hold a JSON object ({...}), not %s", kind(r))
 	}
+	if last, changed := lastOfEachKey(r); changed {
+		return &Doc{raw: []byte(last)}, nil
+	}
 	return &Doc{raw: bytes.Clone(bytes.TrimSpace(raw))}, nil
+}
+
+// lastOfEachKey is the JSON text of r in which a key written more than once in
+// an object (at any depth) keeps only its last value, as encoding/json and
+// browsers read it, and whether anything was dropped.
+func lastOfEachKey(r gjson.Result) (string, bool) {
+	if !r.IsObject() && !r.IsArray() {
+		return r.Raw, false
+	}
+	type member struct{ key, val string }
+	var members []member
+	at := map[string]int{}
+	changed := false
+	r.ForEach(func(k, v gjson.Result) bool {
+		val, c := lastOfEachKey(v)
+		changed = changed || c
+		if r.IsObject() {
+			if i, ok := at[k.Str]; ok {
+				members[i].key = "" // dropped: a later value follows
+				changed = true
+			}
+			at[k.Str] = len(members)
+		}
+		members = append(members, member{k.Raw, val})
+		return true
+	})
+	if !changed {
+		return r.Raw, false
+	}
+	var b strings.Builder
+	open, end := "[", "]"
+	if r.IsObject() {
+		open, end = "{", "}"
+	}
+	b.WriteString(open)
+	n := 0
+	for _, m := range members {
+		if r.IsObject() && m.key == "" {
+			continue
+		}
+		if n > 0 {
+			b.WriteByte(',')
+		}
+		n++
+		if r.IsObject() {
+			b.WriteString(m.key + ":")
+		}
+		b.WriteString(m.val)
+	}
+	b.WriteString(end)
+	return b.String(), true
 }
 
 func kind(r gjson.Result) string {
@@ -57,12 +112,17 @@ func (d *Doc) Bytes() []byte { return d.raw }
 // Clone returns an independent copy.
 func (d *Doc) Clone() *Doc { return &Doc{raw: bytes.Clone(d.raw)} }
 
-// Path escapes each element for gjson/sjson and joins them into one path.
+// Path escapes each element for gjson/sjson and joins them into one path. A
+// leading ':' (which sjson reads as "an object key, not an index") is escaped
+// too, so it stays part of the name.
 func Path(elem ...string) string {
 	var b bytes.Buffer
 	for i, e := range elem {
 		if i > 0 {
 			b.WriteByte('.')
+		}
+		if strings.HasPrefix(e, ":") {
+			b.WriteByte('\\')
 		}
 		b.WriteString(gjson.Escape(e))
 	}

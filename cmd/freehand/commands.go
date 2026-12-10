@@ -2,7 +2,9 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"math"
 	"os"
@@ -215,7 +217,8 @@ func (a *app) loginKey(args *args, id string) int {
 		model = strings.TrimSpace(model)
 	}
 	key, err := a.readSecret(label + " API key (not shown): ")
-	if err != nil && key == "" {
+	if err != nil && key == "" && !errors.Is(err, io.EOF) {
+		a.errorf("Could not read the key: %v", err)
 		return 1
 	}
 	if key == "" {

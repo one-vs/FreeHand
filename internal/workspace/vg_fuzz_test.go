@@ -146,11 +146,9 @@ func FuzzVGSubmit(f *testing.F) {
 				t.Fatalf("no outcome in %q, yet %v", out, o.Kind)
 			}
 		}
-		if !strings.Contains(out, `\`) { // a secret spelled with JSON escapes: TestVGSecretSpelledWithJSONEscapes
-			for _, s := range []string{o.Next, o.Diagnostics, o.Revision, errText(err)} {
-				if strings.Contains(s, fuzzSecret) {
-					t.Fatalf("secret in %q", s)
-				}
+		for _, s := range []string{o.Next, o.Diagnostics, o.Revision, errText(err)} {
+			if strings.Contains(s, fuzzSecret) {
+				t.Fatalf("secret in %q", s)
 			}
 		}
 	})
@@ -231,6 +229,6 @@ func TestVGSecretSpelledWithJSONEscapes(t *testing.T) {
 		t.Fatal("submission without an outcome accepted")
 	}
 	if strings.Contains(err.Error(), secret) {
-		t.Skip("defect: vg output is scrubbed before JSON decoding, so an escaped secret leaks into errors; see spec/log.md Q.3")
+		t.Fatalf("the secret is in the error: %v", err)
 	}
 }

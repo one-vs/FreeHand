@@ -319,7 +319,59 @@ func (v *VG) run(ctx context.Context, session, what, line string) (call, error) 
 		}
 		return call{}, fmt.Errorf("vg %s: killed", what)
 	}
-	return call{exit: exit, doc: lastDoc(text), text: text}, nil
+	return call{exit: exit, doc: v.scrubDoc(lastDoc(text)), text: text}, nil
+}
+
+// scrubDoc is doc with known secret values removed from its decoded strings:
+// a secret the tool printed with JSON escapes only shows once decoded.
+func (v *VG) scrubDoc(doc gjson.Result) gjson.Result {
+	if raw, changed := v.scrubJSON(doc); changed {
+		return gjson.Parse(raw)
+	}
+	return doc
+}
+
+// scrubJSON is the JSON text of r with every decoded string (keys included)
+// scrubbed, and whether any of them changed.
+func (v *VG) scrubJSON(r gjson.Result) (string, bool) {
+	switch {
+	case r.Type == gjson.String:
+		s := v.scrub(r.Str)
+		if s == r.Str {
+			return r.Raw, false
+		}
+		var b bytes.Buffer
+		enc := json.NewEncoder(&b)
+		enc.SetEscapeHTML(false)
+		_ = enc.Encode(s)
+		return strings.TrimSuffix(b.String(), "\n"), true
+	case r.IsObject(), r.IsArray():
+		var b strings.Builder
+		obj, changed, first := r.IsObject(), false, true
+		open, end := "[", "]"
+		if obj {
+			open, end = "{", "}"
+		}
+		b.WriteString(open)
+		r.ForEach(func(k, x gjson.Result) bool {
+			if !first {
+				b.WriteByte(',')
+			}
+			first = false
+			if obj {
+				ks, c := v.scrubJSON(k)
+				b.WriteString(ks + ":")
+				changed = changed || c
+			}
+			xs, c := v.scrubJSON(x)
+			b.WriteString(xs)
+			changed = changed || c
+			return true
+		})
+		b.WriteString(end)
+		return b.String(), changed
+	}
+	return r.Raw, false
 }
 
 func (c call) err(what string) error {

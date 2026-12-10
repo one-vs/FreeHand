@@ -120,6 +120,9 @@ func linkedFile(c *control.Session, raw string) (string, error) {
 	}
 	wd, _ := roots(c)
 	p := expandUser(raw)
+	if network(p) {
+		return "", bad
+	}
 	if !filepath.IsAbs(p) {
 		p = filepath.Join(wd, p)
 	}
@@ -134,6 +137,10 @@ func linkedFile(c *control.Session, raw string) (string, error) {
 	}
 	return p, nil
 }
+
+// network reports a path on another host (\\host\share on Windows, with either
+// slash); looking it up would open a connection to the host.
+func network(p string) bool { return len(filepath.VolumeName(p)) > 2 }
 
 func ext(p string) string { return strings.ToLower(filepath.Ext(p)) }
 
@@ -331,6 +338,9 @@ func fileAction(p, action, browserURL, editor string) error {
 func imageFile(c *control.Session, raw string) ([]byte, string, error) {
 	wd, _ := roots(c)
 	p := expandUser(strings.TrimPrefix(raw, "file://"))
+	if network(p) {
+		return nil, "", apiErr(http.StatusBadRequest, "That is not a local file path.")
+	}
 	if !filepath.IsAbs(p) {
 		p = filepath.Join(wd, p)
 	}

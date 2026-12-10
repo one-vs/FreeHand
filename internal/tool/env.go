@@ -48,6 +48,9 @@ func FilterEnv(env []string, policy *EnvPolicy) []string {
 		case "none":
 			continue
 		case "core":
+			if runtime.GOOS == "windows" {
+				k = strings.ToUpper(k)
+			}
 			if !coreEnv[k] {
 				continue
 			}

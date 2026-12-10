@@ -2,6 +2,7 @@ package swarm
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/one-vs/freehand-go/internal/agent"
@@ -49,6 +50,9 @@ var credential = regexp.MustCompile(`(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{8,}` +
 // Redact replaces the values in secrets (at least 4 characters) and text
 // shaped like a credential in s by [secret].
 func Redact(s string, secrets []string) string {
+	// a secret that is part of a longer one must not be replaced first
+	secrets = slices.Clone(secrets)
+	slices.SortStableFunc(secrets, func(a, b string) int { return len(b) - len(a) })
 	for _, sec := range secrets {
 		if len(sec) >= 4 {
 			s = strings.ReplaceAll(s, sec, "[secret]")

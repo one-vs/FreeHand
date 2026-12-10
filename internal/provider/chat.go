@@ -743,7 +743,15 @@ func chatFromJSON(data []byte) (*Response, error) {
 	}
 	o.set("content", content)
 	if tc := msg.Get("tool_calls"); truthy(tc) {
-		o.set("tool_calls", json.RawMessage(tc.Raw))
+		raw := json.RawMessage(tc.Raw)
+		for n, c := range tc.Array() { // a call without an id is named as in a stream
+			if !truthy(c.Get("id")) {
+				if b, err := sjson.SetBytes(bytes.Clone(raw), strconv.Itoa(n)+".id", "call_"+strconv.Itoa(n)); err == nil {
+					raw = b
+				}
+			}
+		}
+		o.set("tool_calls", raw)
 	}
 	if rc := msg.Get("reasoning_content"); truthy(rc) {
 		o.set("reasoning_content", json.RawMessage(rc.Raw))

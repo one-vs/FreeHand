@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -405,6 +406,9 @@ func (v *VG) scrub(s string) string {
 		if v.secrets == nil {
 			v.secrets = EnvSecrets(os.Environ())
 		}
+		// a secret that is part of a longer one must not be replaced first
+		v.secrets = slices.Clone(v.secrets)
+		slices.SortStableFunc(v.secrets, func(a, b string) int { return len(b) - len(a) })
 	})
 	for _, sec := range v.secrets {
 		if len(sec) >= 4 {

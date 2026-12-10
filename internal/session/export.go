@@ -40,7 +40,11 @@ func Journal(d string) []gjson.Result {
 // before the first one.
 func UserText(text string) string {
 	if strings.HasPrefix(text, "<context>") {
-		if _, after, ok := strings.Cut(text, "</context>"); ok {
+		// the block ends with its own closing line; the tag can also appear
+		// inside the instructions it carries or in the message
+		if _, after, ok := strings.Cut(text, "\n</context>\n\n"); ok {
+			text = after
+		} else if _, after, ok := strings.Cut(text, "</context>"); ok {
 			text = after
 		} else {
 			text = ""

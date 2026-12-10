@@ -536,11 +536,7 @@ func FirstUserText(d string) string {
 		if it.Get("role").String() != "user" {
 			continue
 		}
-		text := ItemText(it)
-		if i := strings.LastIndex(text, "</context>"); i >= 0 {
-			text = text[i+len("</context>"):]
-		}
-		text = strings.TrimSpace(text)
+		text := UserText(ItemText(it))
 		if text == "" {
 			return ""
 		}

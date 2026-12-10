@@ -672,3 +672,50 @@ RCA Q.9-0 (журнал): ожидалось — скрипт дописывае
 RCA Q.9-5 (полный прогон, Windows): ожидалось — `go test -count=1 ./...` зелёный; произошло — `TestKillTreePowerShell` (internal/proc) «descendant … still alive» после 10 с; настоящая причина не установлена: пакет `internal/proc` не менялся ни мной, ни другими (git status чист), тест прошёл 3 из 3 раз отдельно (`go test -count=1 ./internal/proc -run TestKillTreePowerShell`) — нестабилен под нагрузкой всех пакетов сразу (PowerShell-потомок не успевает умереть за срок теста). К Q.9 не относится, код не трогал.
 RCA Q.9-6 (WSL `-race`, cmd/freehand, первый прогон): ожидалось — ok; произошло — FAIL с выводом экспорта сессии «done it»; причина — тест чужого нового файла `cmd/freehand/leftover_test.go` (пишется параллельно другим агентом, «done it» есть только в нём), не тесты Q.9. Повтор: `go test -race -count=1 ./internal/release ./internal/desktop ./cmd/freehand` — ok; `./cmd/freehand` под `-race` ещё 3 раза — ok ×3, гонок нет.
 Итог Q.9 (Windows): `gofmt -l` пусто; `go build ./...`, `go vet ./...` — 0; `go test -count=1 ./...` — все пакеты ok, кроме нестабильного `TestKillTreePowerShell` (RCA Q.9-5), который отдельно проходит; `go test ./internal/agent -run Golden` — ok; `go test ./internal/config -run 'KnownKeys|Readme'` — ok (ключей конфига Q.9 не добавлял). Команды проверены запуском собранного бинарника с временным домом и локальным поддельным провайдером (trace, `--request`, `-o`, `--verify`, stats, `--by-model`, skills, `sessions export -o .html` и `--html`, check, check без ключа → 1, check azure → 2); `update` против настоящего GitHub не запускался — только тесты с httptest.
+
+### Q.3 — фаззинг разборщиков внешнего ввода (A38)
+
+Гипотеза Q.3-1 (provider): разбор SSE и сборка ответа (`SSEReader`, `chatReadStream`, `anthropicReadStream`, `ResponsesStream.Feed`, `chatFromJSON`/`anthropicFromJSON`, `partialJSON`, `ErrorCode`/`ErrorDetail`, `retryAfter`) получают байты сервера как есть; на произвольном вводе они не должны паниковать (индексы блоков, `choices.0`, пустой `content_block`), а принятый ответ должен иметь `Output` — корректный JSON, который `Digest` разбирает без паники. Затравка — потоки и тела из testdata/golden/*/responses.
+RCA Q.3-1a (`FuzzResponsesStream`, вход `data:{}`): ожидалось — у каждого события, отданного `Sink`, есть вид; произошло — событие с пустым `Kind`; настоящая причина — свойство теста шире обещания кода: `ResponsesStream.Feed` передаёт `Sink` каждое событие как есть («sees every event»), вид без `type` и без имени SSE пуст по замыслу. Правка — только в тесте: проверка вида оставлена для chat/anthropic, где события строит сам разборщик.
+RCA Q.3-1b (`FuzzReplyBody`, вход `<title></title>`): ожидалось — `ErrorDetail` никогда не пуст («no details» для пустого тела); произошло — пустая строка; настоящая причина — дефект: errors.go:249 возвращает содержимое `<title>` без проверки на пустоту, errors.go:234 (`{"error":""}`) — пустую строку ошибки; остальной текст тела теряется, человек видит «HTTP 502: ». Не исправляется здесь: вход в testdata/fuzz, `TestErrorDetailIsNeverEmpty` помечен `t.Skip`.
+
+Гипотеза Q.3-2 (sandbox, workspace, swarm, config, tool, agent): ответы хоста песочницы (`hostConn.read`), вывод `vg` (`lastDoc`, сопоставление исхода, подстановка `open.base` в следующую командную строку), файл задач swarm (`ParseTasks`, `Redact`), config.json (`readSettings`, `Merge`, `UnknownKeys`, `Doc.Set/Get`), `timeout_s` bash и хуков (`parseTimeout`, `ParseHooks`), разбор аргументов вызова модели (`parseNode`/`dump`) и `DistroPath` — байты извне. Ожидаю: без паник; каждый ожидающий запрос хоста получает ровно один ответ; вывод `vg` даёт Done/Fix/Stale строго по последней JSON-строке, а `open.base` попадает в команду одним словом оболочки; число задач равно числу заголовков `## ` (или пунктов `- `/`* `); `Set` затем `Get` возвращает то же значение; тайм-ауты в своих пределах; `parseNode`→`dump` — JSON с тем же значением.
+RCA Q.3-2a (`TestVGSecretSpelledWithJSONEscapes`): ожидалось — секрет, записанный в JSON-строке с экранированием (`\u0026` вместо `&`), проходит мимо `scrub` и попадает в текст ошибки; произошло — тест прошёл, ошибка содержала `[secret]`; настоящая причина — в исходнике теста экранирование при записи файла превратилось в сам знак `&`, на вход шёл неэкранированный секрет. После сборки `\u0026` в коде теста — секрет в ошибке, предположение подтверждено.
+RCA Q.3-2b (`FuzzParseTasks`, вход `## `): ожидалось — текст задачи начинается с `## `; произошло — `##`; настоящая причина — свойство теста не учло `TrimSpace` текста: пустой заголовок даёт задачу без названия с текстом `##` (так задуман разбор; запускать ли агента на пустой задаче — вопрос владельцу). Правка — только в тесте.
+RCA Q.3-2c (`FuzzToolArguments`, вход `{"\x7f": 0}`): ожидалось — запись с `ascii` без знаков > 0x7e; произошло — DEL остался; настоящая причина — неверное свойство теста: 0x7f — ASCII, `writePyString` оставляет его намеренно. Правка — только в тесте (граница 0x7f).
+RCA Q.3-2d (`FuzzDocSetGet`, ключ `:`): ожидалось — `Set(k)` затем `Get(k)` даёт значение; произошло — `Set(":")` записал ключ `""`, `Get(":")` пуст; настоящая причина — дефект internal/config/doc.go:61 (`Path`): `gjson.Escape` не экранирует ведущий `:`, а sjson читает его как «ключ объекта», поэтому `Set(":model")` перезаписывает `model`, а `Get(":model")` пуст (в provider `gjsonKey` `:` экранирует). Не исправляется здесь: вход в testdata/fuzz, `TestAKeyStartingWithAColonIsKeptAsWritten` помечен `t.Skip`.
+RCA Q.3-2e (`FuzzHostReplies`, 13 прогонов за 30 с): ожидалось — сотни тысяч прогонов; произошло — 13; настоящая причина — в тесте `exec.Command("…")` на Windows ищет имя по PATH (~90 мс), а фаззер в это время минимизировал вход. Правка — только в тесте: незапущенный `&exec.Cmd{}`; после — 1 468 334 прогона.
+RCA Q.3-2f (`FuzzParseTasks`, вход `* \n 00`): ожидалось — текст без пробелов по краям; произошло — `"\n00"`; настоящая причина — свойство теста: строка продолжения дописывается к пустому пункту через `\n`. Не дефект. Правка — только в тесте (проверка обрезки — для заголовков).
+RCA Q.3-2g (`FuzzParseTasks`, вход `## \r\r\n0`): ожидалось — в тексте нет CRLF; произошло — `"## \r\n0"`; настоящая причина — однопроходная замена `\r\n`→`\n` оставляет `\r\n` из `\r\r\n` (лишний `\r` самого файла); для текста модели безвредно, не дефект. Правка — только в тесте.
+
+Результат Q.3 (Windows, `go test ./<pkg> -run '^$' -fuzz '^<цель>$' -fuzztime 30s -parallel 4`; все цели — без падений после правок тестов из RCA выше; найденные входы — в `<pkg>/testdata/fuzz/<цель>/`):
+
+| Пакет | Цель | Прогонов за 30 с | Исход |
+|---|---|---|---|
+| internal/provider | FuzzSSEReader | 1 099 367 | ok |
+| internal/provider | FuzzSSERoundTrip | 240 296 | ok |
+| internal/provider | FuzzChatStream | 762 005 | ok |
+| internal/provider | FuzzAnthropicStream | 1 353 259 | ok |
+| internal/provider | FuzzResponsesStream | 697 706 | ok (после RCA Q.3-1a) |
+| internal/provider | FuzzReplyBody | 958 520 | ok; пустой `ErrorDetail` пропускается — дефект Q.3-1b |
+| internal/provider | FuzzPartialJSON | 1 143 840 | ok |
+| internal/provider | FuzzRetryAfter | 1 948 250 | ok |
+| internal/workspace | FuzzVGSubmit | 1 337 016 | ok |
+| internal/workspace | FuzzVGOpen | 803 520 | ok |
+| internal/sandbox | FuzzHostReplies | 1 468 334 | ok (после RCA Q.3-2e) |
+| internal/sandbox | FuzzDistroPath | 2 528 217 | ok |
+| internal/swarm | FuzzParseTasks | 862 300 | ok (после RCA Q.3-2b, f, g) |
+| internal/swarm | FuzzRedact | 282 462 | ok |
+| internal/config | FuzzLoadConfig | 14 388 | ok (каждый прогон пишет файл); повторённый ключ пропускается — дефект (2) |
+| internal/config | FuzzDocSetGet | 86 134 | ok; ключ с ведущим `:` пропускается — дефект Q.3-2d |
+| internal/tool | FuzzParseTimeout | 1 834 717 | ok |
+| internal/tool | FuzzParseHooks | 2 762 389 | ok (с правкой NaN из Q.8-8 в рабочем дереве) |
+| internal/agent | FuzzToolArguments | 45 890 | ok (после RCA Q.3-2c) |
+
+| Место | Дефект | Тест (сейчас `t.Skip`) | Воспроизведение |
+|---|---|---|---|
+| internal/workspace/vg.go:309, 322 | вывод `vg` очищается от секретов до разбора JSON; `next`/`error.message` раскодированы позже — секрет с экранированным знаком (кодировщики, экранирующие `<`, `>`, `&`) доходит до текста ошибки и отчёта swarm | `TestVGSecretSpelledWithJSONEscapes` | секрет `tok&en-5e3c1a9f`, вывод `{"next":"retry with tok\u0026en-5e3c1a9f"}`, exit 1 → ошибка `Submit` содержит секрет |
+| internal/config/doc.go:61 | `Path` не экранирует ведущий `:` — `Set(":model")` перезаписывает `model`, `Get(":model")` пуст | `TestAKeyStartingWithAColonIsKeptAsWritten` | `{"model":"m"}` + `Set(":model","other")` → `{"model":"other"}` |
+| internal/config/session.go:28, 38 | ключ, записанный дважды, проверяется по первому значению (`ValidateSessionConfig`), а в слитый конфиг идёт последнее (`Merge`) | `TestDuplicateKeyIsReadTheSameEverywhere` | `{"progress_updates": true, "progress_updates": "sometimes"}` проходит проверку, в слитом — строка |
+| internal/provider/errors.go:249, 234 | `ErrorDetail` пуст для пустого `<title>` и `{"error":""}` | `TestErrorDetailIsNeverEmpty` | `ErrorDetail("<title></title>") == ""` |
+| internal/tool/bash.go:258 | `parseTimeout` режет цитату значения на 200-м байте посреди буквы (через агента недостижимо: `invalidArguments` пропускает только строки из цифр) | `TestTimeoutMessageIsText` | `parseTimeout(strings.Repeat("é", 150), 0)` → сообщение не UTF-8 |

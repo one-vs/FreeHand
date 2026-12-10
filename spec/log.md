@@ -787,3 +787,30 @@ RCA Q.6: ожидалось — после подключения `worktreeHome`
 | 13 | `defaults.models` всегда null | `TestTheAdvancedSettingsGetTheDefaultModelOfEachProvider` | исправлено |
 | 14 | экспорт headless без первой задачи | `TestTheExportOfAHeadlessRunHasItsTask` | исправлено |
 | Q.6 | worktree веб-сессий в `wsl.worktree_root` | `TestAWebSessionWorktreeGoesUnderTheWorktreeRootInWSLMode`, `…RootUnsetKeepsTheHomeFolder`, `…RootNeedsTheWSLExecutor` | сделано (RCA Q.6) |
+
+### Q.2
+Гипотеза Q.2-1 (session, 38.2 %): не покрыты целиком context.go (доверие к папке, AGENTS.md по дереву, навыки, MCP, блок контекста, CredentialsProblem), export.go (ExportMarkdown) и списки моделей (RefreshModels, SyncCatalog через httptest). Тесты на наблюдаемый результат этих функций с `FREEHAND_HOME` во временной папке поднимут пакет выше 65 %; ожидаю найти расхождения на краях (пустой ввод, чужие типы в JSON).
+RCA Q.2-1a: ожидалось — `ContextBlock` не называет навык с `disable-model-invocation`; произошло — проверка `Contains(block, "s2")` сработала; причина — «s2» входит в имя временной папки теста (`…Servers2024…`), навык не выводился; проверка сужена до строки списка `- s2:`. (Записано после правки теста.)
+RCA Q.2-1b: ожидалось — строка расхода в экспорте папки без session.json; произошло — строки нет; причина — `ExportMarkdown` берёт meta из `ReadInfo`, которому нужен session.json (поведение верное, тест не создал файл).
+Результат Q.2-1: session 38.2 % → 87.7 %; файлы context_cov_test.go, export_cov_test.go, models_cov_test.go; `-count=20` — ok (65 с). Дефектов не найдено.
+Гипотеза Q.2-2 (proc, 65.8 %): не покрыты поиск оболочек на «голой» машине (PATH, ProgramFiles, SystemRoot подменяются во временные папки), `Label`, `Supervise` на Windows, `RSS`/`Handles` и ветки `Wait` (ошибка копирования вывода, отмена). Дочерний процесс — сам тестовый бинарник, без оболочки.
+Гипотеза Q.2-3 (control, 63.5 %): не покрыты команды над файлами и разговором — Changes, Undo, RevertFiles, PutBack, RewindPreview, Rewind (code/conversation/both, принудительный), Branch, Configure (в том числе во время хода), Gate, SubscribeAtMost. Сценарий: два хода поддельного движка (controltest), пишущие a.txt/b.txt; проверяются файлы на диске, messages.json, журнал и то, что следующий запрос модели содержит записку.
+RCA Q.2-3a: ожидалось — после отката кода и разговора к сообщению «second» в следующем запросе нет слова «second»; произошло — есть; причина — записка об откате кода по замыслу называет сообщение («…before their message “second”»), а само сообщение из запроса ушло; проверка заменена на отсутствие элемента `"content": "second"` и ответа второго хода. (Затем ещё раз: строка `\n\nfirst` в JSON экранирована — проверка исправлена на `</context>\n\nfirst"`.)
+Результат Q.2-3: control 63.5 % → 79.2 % (commands_cov_test.go).
+Гипотеза Q.2-4 (server, 58.7 %): не покрыты действия рабочего стола `/api/workbench/*` (health, advanced с проверкой каждого ключа, skills, endpoint-key, repair-config, trash/restore/purge, workspaces/cleanup, usage, save-as/promote) и файловые страницы сессии (file-preview каждого вида, file, pdf, download, отказы file-action до запуска программ, archived). Тесты через httptest-сервер пакета; file-action проверяется только в отказах, чтобы не открывать окна.
+RCA Q.2-4a: ожидалось — `gateway.accounts.claude-` в настройках; произошло — пусто; причина — `Doc.Get` берёт ключ целиком (с точками), путь читается `GetPath`; поведение верное, тест исправлен.
+RCA Q.2-4b: ожидалось — строка usage со статусом `replied` при `outcome: replied`; произошло — `interrupted`; причина — в meta.json тест оставил `status: running`: незавершённый ход после сохранённого исхода прошлого хода правильно считается прерванным; тест разделён на два случая (`idle` → replied с итогом, `running` → interrupted без итога).
+Гипотеза Q.2-5 (cmd/freehand, 45.7 %): не покрыты команды login (ключ из stdin), logout, status, models (список через httptest, `--sync`), sessions rm/export, gc и команды строки REPL без вызова модели (/help, /status, /model, /effort, /rename, /fork, /rewind, /resume, /new, /export) — их гоняют через `app.main` с подставленным stdin.
+RCA Q.2-5a: ожидалось — `freehand login openai` с пустым stdin пишет «No key given; nothing was saved.» и выходит с 1; произошло — выход 1 без сообщения; причина — `readSecret` при EOF без строки возвращает ошибку, `loginKey` (cmd/freehand/commands.go:218, `if err != nil && key == "" { return 1 }`) выходит молча. Дефект (не исправлен): `TestLoginWithNoInputSaysWhy` с `t.Skip`; воспроизведение: `freehand login openai < /dev/null` → код 1, stderr пуст.
+RCA Q.2-5b: ожидалось — `/rewind` «код и разговор» после одного хода, менявшего f.txt, говорит «1 file»; произошло — «2 files»; причина — тест записал `/export` в рабочую папку после контрольной точки, и out.md законно считается новым файлом с того сообщения; экспорт вынесен во временную папку вне рабочей.
+Результат Q.2 (Windows, `go test -count=1 -cover`; «до» — замер в начале работы этого пункта, рабочее дерево с правками других агентов):
+
+| Пакет | До | После | Цель | Файлы |
+|---|---|---|---|---|
+| internal/session | 38.2 % | 87.7 % | ≥ 65 % | context_cov_test.go, export_cov_test.go, models_cov_test.go |
+| cmd/freehand | 45.7 % | 66.0 % | ≥ 60 % | commands_cov_test.go, repl_cov_test.go |
+| internal/control | 63.5 % | 79.2 % | ≥ 70 % | commands_cov_test.go |
+| internal/server | 58.7 % | 76.0 % | ≥ 70 % | files_cov_test.go, bench_cov_test.go, limits_cov_test.go |
+| internal/proc | 65.8 % | 86.6 % | ≥ 75 % | proc_cov_test.go, shell_cov_windows_test.go |
+
+Устойчивость: каждый новый тест — `-count=20` на Windows, все ok (session 66 с, proc 2 с, control 861 с, server 123 с, cmd 231 с); WSL `go test -race -count=1` по пяти пакетам — ok. Нестабильных тестов не найдено. Дефект: `freehand login <service>` с пустым stdin выходит с кодом 1 без сообщения (cmd/freehand/commands.go:218) — `TestLoginWithNoInputSaysWhy` (`t.Skip`). `file-action` (open/reveal/editor) проверен только в отказах: успешный путь запускает программы с окнами.

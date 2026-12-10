@@ -518,7 +518,12 @@ func pyText(r gjson.Result) string {
 // Context is the transcript the model edits, item by item, for looking at.
 func (s *Session) Context() (Event, error) {
 	var out Event
+	var refused error
 	err := s.do(func() {
+		if s.Busy() { // the turn goroutine owns the agent
+			refused = refuse("This waits until the model is done.")
+			return
+		}
 		items := s.ag.Items()
 		rows := make([]map[string]any, 0, len(items))
 		total := 0
@@ -543,6 +548,9 @@ func (s *Session) Context() (Event, error) {
 		out = Event{"items": rows, "tokens": tokens, "window": value(s.ag.Config().Get("context_window")),
 			"path": home.Session(s.Dir).Transcript()}
 	})
+	if err == nil {
+		err = refused
+	}
 	return out, err
 }
 

@@ -717,7 +717,9 @@ func (s *Session) turn(ctx context.Context, text string, images []Image) turnRes
 	if c := s.snaps.Checkpoint(clipRunes(label, 80)); c != "" {
 		commit = &c
 	}
-	_ = session.SaveMessages(s.Dir, append(session.Messages(s.Dir), session.Message{Items: at, Commit: commit,
+	records := session.Messages(s.Dir)
+	journaled := len(s.asked())
+	_ = session.SaveMessages(s.Dir, append(records, session.Message{Items: at, Commit: commit,
 		Text: clipRunes(asked, 4000), Time: sent}))
 	for _, img := range images {
 		_, _ = storeImage(s.Dir, img.Data)
@@ -729,6 +731,11 @@ func (s *Session) turn(ctx context.Context, text string, images []Image) turnRes
 	}
 	t0 := time.Now()
 	status, summary, err := s.ag.Submit(ctx, text, imageParts(images))
+	if err != nil && len(s.asked()) == journaled {
+		// stopped before the message reached the journal: its record goes too,
+		// so records and messages stay in step
+		_ = session.SaveMessages(s.Dir, records)
+	}
 	if s.tail != nil { // a command cut off by the stop
 		s.tail.stop()
 		s.tail = nil
@@ -821,6 +828,28 @@ func (s *Session) giveBack(ev Event) {
 	ev["not_sent"], ev["give_back"], ev["returned_images"] = dropped, back, returned
 }
 
+// unread adds to the end of a turn that stopped on its own the steer messages
+// the model never read; they leave the agent's queue, so the next message does
+// not carry them.
+func (s *Session) unread(ev Event) {
+	s.mu.Lock()
+	all := append([]waiting(nil), s.waiting...)
+	s.mu.Unlock()
+	var texts []string
+	returned := []map[string]any{}
+	for _, w := range all {
+		if w.Mode == "steer" && s.ag.Unqueue(w.Text) {
+			texts = append(texts, w.Text)
+			returned = append(returned, imageRecords(w.data, "image")...)
+		}
+	}
+	if len(texts) == 0 {
+		return
+	}
+	before, _ := ev["not_sent"].([]string)
+	ev["not_sent"], ev["returned_images"] = append(append([]string{}, before...), texts...), returned
+}
+
 // imageRecords are images as an interface gets them back; name, when set,
 // replaces their own names.
 func imageRecords(images []Image, name string) []map[string]any {
@@ -843,6 +872,8 @@ func (s *Session) afterTurn(res turnResult) {
 	s.cancel = nil
 	if res.interrupted != nil {
 		s.giveBack(res.interrupted)
+	} else if !res.ok && res.end != nil {
+		s.unread(res.end)
 	}
 	ended := false
 	end := func() {

@@ -27,6 +27,20 @@ func openLockFile(path string) (*os.File, error) {
 // Lock blocks until it holds the exclusive lock on path.
 func Lock(path string) (*FileLock, error) { return acquire(path, true, true) }
 
+// LockExisting blocks until it holds the exclusive lock on path, without
+// creating path's folder: it fails when that folder is missing.
+func LockExisting(path string) (*FileLock, error) {
+	f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE|os.O_APPEND, ModeFile)
+	if err != nil {
+		return nil, err
+	}
+	if err := lockFile(f, true, true); err != nil {
+		_ = f.Close()
+		return nil, err
+	}
+	return &FileLock{f: f}, nil
+}
+
 // TryLock takes the exclusive lock on path without waiting; it returns ErrLocked
 // when another holder has it.
 func TryLock(path string) (*FileLock, error) { return acquire(path, false, true) }

@@ -643,11 +643,16 @@ func SetTitle(d, title string) error {
 var infoMu sync.Mutex
 
 // EditInfo reads d's session.json, lets change edit it and writes it back
-// (non-ASCII characters escaped when ascii), while no other edit of a
-// session.json in this process runs.
+// (non-ASCII characters escaped when ascii), while no other edit of d's
+// session.json runs, in this process or another.
 func EditInfo(d string, ascii bool, change func(doc *config.Doc) error) error {
 	infoMu.Lock()
 	defer infoMu.Unlock()
+	l, err := lockInfo(d)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = l.Unlock() }()
 	path := filepath.Join(d, "session.json")
 	raw, err := home.ReadFile(path)
 	if err != nil {
@@ -664,6 +669,20 @@ func EditInfo(d string, ascii bool, change func(doc *config.Doc) error) error {
 		return writeASCII(path, doc.Bytes())
 	}
 	return WriteJSON(path, doc.Bytes())
+}
+
+// lockInfo takes the lock that keeps the edits of d's session.json one at a
+// time across processes (the command line and the web server). It never
+// makes the folder of a session that is gone: .state is made only inside d.
+func lockInfo(d string) (*home.FileLock, error) {
+	state := home.Session(d).StateDir()
+	l, err := home.LockExisting(filepath.Join(state, "info.lock"))
+	if errors.Is(err, fs.ErrNotExist) {
+		if err = os.Mkdir(state, home.ModeDir); err == nil || errors.Is(err, fs.ErrExist) {
+			l, err = home.LockExisting(filepath.Join(state, "info.lock"))
+		}
+	}
+	return l, err
 }
 
 // ---- fork, trash ---------------------------------------------------------------------------------------------- //

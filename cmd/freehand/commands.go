@@ -627,6 +627,15 @@ func (a *app) cmdDoctor(*args) int {
 	} else {
 		row(&no, "credentials", "not configured — run `freehand login` or set an API key")
 	}
+	if _, err := config.ReadSettings(); err == nil {
+		unknown := unknownSettings()
+		for _, u := range unknown {
+			row(nil, "config keys", u)
+		}
+		if len(unknown) == 0 {
+			row(&yes, "config keys", "all known")
+		}
+	}
 	for _, f := range []string{"auth.json", "web.json"} {
 		p := home.Path(f)
 		st, err := os.Stat(p)

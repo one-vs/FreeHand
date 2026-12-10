@@ -175,6 +175,13 @@ func (a *app) main(argv []string) int {
 			return 2
 		}
 	}
+	// Once per start: doctor lists them in its report, and the web server
+	// started in the background was warned of by the command that started it.
+	if cmd := args.str("command"); cmd != "doctor" && !(cmd == "web" && args.flag("daemon")) {
+		for _, w := range unknownSettings() {
+			a.errorf("freehand: %s: %s", config.SettingsPath(), w)
+		}
+	}
 	if args.command != root {
 		return args.command.run(args)
 	}
@@ -191,6 +198,20 @@ func settingsProblem() string {
 		return config.SettingsPath() + ": " + err.Error()
 	}
 	return ""
+}
+
+// unknownSettings describes each key of config.json the program does not
+// know; none when the file cannot be read (settingsProblem says why).
+func unknownSettings() []string {
+	d, err := config.ReadSettings()
+	if err != nil {
+		return nil
+	}
+	var out []string
+	for _, u := range config.UnknownKeys(d) {
+		out = append(out, u.String())
+	}
+	return out
 }
 
 func notImplemented(a *app, name string) func(*args) int {

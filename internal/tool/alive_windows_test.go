@@ -4,6 +4,7 @@ package tool
 
 import (
 	"slices"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -19,6 +20,28 @@ func alive(pid int) bool {
 	return ev == uint32(windows.WAIT_TIMEOUT)
 }
 
+// descendantAlive reports whether pid is held by a live process created
+// before killAt, the earliest moment the kill could have begun. A process
+// created at or after killAt only reuses the number of a process that is
+// already gone: Windows hands freed process ids out again within seconds when
+// many processes start.
+func descendantAlive(pid int, killAt time.Time) bool {
+	h, err := windows.OpenProcess(windows.SYNCHRONIZE|windows.PROCESS_QUERY_LIMITED_INFORMATION, false, uint32(pid))
+	if err != nil {
+		return false
+	}
+	defer windows.CloseHandle(h)
+	var created, exited, kernel, user windows.Filetime
+	if err := windows.GetProcessTimes(h, &created, &exited, &kernel, &user); err != nil {
+		return false
+	}
+	if !time.Unix(0, created.Nanoseconds()).Before(killAt) {
+		return false
+	}
+	ev, _ := windows.WaitForSingleObject(h, 0)
+	return ev == uint32(windows.WAIT_TIMEOUT)
+}
+
 func killPid(pid int) {
 	if h, err := windows.OpenProcess(windows.PROCESS_TERMINATE, false, uint32(pid)); err == nil {
 		_ = windows.TerminateProcess(h, 1)
@@ -26,9 +49,9 @@ func killPid(pid int) {
 	}
 }
 
-// countSleeps scans a process snapshot for sleep.exe processes that are one
-// of pids or were started by one of them.
-func countSleeps(pids []int) int {
+// countSleeps scans a process snapshot for live sleep.exe processes created
+// before killAt that are one of pids or were started by one of them.
+func countSleeps(pids []int, killAt time.Time) int {
 	snap, err := windows.CreateToolhelp32Snapshot(windows.TH32CS_SNAPPROCESS, 0)
 	if err != nil {
 		return 0
@@ -39,7 +62,8 @@ func countSleeps(pids []int) int {
 	n := 0
 	for err = windows.Process32First(snap, &e); err == nil; err = windows.Process32Next(snap, &e) {
 		name := windows.UTF16ToString(e.ExeFile[:])
-		if name == "sleep.exe" && (slices.Contains(pids, int(e.ProcessID)) || slices.Contains(pids, int(e.ParentProcessID))) {
+		if name == "sleep.exe" && (slices.Contains(pids, int(e.ProcessID)) || slices.Contains(pids, int(e.ParentProcessID))) &&
+			descendantAlive(int(e.ProcessID), killAt) {
 			n++
 		}
 	}

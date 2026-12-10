@@ -77,8 +77,8 @@ func TestKillTreePowerShell(t *testing.T) {
 	child := `$c = Start-Process -FilePath powershell.exe -ArgumentList '-NoProfile','-NonInteractive','-Command','Start-Sleep 1000' -PassThru -NoNewWindow; "pid $($c.Id)"; `
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
+	killAt, _ := ctx.Deadline()
 	text, _, killed := runPowerShell(t, ctx, sh, child+child+"Start-Sleep 1000")
-	diagStart := time.Now() // the kill is done
 	if !killed {
 		t.Fatalf("not killed: %q", text)
 	}
@@ -90,11 +90,8 @@ func TestKillTreePowerShell(t *testing.T) {
 	if len(pids) != 2 {
 		t.Fatalf("pids not printed: %q", text)
 	}
-	time.Sleep(2 * time.Second)
-	for _, p := range pids {
-		if alive(p) {
-			t.Errorf("descendant %d still alive: %s", p, diagPid(p, diagStart))
-		}
+	for _, p := range survivors(pids, killAt) {
+		t.Errorf("descendant %d still alive", p)
 	}
 }
 

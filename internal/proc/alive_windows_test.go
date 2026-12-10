@@ -23,6 +23,28 @@ func alive(pid int) bool {
 	return ev == uint32(windows.WAIT_TIMEOUT)
 }
 
+// descendantAlive reports whether pid is held by a live process created
+// before killAt, the earliest moment the kill could have begun. A process
+// created at or after killAt only reuses the number of a process that is
+// already gone: Windows hands freed process ids out again within seconds when
+// many processes start.
+func descendantAlive(pid int, killAt time.Time) bool {
+	h, err := windows.OpenProcess(windows.SYNCHRONIZE|windows.PROCESS_QUERY_LIMITED_INFORMATION, false, uint32(pid))
+	if err != nil {
+		return false
+	}
+	defer windows.CloseHandle(h)
+	var created, exited, kernel, user windows.Filetime
+	if err := windows.GetProcessTimes(h, &created, &exited, &kernel, &user); err != nil {
+		return false
+	}
+	if !time.Unix(0, created.Nanoseconds()).Before(killAt) {
+		return false
+	}
+	ev, _ := windows.WaitForSingleObject(h, 0)
+	return ev == uint32(windows.WAIT_TIMEOUT)
+}
+
 func killPid(pid int) {
 	if h, err := windows.OpenProcess(windows.PROCESS_TERMINATE, false, uint32(pid)); err == nil {
 		_ = windows.TerminateProcess(h, 1)
@@ -74,4 +96,28 @@ func TestJobHoldsWholeTree(t *testing.T) {
 		t.Errorf("%d processes still alive in job after kill", n)
 	}
 	_, _, _ = p.Wait(context.Background())
+}
+
+// TestDescendantAliveByCreationTime: a live process is a survivor of a kill
+// only if it was created before the kill; one created later holds a reused
+// process id.
+func TestDescendantAliveByCreationTime(t *testing.T) {
+	sh := testShell(t)
+	before := time.Now()
+	argv := sh.Argv("-c", "sleep 30")
+	p, err := Start(exec.Command(argv[0], argv[1:]...))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		_, _, _ = p.Wait(ctx)
+	}()
+	if !descendantAlive(p.Pid(), time.Now().Add(time.Second)) {
+		t.Error("a live process created before the kill is not reported")
+	}
+	if descendantAlive(p.Pid(), before) {
+		t.Error("a process created after the kill is reported as a survivor")
+	}
 }

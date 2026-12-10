@@ -56,6 +56,28 @@ func readPids(t *testing.T, path string, n int) []int {
 	return nil
 }
 
+// survivors waits up to 2 s for the descendants pids, started before killAt,
+// to die and returns those still alive. A survivor is killed so it does not
+// outlive the test.
+func survivors(pids []int, killAt time.Time) []int {
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		var left []int
+		for _, p := range pids {
+			if descendantAlive(p, killAt) {
+				left = append(left, p)
+			}
+		}
+		if len(left) == 0 || time.Now().After(deadline) {
+			for _, p := range left {
+				killPid(p)
+			}
+			return left
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
 func TestKillTree(t *testing.T) {
 	sh := testShell(t)
 	out := filepath.Join(t.TempDir(), "out")
@@ -70,6 +92,7 @@ func TestKillTree(t *testing.T) {
 	cmd.Stdout, cmd.Stderr = f, f
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
+	killAt, _ := ctx.Deadline()
 	p, err := Start(cmd)
 	if err != nil {
 		t.Fatal(err)
@@ -84,12 +107,8 @@ func TestKillTree(t *testing.T) {
 	if d := time.Since(start); d > 10*time.Second {
 		t.Fatalf("wait took %v", d)
 	}
-	time.Sleep(2 * time.Second)
-	for _, pid := range pids {
-		if alive(pid) {
-			t.Errorf("pid %d still alive", pid)
-			killPid(pid)
-		}
+	for _, pid := range survivors(pids, killAt) {
+		t.Errorf("pid %d still alive", pid)
 	}
 }
 

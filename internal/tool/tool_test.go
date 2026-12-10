@@ -355,6 +355,28 @@ func TestBashCancel(t *testing.T) {
 	}
 }
 
+// survivors waits up to 2 s for the descendants pids, started before killAt,
+// to die and returns those still alive. A survivor is killed so it does not
+// outlive the test.
+func survivors(pids []int, killAt time.Time) []int {
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		var left []int
+		for _, p := range pids {
+			if descendantAlive(p, killAt) {
+				left = append(left, p)
+			}
+		}
+		if len(left) == 0 || time.Now().After(deadline) {
+			for _, p := range left {
+				killPid(p)
+			}
+			return left
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
 // TestKillTree is acceptance check A5: a timed-out command and every
 // background process it started are gone 2 s after the kill.
 func TestKillTree(t *testing.T) {
@@ -367,13 +389,14 @@ func TestKillTree(t *testing.T) {
 		pid = `echo "pid $(cat /proc/$!/winpid)"`
 	}
 	req := request(t, "sleep 1000 & "+pid+"; sleep 1000 & "+pid+"; sleep 1000")
-	req.Timeout = float64(1)
+	// Starting a login shell alone takes over a second on a loaded machine.
+	req.Timeout = float64(5)
+	killAt := time.Now().Add(5 * time.Second)
 	r, err := Bash(context.Background(), req)
-	diagStart := time.Now() // the kill is done
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !r.Killed || !strings.HasSuffix(r.Text, "\n[killed after 1s timeout]") {
+	if !r.Killed || !strings.HasSuffix(r.Text, "\n[killed after 5s timeout]") {
 		t.Fatalf("%+v", r)
 	}
 	var pids []int
@@ -384,14 +407,11 @@ func TestKillTree(t *testing.T) {
 	if len(pids) != 2 {
 		t.Fatalf("pids not printed: %q", r.Text)
 	}
-	time.Sleep(2 * time.Second)
-	for _, p := range pids {
-		if alive(p) {
-			t.Errorf("descendant %d still alive: %s", p, diagPid(p, diagStart))
-		}
+	for _, p := range survivors(pids, killAt) {
+		t.Errorf("descendant %d still alive", p)
 	}
 	if runtime.GOOS == "windows" {
-		if n := countSleeps(pids); n != 0 {
+		if n := countSleeps(pids, killAt); n != 0 {
 			t.Errorf("%d sleep processes from the tree still running", n)
 		}
 	}

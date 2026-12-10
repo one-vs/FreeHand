@@ -55,8 +55,8 @@ func TestKillTreePwsh(t *testing.T) {
 	req := request(t, child+child+"Start-Sleep 1000")
 	req.ShellName = "pwsh"
 	req.Timeout = float64(5)
+	killAt := time.Now().Add(5 * time.Second)
 	r, err := Bash(context.Background(), req)
-	diagStart := time.Now() // the kill is done
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,10 +71,7 @@ func TestKillTreePwsh(t *testing.T) {
 	if len(pids) != 2 {
 		t.Fatalf("pids not printed: %q", r.Text)
 	}
-	time.Sleep(2 * time.Second)
-	for _, p := range pids {
-		if alive(p) {
-			t.Errorf("descendant %d still alive: %s", p, diagPid(p, diagStart))
-		}
+	for _, p := range survivors(pids, killAt) {
+		t.Errorf("descendant %d still alive", p)
 	}
 }

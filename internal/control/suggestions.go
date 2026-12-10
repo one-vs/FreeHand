@@ -4,12 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"os"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/one-vs/freehand-go/internal/config"
+	"github.com/one-vs/freehand-go/internal/home"
 	"github.com/one-vs/freehand-go/internal/session"
 	"github.com/tidwall/gjson"
 )
@@ -250,7 +250,7 @@ func (g *suggestions) close() {
 }
 
 func readFileLimited(path string) ([]byte, error) {
-	raw, err := os.ReadFile(path)
+	raw, err := home.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}

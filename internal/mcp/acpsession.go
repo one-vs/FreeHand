@@ -173,7 +173,7 @@ type Binding struct {
 var errUnreadable = errorf("The session MCP binding is unreadable; reconnect the ACP client.")
 
 func metadata(dir string) (gjson.Result, error) {
-	raw, err := os.ReadFile(filepath.Join(dir, "session.json"))
+	raw, err := home.ReadFile(filepath.Join(dir, "session.json"))
 	if errors.Is(err, os.ErrNotExist) {
 		return gjson.Parse("{}"), nil
 	}
@@ -210,7 +210,7 @@ func ReadBinding(dir string, reconnect bool) (*Binding, error) {
 			return nil, errUnreadable
 		}
 	}
-	raw, err := os.ReadFile(filepath.Join(dir, Marker))
+	raw, err := home.ReadFile(filepath.Join(dir, Marker))
 	var b Binding
 	switch {
 	case errors.Is(err, os.ErrNotExist):

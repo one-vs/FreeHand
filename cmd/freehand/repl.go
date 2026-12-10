@@ -692,7 +692,7 @@ func fit(s string, n int) string {
 func (r *repl) setSessionConfig(key string, v any) {
 	_ = r.ag.Config().Set(key, v)
 	path := filepath.Join(r.dir, "config.json")
-	raw, err := os.ReadFile(path)
+	raw, err := home.ReadFile(path)
 	if err != nil {
 		return
 	}
@@ -789,7 +789,7 @@ func (r *repl) command(text string) bool {
 	case "/context":
 		editor := orStr(os.Getenv("VISUAL"), orStr(os.Getenv("EDITOR"), "vi"))
 		path := filepath.Join(r.dir, "transcript.json")
-		before, _ := os.ReadFile(path)
+		before, _ := home.ReadFile(path)
 		parts := strings.Fields(editor)
 		c := exec.Command(parts[0], append(parts[1:], path)...)
 		c.Stdin, c.Stdout, c.Stderr = os.Stdin, os.Stdout, os.Stderr
@@ -797,7 +797,7 @@ func (r *repl) command(text string) bool {
 			say("/context failed: %v", err)
 			break
 		}
-		after, _ := os.ReadFile(path)
+		after, _ := home.ReadFile(path)
 		if string(after) == string(before) {
 			say("The context is unchanged.")
 		} else {

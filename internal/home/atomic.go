@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"time"
 )
 
 // Modes for files written under the home directory.
@@ -58,7 +59,16 @@ func WriteFile(path string, data []byte, perm os.FileMode) (err error) {
 	if err = os.Chmod(tmp, perm); err != nil {
 		return err
 	}
-	if err = os.Rename(tmp, path); err != nil {
+	deadline := time.Now().Add(busyFor)
+	for wait := time.Millisecond; ; wait = min(2*wait, 20*time.Millisecond) {
+		// another handle on path (not opened through ReadFile) refuses the
+		// replacement only while it is open
+		if err = replace(tmp, path); err == nil || !replaceBusy(err) || time.Now().After(deadline) {
+			break
+		}
+		time.Sleep(wait)
+	}
+	if err != nil {
 		return err
 	}
 	syncDir(dir)

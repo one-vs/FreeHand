@@ -460,7 +460,7 @@ func requireGit(s Session) {
 	if s.Dir == "" {
 		return
 	}
-	raw, err := os.ReadFile(filepath.Join(s.Dir, "config.json"))
+	raw, err := home.ReadFile(filepath.Join(s.Dir, "config.json"))
 	if err != nil {
 		return
 	}

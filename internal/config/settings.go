@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 	"unicode/utf8"
 
 	"github.com/one-vs/freehand-go/internal/home"
@@ -27,7 +26,7 @@ func SettingsPath() string { return home.ConfigPath() }
 func ReadSettings() (*Doc, error) { return readSettings(SettingsPath()) }
 
 func readSettings(path string) (*Doc, error) {
-	raw, err := os.ReadFile(path)
+	raw, err := home.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return NewDoc(), nil
 	}

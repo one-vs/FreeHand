@@ -334,7 +334,7 @@ func (a *Agent) loadConfig() {
 		a.cfg = config.DefaultConfig()
 	}
 	p := a.session.Config()
-	raw, err := os.ReadFile(p)
+	raw, err := home.ReadFile(p)
 	if errors.Is(err, fs.ErrNotExist) {
 		raw = config.DefaultConfigBytes()
 		_ = home.WriteFile(p, raw, home.ModeFile)
@@ -375,7 +375,7 @@ func (a *Agent) transcriptPathForPrompt() string {
 
 func (a *Agent) loadPrompt() {
 	p := a.session.Prompt()
-	raw, err := os.ReadFile(p)
+	raw, err := home.ReadFile(p)
 	if err != nil {
 		raw = []byte("You are a coding agent.\n")
 		if errors.Is(err, fs.ErrNotExist) {
@@ -631,7 +631,7 @@ func (a *Agent) reloadIfEdited(when string) {
 // meta.json. A person's edit of transcript.json leaves meta.json as it was and is
 // taken up as an edit instead.
 func (a *Agent) Sync() bool {
-	raw, err := os.ReadFile(a.session.Meta())
+	raw, err := home.ReadFile(a.session.Meta())
 	if err != nil {
 		return false
 	}
@@ -639,7 +639,7 @@ func (a *Agent) Sync() bool {
 	if theirs == "" || theirs == a.file.SHA {
 		return false
 	}
-	tr, err := os.ReadFile(a.session.Transcript())
+	tr, err := home.ReadFile(a.session.Transcript())
 	if err != nil || transcript.SHA(tr) != theirs {
 		return false
 	}
@@ -652,7 +652,7 @@ func (a *Agent) Sync() bool {
 
 // loadState resumes after a restart; it reports whether an earlier state existed.
 func (a *Agent) loadState() (bool, error) {
-	raw, err := os.ReadFile(a.session.Meta())
+	raw, err := home.ReadFile(a.session.Meta())
 	if errors.Is(err, fs.ErrNotExist) {
 		return false, nil
 	}

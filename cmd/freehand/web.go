@@ -76,7 +76,7 @@ type webState struct {
 }
 
 func readWebState() *webState {
-	raw, err := os.ReadFile(home.WebPath())
+	raw, err := home.ReadFile(home.WebPath())
 	if err != nil {
 		return nil
 	}

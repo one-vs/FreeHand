@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 
 	"github.com/one-vs/freehand-go/internal/home"
 	"github.com/tidwall/gjson"
@@ -49,7 +48,7 @@ func ValidateSessionConfig(d *Doc) error {
 // defaults. A missing file is created holding the defaults. The returned raw bytes
 // are the file as read, for change detection.
 func LoadSessionConfig(path string) (merged *Doc, raw []byte, err error) {
-	raw, err = os.ReadFile(path)
+	raw, err = home.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		if err = home.WriteFile(path, defaultConfig, home.ModeFile); err != nil {
 			return nil, nil, err

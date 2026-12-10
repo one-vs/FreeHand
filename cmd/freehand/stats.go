@@ -2,13 +2,13 @@ package main
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/one-vs/freehand-go/internal/home"
 	"github.com/one-vs/freehand-go/internal/session"
 	"github.com/tidwall/gjson"
 )
@@ -48,7 +48,7 @@ func sessionUsage(since time.Time) map[string]*usage {
 			continue
 		}
 		model := ""
-		if raw, err := os.ReadFile(filepath.Join(s.Path, "config.json")); err == nil {
+		if raw, err := home.ReadFile(filepath.Join(s.Path, "config.json")); err == nil {
 			model = gjson.GetBytes(raw, "model").String()
 		}
 		m := s.Meta

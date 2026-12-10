@@ -171,7 +171,7 @@ func (s *Store) unix() float64 {
 // load returns auth.json as raw JSON, with "active" (null) and "accounts" ({})
 // appended when missing; a missing file reads as {}.
 func (s *Store) load() ([]byte, error) {
-	raw, err := os.ReadFile(s.Path())
+	raw, err := home.ReadFile(s.Path())
 	if errors.Is(err, os.ErrNotExist) {
 		raw = []byte("{}")
 	} else if err != nil {
@@ -240,7 +240,7 @@ func activeAccount(raw []byte) *Account {
 // HostID is the opaque, stable per-install ID (urn:uuid form), created on first use.
 func (s *Store) HostID() (string, error) {
 	path := filepath.Join(s.Root, HostIDFile)
-	if b, err := os.ReadFile(path); err == nil {
+	if b, err := home.ReadFile(path); err == nil {
 		if v := strings.TrimSpace(string(b)); strings.HasPrefix(v, "urn:uuid:") {
 			return v, nil
 		}

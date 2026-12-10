@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+
+	"github.com/one-vs/freehand-go/internal/home"
 )
 
 // Bounds is where the window was.
@@ -50,7 +52,7 @@ func (s *Store) Read() State {
 
 func (s *Store) read() State {
 	var st State
-	raw, err := os.ReadFile(s.path())
+	raw, err := home.ReadFile(s.path())
 	if err == nil {
 		_ = json.Unmarshal(raw, &st)
 	}
@@ -71,10 +73,7 @@ func (s *Store) Update(fn func(*State)) {
 	if os.MkdirAll(s.dir, 0o700) != nil {
 		return
 	}
-	tmp := s.path() + ".tmp"
-	if os.WriteFile(tmp, append(raw, '\n'), 0o600) == nil {
-		_ = os.Rename(tmp, s.path())
-	}
+	_ = home.WriteFile(s.path(), append(raw, '\n'), home.ModeSecret)
 }
 
 func isFolder(p string) bool {

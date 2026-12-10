@@ -1,7 +1,6 @@
 package agent
 
 import (
-	"os"
 	"strings"
 
 	"github.com/one-vs/freehand-go/internal/home"
@@ -147,7 +146,7 @@ func pricingOf(r gjson.Result) Pricing {
 // cachedPricing is the price models.json records for the model (filled by
 // `freehand models --sync`), when the built-in table has none.
 func cachedPricing(model string) *Pricing {
-	raw, err := os.ReadFile(home.ModelsPath())
+	raw, err := home.ReadFile(home.ModelsPath())
 	if err != nil {
 		return nil
 	}

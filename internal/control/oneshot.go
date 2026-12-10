@@ -16,6 +16,7 @@ import (
 	"github.com/one-vs/freehand-go/internal/auth"
 	"github.com/one-vs/freehand-go/internal/config"
 	"github.com/one-vs/freehand-go/internal/export"
+	"github.com/one-vs/freehand-go/internal/home"
 	"github.com/one-vs/freehand-go/internal/provider"
 	"github.com/one-vs/freehand-go/internal/session"
 	"github.com/one-vs/freehand-go/internal/tool"
@@ -172,7 +173,7 @@ func autoTitle(ctx context.Context, d string) string {
 	if asked == "" {
 		return ""
 	}
-	raw, err := os.ReadFile(filepath.Join(d, "config.json"))
+	raw, err := home.ReadFile(filepath.Join(d, "config.json"))
 	if err != nil {
 		return ""
 	}

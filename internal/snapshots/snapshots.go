@@ -200,7 +200,7 @@ const InDraft = "file checkpoints are off in a Virtual Git draft (/undo, /rewind
 
 // inDraft reports whether the session config in sessionDir selects the vg workspace.
 func inDraft(sessionDir string) bool {
-	raw, err := os.ReadFile(filepath.Join(sessionDir, "config.json"))
+	raw, err := home.ReadFile(filepath.Join(sessionDir, "config.json"))
 	if err != nil {
 		return false
 	}
@@ -356,7 +356,7 @@ func clipStr(s string, n int) string {
 
 // Entries are the session's checkpoints, oldest first.
 func (s *Snapshots) Entries() []Entry {
-	raw, err := os.ReadFile(s.Index)
+	raw, err := home.ReadFile(s.Index)
 	if err != nil {
 		return nil
 	}
@@ -801,8 +801,8 @@ func (s *Snapshots) plan(entries []Entry) (string, []step, error) {
 		if filepath.Clean(idx) == filepath.Clean(s.Index) {
 			continue
 		}
-		raw, err1 := os.ReadFile(idx)
-		cfgRaw, err2 := os.ReadFile(filepath.Join(filepath.Dir(idx), "config.json"))
+		raw, err1 := home.ReadFile(idx)
+		cfgRaw, err2 := home.ReadFile(filepath.Join(filepath.Dir(idx), "config.json"))
 		if err1 != nil || err2 != nil {
 			continue
 		}

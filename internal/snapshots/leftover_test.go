@@ -47,6 +47,49 @@ func TestTheCheckpointListIsNeverSeenHalfWritten(t *testing.T) {
 	}
 }
 
+// TestTheCheckpointListIsNotLostWhileBeingReplaced: while the list is
+// rewritten over and over, Entries never comes back empty and no rewrite is
+// refused (on Windows, opening a file being replaced is refused for a moment,
+// and a reader holding it open refuses its replacement).
+func TestTheCheckpointListIsNotLostWhileBeingReplaced(t *testing.T) {
+	s := New(t.TempDir(), t.TempDir())
+	entries := make([]Entry, 50)
+	for i := range entries {
+		entries[i] = Entry{Commit: fmt.Sprintf("%040d", i), Label: "turn", Time: float64(i)}
+	}
+	if err := s.save(entries); err != nil {
+		t.Fatal(err)
+	}
+	var done atomic.Bool
+	var lost, reads atomic.Int64
+	var wg sync.WaitGroup
+	for range 3 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for !done.Load() {
+				reads.Add(1)
+				if len(s.Entries()) != len(entries) {
+					lost.Add(1)
+				}
+			}
+		}()
+	}
+	refused := 0
+	var last error
+	for range 500 {
+		if err := s.save(entries); err != nil {
+			refused++
+			last = err
+		}
+	}
+	done.Store(true)
+	wg.Wait()
+	if lost.Load() > 0 || refused > 0 {
+		t.Fatalf("%d of %d reads saw no checkpoints; %d of 500 writes refused (last: %v)", lost.Load(), reads.Load(), refused, last)
+	}
+}
+
 // Rewinding again to a checkpoint already taken back leaves the files alone:
 // the person's edits made since are kept.
 func TestRestoringToACheckpointNoLongerKeptLeavesTheFilesAlone(t *testing.T) {

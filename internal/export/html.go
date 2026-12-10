@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/one-vs/freehand-go/internal/agent"
+	"github.com/one-vs/freehand-go/internal/home"
 	"github.com/one-vs/freehand-go/internal/session"
 	"github.com/tidwall/gjson"
 	"github.com/yuin/goldmark"
@@ -240,7 +241,7 @@ func HTML(d string) string {
 	info, _ := session.ReadInfo(d)
 	meta := info.Meta
 	cfg := gjson.Parse("{}")
-	if raw, err := os.ReadFile(filepath.Join(d, "config.json")); err == nil && gjson.ValidBytes(raw) {
+	if raw, err := home.ReadFile(filepath.Join(d, "config.json")); err == nil && gjson.ValidBytes(raw) {
 		cfg = gjson.ParseBytes(raw)
 	}
 	title := info.Title

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
 	"sort"
 	"strings"
 	"time"
@@ -52,7 +51,7 @@ var ContextWindows = map[string]int64{
 
 // ModelsCache is models.json: {"fetched", "models": {slug: {...}}, "efforts"}.
 func ModelsCache() gjson.Result {
-	raw, err := os.ReadFile(home.ModelsPath())
+	raw, err := home.ReadFile(home.ModelsPath())
 	if err != nil {
 		return gjson.Parse("{}")
 	}

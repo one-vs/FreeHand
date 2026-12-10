@@ -13,6 +13,8 @@ import (
 	"sync"
 
 	"github.com/tidwall/gjson"
+
+	"github.com/one-vs/freehand-go/internal/home"
 )
 
 // Journal reads log/journal.jsonl, skipping lines that are not JSON objects.
@@ -197,7 +199,7 @@ func ExportMarkdown(d string, maxOutputLines int) string {
 	}
 	in, _ := ReadInfo(d)
 	cfg := gjson.Parse("{}")
-	if raw, err := os.ReadFile(filepath.Join(d, "config.json")); err == nil && gjson.ValidBytes(raw) {
+	if raw, err := home.ReadFile(filepath.Join(d, "config.json")); err == nil && gjson.ValidBytes(raw) {
 		cfg = gjson.ParseBytes(raw)
 	}
 	title := in.Raw.Get("title").String()

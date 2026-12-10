@@ -21,6 +21,7 @@ import (
 	"github.com/one-vs/freehand-go/internal/agent"
 	"github.com/one-vs/freehand-go/internal/config"
 	"github.com/one-vs/freehand-go/internal/export"
+	"github.com/one-vs/freehand-go/internal/home"
 	"github.com/one-vs/freehand-go/internal/mcp"
 	"github.com/one-vs/freehand-go/internal/session"
 	"github.com/tidwall/gjson"
@@ -617,7 +618,7 @@ func (s *Server) open(params gjson.Result, load bool) (any, error) {
 		}
 		dir = filepath.Join(session.Dir(), sid)
 		st, lerr := os.Lstat(dir)
-		cfgRaw, cerr := os.ReadFile(filepath.Join(dir, "config.json"))
+		cfgRaw, cerr := home.ReadFile(filepath.Join(dir, "config.json"))
 		if lerr != nil || st.Mode()&os.ModeSymlink != 0 || cerr != nil {
 			return nil, rpc(-32602, "Session not found.")
 		}

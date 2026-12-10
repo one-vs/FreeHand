@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+
+	"github.com/one-vs/freehand-go/internal/home"
 )
 
 // recoveryMax bounds the write-ahead copy of the page's unsaved changes.
@@ -24,7 +26,7 @@ func recoveryKey(k string) bool {
 // Read is the kept changes; none when there is no valid file.
 func (r Recovery) Read() map[string]any {
 	out := map[string]any{}
-	raw, err := os.ReadFile(r.Path)
+	raw, err := home.ReadFile(r.Path)
 	if err != nil || json.Unmarshal(raw, &out) != nil || out == nil {
 		return map[string]any{}
 	}
@@ -42,10 +44,7 @@ func (r Recovery) write(data map[string]any) error {
 	if err := os.MkdirAll(filepath.Dir(r.Path), 0o700); err != nil {
 		return err
 	}
-	if err := os.WriteFile(r.Path+".tmp", raw, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(r.Path+".tmp", r.Path)
+	return home.WriteFile(r.Path, raw, home.ModeSecret)
 }
 
 // Save merges changes into the kept copy; object values merge one level deep.

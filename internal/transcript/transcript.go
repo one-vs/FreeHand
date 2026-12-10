@@ -12,7 +12,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 	"unicode/utf8"
 
 	"github.com/one-vs/freehand-go/internal/home"
@@ -79,7 +78,7 @@ func Encode(items Items) ([]byte, error) {
 // Load reads and parses a transcript file, returning its items and the sha256 of
 // the bytes read.
 func Load(path string) (Items, string, error) {
-	raw, err := os.ReadFile(path)
+	raw, err := home.ReadFile(path)
 	if err != nil {
 		return nil, "", err
 	}
@@ -142,7 +141,7 @@ func (f *File) Save(items Items, good bool) error {
 // is used and SHA is cleared, so the broken file counts as edited later.
 // A missing transcript yields no items and no error.
 func (f *File) Load() (Items, error) {
-	raw, err := os.ReadFile(f.Path)
+	raw, err := home.ReadFile(f.Path)
 	if errors.Is(err, fs.ErrNotExist) {
 		f.SHA, f.SavedLen = "", 0
 		return Items{}, nil
@@ -180,7 +179,7 @@ type Edit struct {
 // adopted either way, so an unusable edit is reported once. A missing file is not
 // an edit.
 func (f *File) CheckEdited() (*Edit, error) {
-	raw, err := os.ReadFile(f.Path)
+	raw, err := home.ReadFile(f.Path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
 	}

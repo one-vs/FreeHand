@@ -435,7 +435,7 @@ type Info struct {
 
 // ReadInfo reads a session's description; ok is false when it has no usable session.json.
 func ReadInfo(d string) (Info, bool) {
-	raw, err := os.ReadFile(filepath.Join(d, "session.json"))
+	raw, err := home.ReadFile(filepath.Join(d, "session.json"))
 	if err != nil || !gjson.ValidBytes(raw) || !gjson.ParseBytes(raw).IsObject() {
 		return Info{}, false
 	}
@@ -451,7 +451,7 @@ func ReadInfo(d string) (Info, bool) {
 		in.Project = in.Cwd
 	}
 	metaPath := home.Session(d).Meta()
-	mraw, err := os.ReadFile(metaPath)
+	mraw, err := home.ReadFile(metaPath)
 	meta := gjson.Result{}
 	if err == nil && gjson.ValidBytes(mraw) && gjson.ParseBytes(mraw).IsObject() {
 		meta = gjson.ParseBytes(mraw)
@@ -465,7 +465,7 @@ func ReadInfo(d string) (Info, bool) {
 	} else if st, err := os.Stat(filepath.Join(d, "session.json")); err == nil {
 		in.Updated = st.ModTime()
 	}
-	if mr, err := os.ReadFile(filepath.Join(d, "messages.json")); err == nil {
+	if mr, err := home.ReadFile(filepath.Join(d, "messages.json")); err == nil {
 		recs := gjson.ParseBytes(mr)
 		if recs.IsArray() && len(recs.Array()) > 0 {
 			arr := recs.Array()
@@ -493,7 +493,7 @@ func fromUnix(f float64) time.Time {
 
 // TranscriptItems reads transcript.json whether wrapped in {"items": [...]} or a bare list.
 func TranscriptItems(d string) []gjson.Result {
-	raw, err := os.ReadFile(filepath.Join(d, "transcript.json"))
+	raw, err := home.ReadFile(filepath.Join(d, "transcript.json"))
 	if err != nil {
 		return nil
 	}
@@ -649,7 +649,7 @@ func EditInfo(d string, ascii bool, change func(doc *config.Doc) error) error {
 	infoMu.Lock()
 	defer infoMu.Unlock()
 	path := filepath.Join(d, "session.json")
-	raw, err := os.ReadFile(path)
+	raw, err := home.ReadFile(path)
 	if err != nil {
 		return err
 	}
@@ -715,7 +715,7 @@ func Fork(d string, items transcript.Items, messages json.RawMessage, rewindUser
 	if err := copyFile(filepath.Join(d, "log", "journal.jsonl"), filepath.Join(nd, "log", "journal.jsonl")); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return "", err
 	}
-	metaRaw, _ := os.ReadFile(home.Session(d).Meta())
+	metaRaw, _ := home.ReadFile(home.Session(d).Meta())
 	meta := gjson.ParseBytes(metaRaw)
 	if !meta.IsObject() {
 		metaRaw = []byte("{}")
@@ -731,7 +731,7 @@ func Fork(d string, items transcript.Items, messages json.RawMessage, rewindUser
 		}
 	}
 	if messages == nil {
-		messages, err = os.ReadFile(filepath.Join(d, "messages.json"))
+		messages, err = home.ReadFile(filepath.Join(d, "messages.json"))
 		if err != nil || !json.Valid(messages) {
 			messages = json.RawMessage("[]")
 		}
@@ -779,7 +779,7 @@ func Fork(d string, items transcript.Items, messages json.RawMessage, rewindUser
 }
 
 func copyFile(from, to string) error {
-	data, err := os.ReadFile(from)
+	data, err := home.ReadFile(from)
 	if err != nil {
 		return err
 	}
@@ -874,7 +874,7 @@ type Message struct {
 
 // Messages reads messages.json.
 func Messages(d string) []Message {
-	raw, err := os.ReadFile(filepath.Join(d, "messages.json"))
+	raw, err := home.ReadFile(filepath.Join(d, "messages.json"))
 	if err != nil {
 		return nil
 	}

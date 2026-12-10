@@ -59,7 +59,7 @@ func (h benchHost) ListProject(folder string) { _, _ = h.s.listProject(folder, t
 
 // workdir is the folder a session works in: its configured workdir, or its cwd.
 func workdir(c *control.Session) string {
-	raw, err := os.ReadFile(home.Session(c.Dir).Config())
+	raw, err := home.ReadFile(home.Session(c.Dir).Config())
 	if err == nil {
 		if w := gjson.GetBytes(raw, "workdir").String(); w != "" {
 			return resolveDir(expandUser(w))
@@ -429,7 +429,7 @@ func (s *Server) usage() map[string]any {
 		busy := row["busy"] == true || lockedElsewhere(in.Path)
 		row["busy"] = busy
 		ended := gjson.Result{}
-		if raw, err := os.ReadFile(filepath.Join(in.Path, ".state", "workbench.json")); err == nil {
+		if raw, err := home.ReadFile(filepath.Join(in.Path, ".state", "workbench.json")); err == nil {
 			ended = gjson.ParseBytes(raw)
 		}
 		outcome := ended.Get("outcome").String()
@@ -441,7 +441,7 @@ func (s *Server) usage() map[string]any {
 			state = "interrupted"
 		}
 		cfg := gjson.Result{}
-		if raw, err := os.ReadFile(home.Session(in.Path).Config()); err == nil {
+		if raw, err := home.ReadFile(home.Session(in.Path).Config()); err == nil {
 			cfg = gjson.ParseBytes(raw)
 		}
 		costKnown := true

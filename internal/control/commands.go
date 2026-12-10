@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/one-vs/freehand-go/internal/proc"
 	"github.com/one-vs/freehand-go/internal/tool"
-	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -635,7 +634,7 @@ func configure(dir string, a *agent.Agent, key string, v any) error {
 		}
 	}
 	path := home.Session(dir).Config()
-	raw, err := os.ReadFile(path)
+	raw, err := home.ReadFile(path)
 	if err != nil {
 		return err
 	}
@@ -666,7 +665,7 @@ func (s *Session) invalidateSuggestion() {
 	s.suggestionTurn = nil
 	s.mu.Unlock()
 	path := filepath.Join(home.Session(s.Dir).StateDir(), "workbench.json")
-	raw, err := os.ReadFile(path)
+	raw, err := home.ReadFile(path)
 	if err != nil || !gjson.ValidBytes(raw) || !gjson.ParseBytes(raw).IsObject() {
 		return
 	}

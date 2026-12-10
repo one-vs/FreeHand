@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"math"
 	"net/http"
-	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -161,7 +160,7 @@ func OpenWith(dir, cwd string, o Options) (*Session, error) {
 }
 
 func readSuggestionTurn(dir string) any {
-	raw, err := os.ReadFile(filepath.Join(dir, ".state", "workbench.json"))
+	raw, err := home.ReadFile(filepath.Join(dir, ".state", "workbench.json"))
 	if err != nil {
 		return nil
 	}

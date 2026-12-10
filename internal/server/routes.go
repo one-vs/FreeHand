@@ -336,7 +336,7 @@ func digits(s string) (int64, bool) {
 }
 
 func trustedSession(c *control.Session) bool {
-	raw, err := os.ReadFile(home.Session(c.Dir).Config())
+	raw, err := home.ReadFile(home.Session(c.Dir).Config())
 	return err != nil || gjson.GetBytes(raw, "project_instructions").Type != gjson.False
 }
 

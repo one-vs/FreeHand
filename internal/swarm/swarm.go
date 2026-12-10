@@ -183,7 +183,8 @@ func (s *Swarm) runOne(ctx context.Context, i int, t Task) Result {
 		return r
 	}
 	if stopped {
-		return fail(context.Canceled)
+		r.Status, r.Err, r.Duration = StatusCancelled, context.Canceled, time.Since(start)
+		return r
 	}
 	ws := s.cfg.Workspace
 	h, err := ws.Open(ctx, workspace.Task{Index: i, Title: t.Title, Text: t.Text, Addr: t.Addr})

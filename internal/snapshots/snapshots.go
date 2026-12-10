@@ -34,6 +34,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/one-vs/freehand-go/internal/home"
 )
@@ -971,7 +972,7 @@ func (s *Snapshots) Diff(commit, to string, maxChars int, path string) (DiffResu
 		}
 		var spec []string
 		if path != "" {
-			spec = []string{"--", path}
+			spec = []string{"--", ":(literal)" + path}
 		}
 		ns, err := s.git(append([]string{"diff", "--name-status", "--no-renames", "-z", commit, to}, spec...)...)
 		if err != nil {
@@ -1008,7 +1009,11 @@ func (s *Snapshots) Diff(commit, to string, maxChars int, path string) (DiffResu
 			}
 			if len(patch) > maxChars {
 				res.Cut = true
-				patch = patch[:maxChars]
+				n := maxChars
+				for n > 0 && !utf8.RuneStart(patch[n]) {
+					n--
+				}
+				patch = patch[:n]
 			}
 			res.Patch = patch
 		}
@@ -1140,7 +1145,7 @@ func (s *Snapshots) apply(nowC string, steps []step, force bool) ([]Change, erro
 	for _, src := range sources {
 		ps := bySource[src]
 		for i := 0; i < len(ps); i += 200 {
-			if _, err := s.git(append([]string{"checkout", src, "--"}, ps[i:min(i+200, len(ps))]...)...); err != nil {
+			if _, err := s.git(append([]string{"checkout", src, "--"}, literals(ps[i:min(i+200, len(ps))])...)...); err != nil {
 				return nil, err
 			}
 		}
@@ -1278,11 +1283,20 @@ func (s *Snapshots) restore(commit string, changes []Change) ([]Change, error) {
 		}
 	}
 	for i := 0; i < len(checkout); i += 200 {
-		if _, err := s.git(append([]string{"checkout", commit, "--"}, checkout[i:min(i+200, len(checkout))]...)...); err != nil {
+		if _, err := s.git(append([]string{"checkout", commit, "--"}, literals(checkout[i:min(i+200, len(checkout))])...)...); err != nil {
 			return nil, err
 		}
 	}
 	return changes, nil
+}
+
+// literals are paths as git pathspecs that match only themselves.
+func literals(paths []string) []string {
+	out := make([]string, len(paths))
+	for i, p := range paths {
+		out[i] = ":(literal)" + p
+	}
+	return out
 }
 
 // literal is a path as a gitignore pattern that matches only itself.

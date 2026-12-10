@@ -25,6 +25,24 @@ import (
 // Repo is where releases are published (owner/name).
 const Repo = "one-vs/FreeHand"
 
+// CommandTargets are the systems (GOOS/GOARCH) a release has a freehand command
+// file for.
+var CommandTargets = []string{"linux/amd64", "linux/arm64", "darwin/amd64", "darwin/arm64", "windows/amd64",
+	"windows/arm64"}
+
+// CommandSums is the release file listing the SHA-256 of every command file.
+const CommandSums = "SHA256SUMS"
+
+// CommandFile is the release file of the freehand command for a system:
+// freehand-<os>-<arch>, with .exe on Windows.
+func CommandFile(goos, goarch string) string {
+	name := "freehand-" + goos + "-" + goarch
+	if goos == "windows" {
+		name += ".exe"
+	}
+	return name
+}
+
 // Release is a GitHub release, as far as updates go.
 type Release struct {
 	TagName    string  `json:"tag_name"`

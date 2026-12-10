@@ -57,7 +57,7 @@ func sha256Hex(s string) string {
 func updateIn(t *testing.T, src release.Source) (int, string, string, string) {
 	t.Helper()
 	dir := t.TempDir()
-	exe := filepath.Join(dir, binaryName(runtime.GOOS, runtime.GOARCH))
+	exe := filepath.Join(dir, release.CommandFile(runtime.GOOS, runtime.GOARCH))
 	if err := os.WriteFile(exe, []byte("old build"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -94,7 +94,7 @@ func leftovers(t *testing.T, exe string) []string {
 }
 
 func TestUpdateCommandReplacesTheProgramWithAVerifiedNewerBuild(t *testing.T) {
-	name := binaryName(runtime.GOOS, runtime.GOARCH)
+	name := release.CommandFile(runtime.GOOS, runtime.GOARCH)
 	src := fakeReleases(t, "v99.0.0", map[string]string{name: "new build",
 		"SHA256SUMS": sha256Hex("something else") + "  freehand-plan9-mips\n" + sha256Hex("new build") + "  " + name + "\n"},
 		http.StatusOK)
@@ -116,7 +116,7 @@ func TestUpdateCommandReplacesTheProgramWithAVerifiedNewerBuild(t *testing.T) {
 }
 
 func TestUpdateCommandLeavesTheProgramAloneWhenItShould(t *testing.T) {
-	name := binaryName(runtime.GOOS, runtime.GOARCH)
+	name := release.CommandFile(runtime.GOOS, runtime.GOARCH)
 	sums := sha256Hex("new build") + "  " + name + "\n"
 	for _, c := range []struct {
 		what   string

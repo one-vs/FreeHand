@@ -1,8 +1,13 @@
 name: desktop-release
 
-# Builds the desktop app for each system and attaches the packages and their
-# SHA512SUMS to a draft release of the tag. The app's updater accepts only
-# files listed in SHA512SUMS.
+# Builds the desktop app for each system and the freehand command for every
+# released system, and attaches both to one draft release of the tag: the
+# desktop packages with their SHA512SUMS (the app's updater accepts only files
+# listed there) and the command files freehand-<os>-<arch>[.exe] with their
+# SHA256SUMS (`freehand update` accepts only files listed there). Each list
+# covers exactly its own files. A tag must equal the version the command
+# reports (internal/agent.Version), or the cli job fails and nothing is
+# released.
 on:
   push:
     tags: ["v*"]
@@ -73,18 +78,70 @@ jobs:
           name: desktop-${{ runner.os }}
           path: dist/release/*
 
+  cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CGO_ENABLED: "0"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Test
+        run: go test ./internal/release ./scripts/release ./cmd/freehand -run 'Release|Update'
+      - name: Build
+        run: make release
+      - name: Verify
+        working-directory: dist/release
+        run: |
+          sha256sum -c SHA256SUMS
+          files="$(printf '%s\n' * | grep -vx SHA256SUMS | sort)"
+          listed="$(cut -d' ' -f3 SHA256SUMS | sort)"
+          [ "$files" = "$listed" ] || { echo "::error::SHA256SUMS lists [$listed], the folder has [$files]"; exit 1; }
+          v="$(./freehand-linux-amd64 --version)"
+          echo "$v"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$v" != "freehand ${GITHUB_REF_NAME#v}" ]; then
+            echo "::error::the command reports '$v', the tag is $GITHUB_REF_NAME; set internal/agent.Version to match"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli
+          path: dist/release/*
+          if-no-files-found: error
+
   release:
-    needs: build
+    needs: [build, cli]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: desktop-*
           path: release
           merge-multiple: true
       - name: Checksums
         working-directory: release
         run: sha512sum * > SHA512SUMS && cat SHA512SUMS
+      - uses: actions/download-artifact@v4
+        with:
+          name: cli
+          path: cli
+      - name: Command files
+        run: |
+          (cd cli && sha256sum -c SHA256SUMS)
+          for f in cli/*; do
+            [ ! -e "release/${f#cli/}" ] || { echo "::error::${f#cli/} is also a desktop file"; exit 1; }
+          done
+          mv cli/* release/
+          ls -l release
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}

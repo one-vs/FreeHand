@@ -28,16 +28,6 @@ var updateTarget = func() (string, error) {
 	return filepath.EvalSymlinks(exe)
 }
 
-// binaryName is the release file of the command for a system, as `make release`
-// names it.
-func binaryName(goos, goarch string) string {
-	name := "freehand-" + goos + "-" + goarch
-	if goos == "windows" {
-		name += ".exe"
-	}
-	return name
-}
-
 // replaceExecutable puts the verified file next in place of exe. A running
 // program cannot be removed on Windows, but it can be renamed: it goes to
 // exe.old, removed at the next update.
@@ -74,8 +64,8 @@ func (a *app) cmdUpdate(*args) int {
 		a.printf("Freehand %s is up to date.", Version)
 		return 0
 	}
-	name := binaryName(runtime.GOOS, runtime.GOARCH)
-	binURL, sumsURL := src.AssetURL(rel, name), src.AssetURL(rel, "SHA256SUMS")
+	name := release.CommandFile(runtime.GOOS, runtime.GOARCH)
+	binURL, sumsURL := src.AssetURL(rel, name), src.AssetURL(rel, release.CommandSums)
 	if binURL == "" || sumsURL == "" {
 		a.errorf("Freehand %s is available, but the release has no verified %s; download it from %s", rel.Version(),
 			name, src.Page(rel))

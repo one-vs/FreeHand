@@ -43,7 +43,10 @@ go install ./cmd/freehand
 binary `dist/freehand-linux` that the WSL sandbox runs (see
 [Executors](#executors)). `make release` builds `freehand` for Linux, macOS and
 Windows (amd64 and arm64) into `dist/release` with a `SHA256SUMS` file;
-it publishes nothing.
+it publishes nothing. For a `v*` tag the desktop-release workflow builds the
+same files the same way and attaches them and `SHA256SUMS` to the tag's
+GitHub release, next to the desktop packages; `freehand update` downloads from
+there once the release is published.
 
 The desktop app is a Wails v2 program. With the `wails` command installed:
 

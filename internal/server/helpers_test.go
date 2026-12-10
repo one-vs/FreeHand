@@ -68,12 +68,21 @@ func newClient(t *testing.T, cwd string) *client {
 	h.Start()
 	s.SetPort(h.Listener.Addr().(*net.TCPAddr).Port)
 	c := &client{t: t, srv: s, http: h, base: h.URL, cwd: s.Cwd}
-	t.Cleanup(func() {
-		h.CloseClientConnections()
-		h.Close()
-		s.Close()
-	})
+	t.Cleanup(c.stop)
 	return c
+}
+
+// stop closes the connections, the listener and the server, and lets go of
+// them: a stopped client keeps nothing of its server reachable until the test
+// ends.
+func (c *client) stop() {
+	if c.srv == nil {
+		return
+	}
+	c.http.CloseClientConnections()
+	c.http.Close()
+	c.srv.Close()
+	c.srv, c.http = nil, nil
 }
 
 // engine points the home's settings at a fake engine with this script.
@@ -199,8 +208,16 @@ func (c *client) events(sid string, lastID string) *stream {
 	return st
 }
 
+// close ends the stream and lets go of its response (and so of the
+// connection it came on); closing it again only waits for the reader.
 func (st *stream) close() {
-	_ = st.resp.Body.Close()
+	st.mu.Lock()
+	resp := st.resp
+	st.resp = nil
+	st.mu.Unlock()
+	if resp != nil {
+		_ = resp.Body.Close()
+	}
 	<-st.done
 }
 

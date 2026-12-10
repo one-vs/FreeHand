@@ -153,19 +153,21 @@ func (l *load) run(t *testing.T, cwd string, client *http.Client) {
 			s.forget()
 		}
 	}
-	c.srv.Close()
-	c.http.CloseClientConnections()
-	c.http.Close()
+	c.stop()
 	client.CloseIdleConnections()
 }
 
 // TestLoadSessionsStreamsTurns (A27): 32 sessions with two event streams each
 // run three rounds of 32 turns, 16 at a time, against the fake engine, with no
-// error; once the server is stopped the goroutine count and the resident
-// memory are back at the base (±10 %). The base is taken after a first server
-// carried the same load and stopped: the runtime keeps memory
+// error; once the server is stopped the goroutine count, the live heap and
+// the resident memory are back at the base (±10 %). The base is taken after a
+// first server carried the same load and stopped: the runtime keeps memory
 // sized by the highest load it has seen (stacks, span and GC metadata), which
-// a leak test must not count (RCA H.6-2).
+// a leak test must not count (RCA H.6-2). Each run lets go of its server and
+// streams once it has stopped them, so both measurements reach the same test
+// data. Under the race detector the resident memory is not compared: it
+// includes the detector's own memory, which rises and falls with the history
+// it keeps whatever the program holds (RCA Q.13).
 func TestLoadSessionsStreamsTurns(t *testing.T) {
 	if testing.Short() {
 		t.Skip("load test")
@@ -205,6 +207,12 @@ func TestLoadSessionsStreamsTurns(t *testing.T) {
 	if float64(after.goroutines) > float64(base.goroutines)*1.1 {
 		b := make([]byte, 1<<20)
 		t.Fatalf("goroutines: %d after, %d before:\n%s", after.goroutines, base.goroutines, b[:runtime.Stack(b, true)])
+	}
+	if float64(after.heap) > float64(base.heap)*1.1 {
+		t.Fatalf("live heap: %.1f MiB after, %.1f MiB before", mib(after.heap), mib(base.heap))
+	}
+	if raceBuild {
+		return // the race detector's own memory is in RSS and is not the program's (RCA Q.13)
 	}
 	if float64(after.rss) > float64(base.rss)*1.1 {
 		t.Fatalf("RSS: %.1f MiB after, %.1f MiB before", mib(after.rss), mib(base.rss))

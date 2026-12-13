@@ -178,3 +178,16 @@
 | Q.13 | Кто удерживает память после нагрузочного теста A27 (RCA Q.7-1): путь удержания с доказательством, исправление настоящей причины (утечка продукта → правка и детерминированный тест; артефакт теста → тест, который по-прежнему ловит настоящую утечку) | **A27**: `go test -race -count=20 -run TestLoadSessionsStreamsTurns ./internal/server` (WSL) 20/20 | причина в тесте → правится тест, порог 10 % не поднимается; подложенная утечка (только во временной копии) должна ронять тест |
 
 Порядок: Q.1 ∥ (Q.4 → Q.5) в разных файлах; затем Q.2 ∥ Q.3 ∥ Q.6; Q.7 последним.
+
+## Дополнение: чтение состояния и мелочи (раздел 12)
+
+| # | Что меняем | V | R |
+|---|---|---|---|
+| Q.14 | `session.Fork`: нечитаемые meta.json / messages.json → ошибка (файлы session/session.go, тесты session) | **A54** | правка ломает тесты Fork/`--fork` → откат, RCA |
+| Q.15 | `agent.loadPrompt` / `Start`: нечитаемый prompt.md → ошибка (internal/agent) | **A55** + Golden 16/16 | Golden меняется → откат, RCA |
+| Q.16 | `RefreshModels`, `SyncCatalog`: нечитаемый models.json → ошибка без записи (session/models.go) | **A56** | — |
+| Q.17 | `stats`: Codex и Claude Code (cmd/freehand/stats.go, справка, README) | **A57** | тест открыл настоящий `~/.codex`/`~/.claude` → стоп, RCA |
+| Q.18 | `worktree-add` верстака по `wsl.worktree_root` (internal/workbench, internal/server) | **A58**; A41 остаётся | A41 или тесты верстака падают → откат, RCA |
+| Q.19 | Итоговая проверка: build, vet, test, `make ci`, `-race` в WSL, Golden, браузерный набор | A42 повторно | — |
+
+Порядок: Q.14 и Q.16 — один исполнитель (internal/session); Q.15, Q.17, Q.18 параллельно ему; Q.19 последним.

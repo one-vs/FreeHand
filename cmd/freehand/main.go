@@ -365,7 +365,7 @@ func (a *app) parser() *command {
 		help: "print the address as one JSON line and open nothing (what the desktop app uses)"})
 	p.run = a.cmdWeb
 
-	p = root.sub("stats", "token use of Freehand sessions (the logs of other tools are not read)")
+	p = root.sub("stats", "token use of Freehand sessions and, for comparison, of Codex (~/.codex/sessions) and Claude Code (~/.claude/projects) from their local logs")
 	p.add(&option{names: []string{"--days"}, dest: "days", kind: flagValue, isFloat: true, def: "7",
 		help: "period in days (default 7)"})
 	p.add(&option{names: []string{"--by-model"}, dest: "by_model", kind: flagBool, help: "one row per model"})

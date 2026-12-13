@@ -85,6 +85,9 @@ type Host interface {
 	IdleFolder(folder string) error
 	// ListProject adds folder to the sidebar's projects.
 	ListProject(folder string)
+	// WorktreeParent returns the folder new worktrees go in; "" is the
+	// home's worktrees folder. An error refuses the worktree.
+	WorktreeParent() (string, error)
 }
 
 // Options configure a Workbench.

@@ -193,3 +193,23 @@ func (p Pricing) cost(inp, cached, written, out int64) float64 {
 	}
 	return float64(plain)*rate.Input + float64(cached)*rate.CachedInput + float64(written)*cw + float64(out)*rate.Output
 }
+
+// EstimateCost is the cost of the given tokens at the price the agent uses for
+// model (the built-in table, then models.json); false when the model has no price.
+// oneRequest says the tokens are a single request, to which the "long" rates
+// apply above their threshold; totals over many requests are costed at the
+// standard rates.
+func EstimateCost(model string, inp, cached, written, out int64, oneRequest bool) (float64, bool) {
+	p, ok := PricingTable[BaseModel(model)]
+	if !ok {
+		cp := cachedPricing(model)
+		if cp == nil {
+			return 0, false
+		}
+		p = *cp
+	}
+	if !oneRequest {
+		p.Long = nil
+	}
+	return p.cost(inp, cached, written, out), true
+}

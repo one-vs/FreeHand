@@ -338,7 +338,15 @@ func (w *Workbench) gitAction(cwd string, data map[string]any) any {
 		require(!strings.HasPrefix(ref, "-"), "Invalid branch.")
 		switch op {
 		case "worktree-add":
-			parent := home.WorktreesPath()
+			parent := ""
+			if w.opt.Host != nil {
+				var err error
+				parent, err = w.opt.Host.WorktreeParent()
+				hostErr(err)
+			}
+			if parent == "" {
+				parent = home.WorktreesPath()
+			}
 			must(os.MkdirAll(parent, 0o700))
 			name := unsafeName.ReplaceAllString(ref, "-")
 			if len(name) > 60 {

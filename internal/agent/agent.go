@@ -329,18 +329,29 @@ func (a *Agent) journal(kind string, kv ...any) {
 	_ = appendText(a.session.Journal(), rec.dump()+"\n")
 }
 
-func (a *Agent) loadConfig() {
+// loadConfig loads the session's config.json over the defaults. A config.json
+// that is not there is written with the defaults. One that is there but cannot
+// be read (on Windows: held by another handle past the wait of home.ReadFile)
+// is an error naming the file while no settings are loaded yet; once they are,
+// they stay in effect and the model gets a note.
+func (a *Agent) loadConfig() error {
+	p := a.session.Config()
+	raw, err := home.ReadFile(p)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) && a.cfg == nil {
+		if pe := (*fs.PathError)(nil); !errors.As(err, &pe) {
+			err = &fs.PathError{Op: "read", Path: p, Err: err}
+		}
+		return fmt.Errorf("session settings not read: %w", err)
+	}
 	if a.cfg == nil {
 		a.cfg = config.DefaultConfig()
 	}
-	p := a.session.Config()
-	raw, err := home.ReadFile(p)
 	if errors.Is(err, fs.ErrNotExist) {
 		raw = config.DefaultConfigBytes()
 		_ = home.WriteFile(p, raw, home.ModeFile)
 	} else if err != nil {
 		a.notes = append(a.notes, fmt.Sprintf("[harness] config.json is not valid JSON (%v); the previous settings stay in effect.", err))
-		return
+		return nil
 	}
 	user, err := config.ParseDoc(raw)
 	if err == nil {
@@ -357,9 +368,10 @@ func (a *Agent) loadConfig() {
 	}
 	if err != nil {
 		a.notes = append(a.notes, fmt.Sprintf("[harness] config.json is not valid JSON (%v); the previous settings stay in effect.", err))
-		return
+		return nil
 	}
 	a.cfg = merged
+	return nil
 }
 
 func (a *Agent) transcriptPathForPrompt() string {
@@ -373,20 +385,29 @@ func (a *Agent) transcriptPathForPrompt() string {
 	return a.session.Transcript()
 }
 
-func (a *Agent) loadPrompt() {
+// loadPrompt builds the system prompt from the session's prompt.md. A prompt.md
+// that is not there is written with the default; one that is there but cannot
+// be read (on Windows: held by another handle past the wait of home.ReadFile)
+// is an error naming the file, and the file is left as it is.
+func (a *Agent) loadPrompt() error {
 	p := a.session.Prompt()
 	raw, err := home.ReadFile(p)
-	if err != nil {
-		raw = []byte("You are a coding agent.\n")
-		if errors.Is(err, fs.ErrNotExist) {
-			_ = os.WriteFile(p, raw, 0o644)
+	missing := errors.Is(err, fs.ErrNotExist)
+	if err != nil && !missing {
+		if pe := (*fs.PathError)(nil); !errors.As(err, &pe) {
+			err = &fs.PathError{Op: "read", Path: p, Err: err}
 		}
+		return fmt.Errorf("system prompt not read: %w", err)
+	}
+	if missing {
+		raw = []byte("You are a coding agent.\n")
+		_ = os.WriteFile(p, raw, 0o644)
 	}
 	text := string(raw)
-	if a.Profile.StaticPrompt && (err != nil || strings.Contains(text, "{transcript_path}")) {
+	if a.Profile.StaticPrompt && (missing || strings.Contains(text, "{transcript_path}")) {
 		// No prompt of the session's own: the static template, the same for every session.
 		text = assets.PromptLocal
-		if errors.Is(err, fs.ErrNotExist) {
+		if missing {
 			_ = os.WriteFile(p, []byte(text), 0o644)
 		}
 	}
@@ -401,6 +422,7 @@ func (a *Agent) loadPrompt() {
 		text = strings.TrimRight(text, "\n") + "\n\n" + a.WorkspaceNote + "\n"
 	}
 	a.prompt = text
+	return nil
 }
 
 // Prompt is the system prompt as sent.
@@ -685,7 +707,9 @@ func (a *Agent) Start() (bool, error) {
 	if err != nil {
 		return resumed, err
 	}
-	a.loadConfig()
+	if err := a.loadConfig(); err != nil {
+		return resumed, err
+	}
 	a.selectProfile()
 	a.trainLogged = len(a.items)
 	format := a.cfg.String("provider")
@@ -699,7 +723,9 @@ func (a *Agent) Start() (bool, error) {
 	a.mu.Lock()
 	a.prov, a.format = p, p.Format()
 	a.mu.Unlock()
-	a.loadPrompt()
+	if err := a.loadPrompt(); err != nil {
+		return resumed, err
+	}
 	a.shell()
 	a.meta.set("src_hash", srcHash())
 	if resumed {

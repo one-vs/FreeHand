@@ -57,6 +57,24 @@ func (h benchHost) IdleFolder(folder string) error { return h.s.idleFolder(folde
 
 func (h benchHost) ListProject(folder string) { _, _ = h.s.listProject(folder, true) }
 
+// WorktreeParent is the folder the worktrees of web sessions go in
+// (worktreeHome): under wsl.worktree_root in executor wsl mode, otherwise the
+// home's worktrees folder. Its refusals keep their status and text.
+func (h benchHost) WorktreeParent() (string, error) {
+	under, _, err := worktreeHome()
+	if err != nil {
+		var api *APIError
+		if errors.As(err, &api) {
+			return "", &workbench.Error{Msg: api.Msg, Status: api.Status, Code: "error"}
+		}
+		return "", err
+	}
+	if under == "" {
+		return home.WorktreesPath(), nil
+	}
+	return under, nil
+}
+
 // workdir is the folder a session works in: its configured workdir, or its cwd.
 func workdir(c *control.Session) string {
 	raw, err := home.ReadFile(home.Session(c.Dir).Config())

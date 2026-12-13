@@ -693,6 +693,22 @@ func lockInfo(d string) (*home.FileLock, error) {
 // messages when non-nil), images and file snapshots; titled "… (branch)". d is
 // left as it is.
 func Fork(d string, items transcript.Items, messages json.RawMessage, rewindUsers int) (_ string, err error) {
+	// meta.json and messages.json are read before anything is made: one that is
+	// there but cannot be read fails the fork (an empty stand-in would lose the
+	// counters or the conversation); one that is missing or not JSON is empty
+	metaRaw, err := home.ReadFile(home.Session(d).Meta())
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return "", err
+	}
+	if messages == nil {
+		messages, err = home.ReadFile(filepath.Join(d, "messages.json"))
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return "", err
+		}
+		if !json.Valid(messages) {
+			messages = json.RawMessage("[]")
+		}
+	}
 	src, _ := ReadInfo(d)
 	if items == nil {
 		for _, it := range TranscriptItems(d) {
@@ -734,7 +750,6 @@ func Fork(d string, items transcript.Items, messages json.RawMessage, rewindUser
 	if err := copyFile(filepath.Join(d, "log", "journal.jsonl"), filepath.Join(nd, "log", "journal.jsonl")); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return "", err
 	}
-	metaRaw, _ := home.ReadFile(home.Session(d).Meta())
 	meta := gjson.ParseBytes(metaRaw)
 	if !meta.IsObject() {
 		metaRaw = []byte("{}")
@@ -747,12 +762,6 @@ func Fork(d string, items transcript.Items, messages json.RawMessage, rewindUser
 		if err == nil {
 			_, _ = f.WriteString(line)
 			_ = f.Close()
-		}
-	}
-	if messages == nil {
-		messages, err = home.ReadFile(filepath.Join(d, "messages.json"))
-		if err != nil || !json.Valid(messages) {
-			messages = json.RawMessage("[]")
 		}
 	}
 	if err := WriteJSON(filepath.Join(nd, "messages.json"), messages); err != nil {

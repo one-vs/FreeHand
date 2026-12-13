@@ -188,6 +188,9 @@
 | Q.16 | `RefreshModels`, `SyncCatalog`: нечитаемый models.json → ошибка без записи (session/models.go) | **A56** | — |
 | Q.17 | `stats`: Codex и Claude Code (cmd/freehand/stats.go, справка, README) | **A57** | тест открыл настоящий `~/.codex`/`~/.claude` → стоп, RCA |
 | Q.18 | `worktree-add` верстака по `wsl.worktree_root` (internal/workbench, internal/server) | **A58**; A41 остаётся | A41 или тесты верстака падают → откат, RCA |
+| Q.20 | `agent.loadConfig`: нечитаемый config.json при первом `Start` → ошибка вместо настроек по умолчанию (находка Q.15) | **A59** + Golden 16/16 | Golden меняется → откат, RCA |
+| Q.21 | `provider.SharedClient`: ALPN только `http/1.1` (RCA Q.21-1: живой запрос владельца к api.anthropic.com из веба) | **A60** | ломает WebSocket/пул → откат, RCA |
 | Q.19 | Итоговая проверка: build, vet, test, `make ci`, `-race` в WSL, Golden, браузерный набор | A42 повторно | — |
 
 Порядок: Q.14 и Q.16 — один исполнитель (internal/session); Q.15, Q.17, Q.18 параллельно ему; Q.19 последним.
+| Q.22 | Обвязка браузерного набора: чтение `DevToolsActivePort` во время записи Chrome (RCA Q.19-1) — повтор при отказе совместного доступа (testdata/browser) | полный набор без ERROR | — |

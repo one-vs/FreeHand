@@ -168,7 +168,7 @@ func fakeSession(t *testing.T, freehandHome, id, model, meta string, updated tim
 func TestStatsCommandAddsUpTheSessionsOfThePeriod(t *testing.T) {
 	e := newEnv(t)
 	if rc, out, _ := e.run(t, "", "stats"); rc != 0 ||
-		out != "Token use in the last 7 days (Freehand sessions)\nNothing recorded in this period.\n" {
+		out != "Token use in the last 7 days\nNothing recorded in this period.\n" {
 		t.Fatalf("empty rc=%d out=%q", rc, out)
 	}
 	now := time.Now()
@@ -192,7 +192,7 @@ func TestStatsCommandAddsUpTheSessionsOfThePeriod(t *testing.T) {
 
 	rc, out, _ = e.run(t, "", "stats", "--by-model", "--days", "60")
 	lines = strings.Split(strings.TrimRight(out, "\n"), "\n")
-	if rc != 0 || lines[0] != "Token use in the last 60 days (Freehand sessions)" || len(lines) != 4 {
+	if rc != 0 || lines[0] != "Token use in the last 60 days" || len(lines) != 4 {
 		t.Fatalf("by model rc=%d out=%q", rc, out)
 	}
 	if got := strings.Join(strings.Fields(lines[2]), " "); got != "Freehand · gpt-6.1-sol 3 54 11.00M 7% 0.034M $1,334.00" {

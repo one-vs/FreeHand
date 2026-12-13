@@ -3,8 +3,10 @@ package session
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"sort"
 	"strings"
@@ -49,9 +51,12 @@ var ContextWindows = map[string]int64{
 	"grok-4.7": 500000, "grok-4.6": 500000, "grok-4.5": 500000, "grok-4": 256000,
 }
 
+// readModelsFile reads models.json; tests put a reader that fails in its place.
+var readModelsFile = home.ReadFile
+
 // ModelsCache is models.json: {"fetched", "models": {slug: {...}}, "efforts"}.
 func ModelsCache() gjson.Result {
-	raw, err := home.ReadFile(home.ModelsPath())
+	raw, err := readModelsFile(home.ModelsPath())
 	if err != nil {
 		return gjson.Parse("{}")
 	}
@@ -60,6 +65,23 @@ func ModelsCache() gjson.Result {
 		return gjson.Parse("{}")
 	}
 	return r
+}
+
+// modelsForUpdate is models.json for a writer of it: {} when the file is
+// missing or holds no object, an error when it is there but cannot be read, so
+// that the writer leaves it as it is instead of replacing it with what it lacks.
+func modelsForUpdate() (gjson.Result, error) {
+	raw, err := readModelsFile(home.ModelsPath())
+	if errors.Is(err, fs.ErrNotExist) {
+		return gjson.Parse("{}"), nil
+	}
+	if err != nil {
+		return gjson.Result{}, err
+	}
+	if r := gjson.ParseBytes(raw); r.IsObject() {
+		return r, nil
+	}
+	return gjson.Parse("{}"), nil
 }
 
 // ModelsStale reports whether the model listing is older than ModelsTTL.
@@ -281,7 +303,10 @@ func RefreshModels(ctx context.Context, token, apiBase, provider string) ([]List
 		}
 	}
 	err := home.WithLock(home.ConfigLockPath(), func() error {
-		prev := ModelsCache()
+		prev, err := modelsForUpdate()
+		if err != nil {
+			return err
+		}
 		known := config.NewDoc()
 		if k := prev.Get("models"); k.IsObject() {
 			known, _ = config.ParseDoc([]byte(k.Raw))
@@ -385,7 +410,10 @@ func SyncCatalog(ctx context.Context, url string) (int, error) {
 		return 0, nil
 	}
 	err = home.WithLock(home.ConfigLockPath(), func() error {
-		cache := ModelsCache()
+		cache, err := modelsForUpdate()
+		if err != nil {
+			return err
+		}
 		known := config.NewDoc()
 		if k := cache.Get("models"); k.IsObject() {
 			known, _ = config.ParseDoc([]byte(k.Raw))

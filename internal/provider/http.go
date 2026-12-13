@@ -38,12 +38,17 @@ var (
 // provider and agent. It speaks HTTP/1.1 with keep-alive and keeps up to
 // SharedPoolSize connections per host, idle and active, so concurrent streams
 // to one local engine each get their own connection. Cancelling a request's
-// context closes its connection.
+// context closes its connection. Over TLS it offers only "http/1.1" in ALPN,
+// so a server that can speak HTTP/2 answers in HTTP/1.1.
 func SharedClient() *http.Client {
 	sharedOnce.Do(func() {
 		t := http.DefaultTransport.(*http.Transport).Clone()
 		t.ForceAttemptHTTP2 = false
 		t.TLSNextProto = map[string]func(string, *tls.Conn) http.RoundTripper{}
+		if t.TLSClientConfig == nil {
+			t.TLSClientConfig = &tls.Config{}
+		}
+		t.TLSClientConfig.NextProtos = []string{"http/1.1"}
 		t.MaxIdleConns = 4 * SharedPoolSize
 		t.MaxIdleConnsPerHost = SharedPoolSize
 		t.MaxConnsPerHost = SharedPoolSize

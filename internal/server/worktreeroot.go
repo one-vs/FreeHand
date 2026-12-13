@@ -15,8 +15,8 @@ import (
 // host and Linux paths (sandbox.WorktreeRoot; tests replace it).
 var worktreeRootIn = sandbox.WorktreeRoot
 
-// worktreeHome is where the worktree of a new web session goes, and the
-// settings the session then runs with. With "executor": "wsl" and
+// worktreeHome is where the worktree of a new web session (and of the
+// workbench's worktree-add) goes, and the settings the session then runs with. With "executor": "wsl" and
 // wsl.worktree_root in config.json it is that folder inside the distribution
 // (as the host sees it), and the session gets the executor and wsl keys, which
 // a new session's config does not take from config.json; otherwise "" (the
